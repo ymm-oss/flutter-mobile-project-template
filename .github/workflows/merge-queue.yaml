@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   changes:
-    uses: ./.github/workflows/wc-changes.yml
+    uses: $/.github/workflows/wc-changes.yml
     permissions:
       pull-requests: read
       contents: read
@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pull-requests: write
     needs: changes
     if: ${{ needs.changes.outputs.actions == 'true' }}
     timeout-minutes: 10
@@ -32,14 +31,13 @@ jobs:
         with:
           persist-credentials: false
 
-      # https://github.com/marketplace/actions/actionlint-with-reviewdog
-      - uses: reviewdog/action-actionlint@78b296370c5c75abca79860e9baa9846e3286a29 # v1.84.0
+      - name: Install Mise dependencies
+        uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
         with:
-          actionlint_flags: -ignore 'SC2153'
-          fail_on_error: true
-          filter_mode: nofilter
-          level: error
-          reporter: github-pr-review
+          install_args: "jactionlint shellcheck"
+
+      - name: Run jactionlint
+        run: jactionlint --format github
 
   check-actions-security:
     runs-on: ubuntu-slim
@@ -58,7 +56,7 @@ jobs:
 
       # https://github.com/jdx/mise-action
       - name: Install Mise dependencies
-        uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+        uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
         with:
           install_args: "zizmor"
 
@@ -94,9 +92,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Application Runtime
-        uses: ./.github/actions/setup-application-runtime
-        with:
-          bootstrap-workspace: false
+        uses: $/.github/actions/setup-application-runtime
 
       # https://github.com/reviewdog/action-setup
       - name: Setup reviewdog
@@ -123,9 +119,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Application Runtime
-        uses: ./.github/actions/setup-application-runtime
-        with:
-          bootstrap-workspace: false
+        uses: $/.github/actions/setup-application-runtime
 
       - name: Check format
         run: dart run melos run format:check
@@ -153,29 +147,34 @@ jobs:
           persist-credentials: false
 
       - name: Setup Application Runtime
-        uses: ./.github/actions/setup-application-runtime
-        with:
-          bootstrap-workspace: false
+        uses: $/.github/actions/setup-application-runtime
 
       - name: Run test
-        uses: ./.github/actions/run-test
+        uses: $/.github/actions/run-test
 
   diff-gen:
-    uses: ./.github/workflows/wc-check-diff.yaml
+    uses: $/.github/workflows/wc-check-diff.yaml
     permissions:
       contents: read
     needs: changes
     if: ${{ needs.changes.outputs.gen == 'true' }}
 
+  check-openapi:
+    uses: $/.github/workflows/wc-check-openapi.yaml
+    permissions:
+      contents: read
+    needs: changes
+    if: ${{ needs.changes.outputs.openapi == 'true' }}
+
   check-ai-skills:
-    uses: ./.github/workflows/wc-check-ai-skills.yaml
+    uses: $/.github/workflows/wc-check-ai-skills.yaml
     permissions:
       contents: read
     needs: changes
     if: ${{ needs.changes.outputs.ai_skills == 'true' }}
 
   check-vulnerabilities:
-    uses: ./.github/workflows/wc-check-vulnerabilities.yaml
+    uses: $/.github/workflows/wc-check-vulnerabilities.yaml
     permissions:
       contents: read
     needs: changes
@@ -183,6 +182,7 @@ jobs:
 
   status-check:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     needs:
       - changes
       - check-actions
@@ -191,6 +191,7 @@ jobs:
       - check
       - test
       - diff-gen
+      - check-openapi
       - check-ai-skills
       - check-vulnerabilities
     permissions: {}
