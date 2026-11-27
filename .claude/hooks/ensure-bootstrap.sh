@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 #
-# Claude Code SessionStart hook: bootstrap the workspace of the session when it has not
-# been bootstrapped yet. The check and the bootstrap live in tools/ensure-bootstrap.sh;
-# this script only adapts the hook's input and output.
+# Claude Code SessionStart hook: tell Claude when the workspace of the session has not
+# been bootstrapped yet. It does not run bootstrap itself: bootstrap runs the scripts of
+# the checked-out branch, and whether to run them (for example on a pull request under
+# review) is for Claude and the user to decide.
 #
 # The workspace comes from "cwd" in the hook input (JSON on stdin). In the desktop app,
 # hooks are read from the main checkout and run at its root even when the session works
 # in a git worktree, so neither the current directory nor $CLAUDE_PROJECT_DIR tells
 # which workspace the session uses.
 #
-# Prints nothing when the workspace is ready. When bootstrap fails, it prints a notice to
-# stdout and still exits 0: Claude Code adds the plain stdout of a SessionStart hook to
-# Claude's context only on exit 0, shows stderr to the user only, and never lets this
-# hook block the session.
+# Prints nothing when the workspace is ready. Otherwise it prints a notice to stdout and
+# still exits 0: Claude Code adds the plain stdout of a SessionStart hook to Claude's
+# context only on exit 0, and shows stderr to the user only.
 
 set -uo pipefail
 
@@ -45,31 +45,15 @@ common_dir() {
 session_common_dir="$(common_dir "$session_dir")" || exit 0
 [ "$session_common_dir" = "$(common_dir "$root_dir")" ] || exit 0
 
-# Capture the output first: the script must run even when no temporary file can be created.
-log="$("$root_dir/tools/ensure-bootstrap.sh" "$session_dir" 2>&1)"
-status=$?
-[ "$status" -ne 0 ] || exit 0
+workspace_dir="$(git -C "$session_dir" rev-parse --show-toplevel 2>/dev/null)" || exit 0
 
-workspace_dir="$(git -C "$session_dir" rev-parse --show-toplevel 2>/dev/null || echo "$session_dir")"
-# Keep the whole output in a file for Claude to read. If that fails, only the excerpt below is shown.
-if log_file="$(mktemp "${TMPDIR:-/tmp}/ensure-bootstrap.XXXXXX" 2>/dev/null)" &&
-  printf '%s\n' "$log" >"$log_file"; then
-  log_note=" (the whole output: $log_file)"
-else
-  log_note=''
-fi
-# Drop the color codes of bootstrap.sh.
-plain_log() {
-  printf '%s\n' "$log" | sed $'s/\x1b\\[[0-9;]*m//g'
-}
+# The same check as tools/ensure-bootstrap.sh.
+[ ! -f "$workspace_dir/.dart_tool/package_config.json" ] || exit 0
+
 cat <<EOF
-The bootstrap check at session start failed (exit $status) for this workspace: $workspace_dir
-tools/ensure-bootstrap.sh runs \`mise run bootstrap\` there when .dart_tool/package_config.json is missing; the output below shows how far it got. Until bootstrap succeeds, Dart may resolve packages from a parent directory, so analysis and tests can pass against the wrong sources.
-Tell the user about this, then run \`mise run bootstrap\` in that directory and fix the error before you analyze or test.
-Failed steps, then the last lines of the output$log_note:
+This workspace has not been bootstrapped yet (no .dart_tool/package_config.json): $workspace_dir
+Until it is, Dart may resolve packages from a parent directory, so raw dart commands can pass against the wrong sources.
+The mise tasks that analyze, format, generate or test (\`mise run analyze\`, \`mise run test\`, \`mise run check\`, ...) run \`mise run bootstrap\` in this workspace first.
+Bootstrap runs the scripts of the checked-out branch. Before you run it or those tasks, tell the user, and on a pull request under review follow the review steps first.
 EOF
-# bootstrap.sh keeps going after a failed step, so the failure can be far from the end.
-plain_log | grep -F '[✖]' || true
-echo '...'
-plain_log | tail -n 10
 exit 0
