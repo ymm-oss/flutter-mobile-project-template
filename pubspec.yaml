@@ -230,9 +230,11 @@ melos:
         - test:flutter
         - test:dart
     test:flutter:
-      description: Flutter パッケージのテストを実行します。
+      description: |
+        Flutter パッケージのテストを実行します。
+        依存は bootstrap で取得済みのため、`--no-pub` で `pub get` を省いています。
       exec:
-        command: flutter test
+        command: flutter test --no-pub
         concurrency: 1
       packageFilters:
         dependsOn: flutter_test
