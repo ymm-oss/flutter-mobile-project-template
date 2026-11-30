@@ -25,25 +25,48 @@ paths:
 ''';
 
 void main() {
-  // testWidgets は HttpClient を差し替えるため、本物の通信を送れる test を使う。
-  test('起動したモックサーバーが、仕様書の example を返す', () async {
-    final baseUrl = await startEmbeddedMockServer(spec: _spec);
-
+  Future<HttpClientResponse> get(String url) async {
     final client = HttpClient();
     addTearDown(client.close);
-    final request = await client.getUrl(Uri.parse('$baseUrl/items/1'));
-    final response = await request.close();
+    final request = await client.getUrl(Uri.parse(url));
+    return await request.close();
+  }
+
+  // testWidgets は HttpClient を差し替えるため、本物の通信を送れる test を使う。
+  test('起動したモックサーバーが、仕様書の example を返す', () async {
+    final server = await EmbeddedMockServer.start(spec: _spec);
+    addTearDown(server.pause);
+
+    final response = await get('${server.url}/items/1');
     final body = await response.transform(utf8.decoder).join();
 
-    expect(Uri.parse(baseUrl).host, '127.0.0.1');
-    expect(Uri.parse(baseUrl).path, '/v1');
+    expect(Uri.parse(server.url).host, '127.0.0.1');
+    expect(Uri.parse(server.url).path, '/v1');
     expect(response.statusCode, HttpStatus.ok);
     expect(jsonDecode(body), containsPair('id', '1'));
   });
 
   test('生成した仕様書を読んで起動できる', () async {
-    final baseUrl = await startEmbeddedMockServer();
+    final server = await EmbeddedMockServer.start();
+    addTearDown(server.pause);
 
-    expect(Uri.parse(baseUrl).host, '127.0.0.1');
+    expect(Uri.parse(server.url).host, '127.0.0.1');
+  });
+
+  test('pause で待ち受けをやめ、resume で同じ URL に開き直す', () async {
+    final server = await EmbeddedMockServer.start(spec: _spec);
+    addTearDown(server.pause);
+
+    await server.pause();
+    await expectLater(
+      get('${server.url}/items/1'),
+      throwsA(isA<SocketException>()),
+    );
+
+    await server.resume();
+    final response = await get('${server.url}/items/1');
+    await response.drain<void>();
+
+    expect(response.statusCode, HttpStatus.ok);
   });
 }

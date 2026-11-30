@@ -32,10 +32,10 @@ final class AppInitializer {
     final preferences = await SharedPreferences.getInstance();
 
     // embedMockServer はコンパイル時定数のため、無効のビルドでは
-    // startEmbeddedMockServer への参照ごと削除され、モックサーバーは
+    // EmbeddedMockServer への参照ごと削除され、モックサーバーは
     // tree shaking によってバイナリから除外される。
     final mockServerUrl = embedMockServer
-        ? await startEmbeddedMockServer()
+        ? (await EmbeddedMockServer.start()).url
         : null;
     final buildConfig = BuildConfig.fromPackageInfo(
       packageInfo,
