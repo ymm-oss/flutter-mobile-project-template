@@ -70,7 +70,8 @@ components:
         - createdAt
       properties:
         id:
-          type: string
+          type: integer
+          format: int64
         name:
           type: string
         description:
@@ -78,6 +79,10 @@ components:
         createdAt:
           type: string
           format: date-time
+        tags:
+          type: array
+          items:
+            type: string
     ErrorResponse:
       type: object
       required:
