@@ -1,0 +1,5 @@
+{
+  "env": {
+    "MISE_TASK_OUTPUT": "summary"
+  }
+}
