@@ -19,8 +19,8 @@ Response withTrafficInfo(
 
 /// リクエストと応答を [log] に残す [Middleware] を作る。
 ///
-/// 応答に [withTrafficInfo] で情報が載っていなければ、仕様書にないパスか
-/// メソッドへのリクエストとして残す。
+/// 応答に [withTrafficInfo] で情報が載っていなければ、返す operation がない
+/// リクエストとして残す。
 Middleware logTraffic(RequestLog log) =>
     (inner) => (request) async {
       final time = DateTime.now();

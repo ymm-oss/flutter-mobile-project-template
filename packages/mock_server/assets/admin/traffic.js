@@ -13,7 +13,7 @@ const sourceLabels = {
   spec: "仕様書",
   edited: "編集した応答",
   specError: "仕様書の異常系",
-  unmatched: "仕様書にない",
+  unmatched: "operation なし",
 };
 
 const trafficElements = {
