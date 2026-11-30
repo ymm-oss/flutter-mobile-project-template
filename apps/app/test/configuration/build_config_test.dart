@@ -13,12 +13,12 @@ void main() {
   test('apiBaseUrlOverride を、flavor ファイルの apiBaseUrl より優先する', () {
     final buildConfig = BuildConfig.fromPackageInfo(
       packageInfo,
-      apiBaseUrlOverride: 'http://127.0.0.1:4000',
+      apiBaseUrlOverride: 'http://127.0.0.1:4010',
       flavor: 'dev',
       apiBaseUrlFromEnvironment: 'https://dev.api.example.com',
     );
 
-    expect(buildConfig.apiBaseUrl, 'http://127.0.0.1:4000');
+    expect(buildConfig.apiBaseUrl, 'http://127.0.0.1:4010');
   });
 
   test('apiBaseUrlOverride がなければ、flavor ファイルの apiBaseUrl を使う', () {
