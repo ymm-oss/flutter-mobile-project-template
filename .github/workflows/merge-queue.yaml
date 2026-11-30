@@ -17,7 +17,7 @@ jobs:
       contents: read
 
   check-actions:
-    runs-on: ubuntu-26.04-arm
+    runs-on: ubuntu-slim
     permissions:
       contents: read
     needs: changes
