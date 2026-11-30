@@ -18,3 +18,5 @@ zizmor
 jactionlint
 shellcheck
 slurpfile
+oasdiff
+pipefail
