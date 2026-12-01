@@ -95,9 +95,9 @@ mise と pub のキャッシュは [Setup Application Runtime]、build_runner �
 
 GitHub Actions のキャッシュは、PR で保存したものはその PR からしか読めません。PR と merge queue の実行が共通して読めるのは、既定ブランチで保存したキャッシュです（[Restrictions for accessing a cache]）。そのため、mise と pub のキャッシュは [create-cache.yaml] から既定ブランチでだけ保存し、PR と merge queue はそれを復元します。保存するのは、Setup Application Runtime の `save-cache` が `true` で、既定ブランチで動いたときだけです。mise はジョブの終わりに保存し、最初の `flutter` で作られる Flutter tool もキャッシュに入れます。
 
-build_runner のキャッシュも、create-cache.yaml の別のジョブで既定ブランチに保存します。キーは wc-check-diff.yaml と同じ `pubspec.lock` のハッシュです。同じキーのキャッシュは上書きできないため、同じキーのキャッシュがすでにあれば生成しません。既定ブランチのキャッシュは、`pubspec.lock` が変わるまで最初に保存した中身のままです。PR と merge queue の diff-gen はそれを復元し、変わったファイルだけを生成し直します。
+build_runner のキャッシュも、create-cache.yaml の別のジョブで既定ブランチに保存します。キーは wc-check-diff.yaml と同じで、`mise.toml`、各パッケージの `pubspec.yaml`、`pubspec.lock` のハッシュです。Flutter のバージョンやワークスペースのパッケージが変わると、`pubspec.lock` が同じでも build_runner はキャッシュを捨てて最初から生成するため、これらもキーに入れています。キーと `path` を変えるときは、両方のワークフローを変えてください。同じキーのキャッシュは上書きできないため、すでにあれば生成しません。既定ブランチのキャッシュは、キーのファイルが変わるまで最初に保存した中身のままです。PR と merge queue の diff-gen はそれを復元し、変わったファイルだけを生成し直します。
 
-mise のキャッシュのキーは 30 日ごとに変わるため、create-cache.yaml は毎日の schedule でも動きます。mise と pub のキャッシュのキーに使うファイルは、create-cache.yaml の `paths` に含めてください。含めないと、そのファイルが変わっても次の schedule まで既定ブランチのキャッシュが作り直されず、PR と merge queue がキャッシュに当たらなくなります。
+mise のキャッシュのキーは 30 日ごとに変わるため、create-cache.yaml は毎日の schedule でも動きます。mise、pub、build_runner のキャッシュのキーに使うファイルは、create-cache.yaml の `paths` に含めてください。含めないと、そのファイルが変わっても次の schedule まで既定ブランチのキャッシュが作り直されず、PR と merge queue がキャッシュに当たらなくなります。
 
 ## PR のコードを実行するジョブ
 
