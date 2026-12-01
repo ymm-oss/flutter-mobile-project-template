@@ -136,6 +136,11 @@ async function selectTraffic(id) {
   trafficSelectedId = id;
   renderTrafficList();
   const entry = await request("GET", `${trafficApi}/${id}`);
+  // 一時停止中などに起動し直すと、同じ id で別のリクエストの中身が返る。
+  if (entry.runId !== trafficRunId) {
+    await pollTraffic();
+    return;
+  }
   trafficElements.detail.hidden = false;
   trafficElements.title.textContent = `${entry.method} ${entry.path}`;
   trafficElements.meta.textContent = [

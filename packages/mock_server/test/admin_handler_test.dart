@@ -471,6 +471,7 @@ paths:
           containsPair('requestHeaders', {'accept': 'application/json'}),
           containsPair('responseBody', '{"id":"1"}'),
           containsPair('responseBodyTruncated', false),
+          containsPair('runId', 'run-1'),
         ),
       );
     });

@@ -168,6 +168,7 @@ Handler createAdminHandler(
           return _error(404, '履歴に $id はありません。古い履歴は消えます。');
         }
         return _json(200, {
+          'runId': log.runId,
           ..._trafficSummaryToJson(entry),
           'requestHeaders': entry.requestHeaders,
           'requestBody': entry.requestBody,
