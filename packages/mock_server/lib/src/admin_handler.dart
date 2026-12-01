@@ -144,6 +144,7 @@ Handler createAdminHandler(
               return _error(400, 'after には整数を指定してください。');
             }
             return _json(200, {
+              'runId': log.runId,
               'lastId': log.lastId,
               'entries': [
                 for (final entry in log.after(after))

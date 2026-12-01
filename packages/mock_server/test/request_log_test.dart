@@ -30,6 +30,10 @@ void main() {
     expect(log.lastId, 2);
   });
 
+  test('runId は、作るたびに違う値になる', () {
+    expect(RequestLog().runId, isNot(RequestLog().runId));
+  });
+
   test('上限を超えたら古いものから消す', () {
     for (var i = 0; i < RequestLog.maxEntries + 1; i++) {
       add();

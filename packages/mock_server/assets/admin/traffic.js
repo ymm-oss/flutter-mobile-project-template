@@ -33,6 +33,7 @@ const trafficElements = {
 
 let trafficEntries = [];
 let trafficLastId = 0;
+let trafficRunId = null;
 let trafficSelectedId = null;
 let trafficPaused = false;
 let trafficTimer = null;
@@ -62,11 +63,13 @@ function stopTraffic() {
 async function pollTraffic() {
   const json = await request("GET", `${trafficApi}?after=${trafficLastId}`);
   // サーバーを起動し直すと、id は 1 から振り直される。
-  if (json.lastId < trafficLastId) {
+  if (trafficRunId !== null && json.runId !== trafficRunId) {
+    trafficRunId = json.runId;
     resetTraffic();
     renderTrafficList();
     return pollTraffic();
   }
+  trafficRunId = json.runId;
   trafficLastId = json.lastId;
   // 増えたときだけ描き直し、選んでいる行のフォーカスを保つ。
   if (json.entries.length > 0) {

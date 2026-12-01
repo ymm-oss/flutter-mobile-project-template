@@ -4,6 +4,8 @@
 /// 通して、この履歴を読む。
 library;
 
+import 'dart:math';
+
 /// 応答をどこから作ったか。
 enum ResponseSource {
   /// 仕様書の応答（example がなく 501 を返したときも含む）。
@@ -79,6 +81,9 @@ final class TrafficEntry {
 ///
 /// モックサーバーを起動し直すと消える。
 final class RequestLog {
+  /// [runId] を省くと、起動ごとに違う値を作る。
+  new({String? runId}) : runId = runId ?? _newRunId();
+
   /// 持つ件数の上限。超えたら古いものから消す。
   static const maxEntries = 200;
 
@@ -93,6 +98,10 @@ final class RequestLog {
   };
 
   static const maskedValue = '***';
+
+  /// このモックサーバーの起動を表す値。id は起動ごとに 1 から振り直すため、
+  /// 管理画面はこの値が変わったら履歴を読み直す。
+  final String runId;
 
   final _entries = <TrafficEntry>[];
 
@@ -166,6 +175,9 @@ final class RequestLog {
 
   /// 履歴をすべて消す。
   void clear() => _entries.clear();
+
+  static String _newRunId() =>
+      '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32)}';
 
   static (String, bool) _truncate(String body) => body.length > maxBodyLength
       ? (body.substring(0, maxBodyLength), true)
