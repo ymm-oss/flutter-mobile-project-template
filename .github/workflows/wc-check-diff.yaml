@@ -38,10 +38,10 @@ jobs:
         id: cache-build-runner
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         env:
-          cache-name: build-runner
+          # build_runner build --workspace はルートの .dart_tool/build だけを使う。パッケージごとに生成していたころのキャッシュを戻さないよう、名前を変えている
+          cache-name: build-runner-workspace
         with:
-          path: |
-            **/.dart_tool/build
+          path: .dart_tool/build
           key: ${{ runner.os }}-${{ env.cache-name }}-${{ hashFiles('**/pubspec.lock') }}
           restore-keys: ${{ runner.os }}-${{ env.cache-name }}-
 
