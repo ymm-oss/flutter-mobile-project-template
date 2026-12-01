@@ -41,3 +41,47 @@ jobs:
         uses: $/.github/actions/setup-application-runtime
         with:
           save-cache: true
+
+  # build_runner の生成は mise と pub のキャッシュに要らないため、別のジョブにする
+  create-build-runner:
+    if: github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    env:
+      # wc-check-diff.yaml の Cache build runner と同じキーにする
+      cache-name: build-runner-workspace
+
+    steps:
+      # https://github.com/actions/checkout
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 同じキーのキャッシュは上書きできないため、すでにあれば生成しない
+      # https://github.com/actions/cache/tree/main/restore
+      - name: Look up build runner cache
+        id: lookup-build-runner
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/build
+          key: ${{ runner.os }}-${{ env.cache-name }}-${{ hashFiles('**/pubspec.lock') }}
+          lookup-only: true
+
+      - name: Setup Application Runtime
+        if: steps.lookup-build-runner.outputs.cache-hit != 'true'
+        uses: $/.github/actions/setup-application-runtime
+
+      - name: Generate code
+        if: steps.lookup-build-runner.outputs.cache-hit != 'true'
+        run: dart run melos run gen:build
+
+      # https://github.com/actions/cache/tree/main/save
+      - name: Save build runner cache
+        if: steps.lookup-build-runner.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/build
+          key: ${{ steps.lookup-build-runner.outputs.cache-primary-key }}
