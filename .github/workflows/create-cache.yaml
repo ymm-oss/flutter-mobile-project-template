@@ -9,6 +9,7 @@ on:
     paths:
       - "mise.toml"
       - "mise.lock"
+      - "**/pubspec.yaml"
       - "**/pubspec.lock"
   # mise のキャッシュのキーは 30 日ごとに変わるため、push がなくても作り直す
   schedule:
@@ -50,7 +51,7 @@ jobs:
       contents: read
     timeout-minutes: 15
     env:
-      # wc-check-diff.yaml の Cache build runner と同じキーにする
+      # wc-check-diff.yaml の Cache build runner とキーと path をそろえる
       cache-name: build-runner-workspace
 
     steps:
@@ -67,7 +68,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .dart_tool/build
-          key: ${{ runner.os }}-${{ env.cache-name }}-${{ hashFiles('**/pubspec.lock') }}
+          key: ${{ runner.os }}-${{ env.cache-name }}-${{ hashFiles('mise.toml', '**/pubspec.yaml', '**/pubspec.lock') }}
           lookup-only: true
 
       - name: Setup Application Runtime
