@@ -53,7 +53,7 @@ merge queue は、最新の `main` に PR をマージした状態で検査し�
 
 ### diff-gen の対象
 
-check-pr の diff-gen は、slang の生成を既定ブランチとの差分があるパッケージだけに絞ります（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージで slang を生成します（`melos run gen`）。build_runner は、どちらも `build_runner build --workspace` で全パッケージを 1 回で生成します。差分のあるパッケージだけを生成しても、時間がほぼ変わらないためです。
+check-pr の diff-gen は、slang の生成を既定ブランチとの差分があるパッケージだけに絞ります（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージで slang を生成します（`melos run gen`）。build_runner は、どちらも `build_runner build --workspace` で全パッケージを 1 回で生成します。
 
 melos の `diff` フィルタは、ファイルが変わったパッケージだけを選びます。たとえば、ルートの `pubspec.lock` だけが変わる slang の更新では、どのパッケージも選ばれず、古い生成コードのまま check-pr を通ります。merge queue で全パッケージを生成して、こうした漏れを止めます。
 
