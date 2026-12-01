@@ -86,7 +86,7 @@ OpenAPI を使わない場合は、次を削除してください。
 - [ ] [mise.toml] の `mock` タスク
 - [ ] [.vscode/launch.json] と [.idea/runConfigurations/mock_debug.xml] の `mock-debug`
 - [ ] [dprint.jsonc]、[cspell.jsonc]、[.gitattributes] の `packages/api` の行
-- [ ] [.gitignore] の `mock_profiles/local` の行と、その上のコメント
+- [ ] [.gitignore] の `mock_profiles/local` の行
 - [ ] [docs/ARCHITECTURE.md] のディレクトリ構造の `openapi`、`packages/api`、`packages/mock_server` と、依存の図の `api`
 - [ ] [docs/GET_STARTED.md] の「モックサーバーの起動」と、末尾の `[モックサーバー]` のリンク定義、[docs/MOCK_SERVER.md]
 
