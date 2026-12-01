@@ -58,9 +58,9 @@ PR で検査したあとに `main` が進むと、検査する範囲と、設定
 
 ### diff-gen の対象
 
-check-pr の diff-gen は、既定ブランチとの差分があるパッケージだけを生成します（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージを生成します（`melos run gen`）。
+check-pr の diff-gen は、slang の生成を既定ブランチとの差分があるパッケージだけに絞ります（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージで slang を生成します（`melos run gen`）。build_runner は、どちらも `build_runner build --workspace` で全パッケージを 1 回で生成します。差分のあるパッケージだけを生成しても、時間がほぼ変わらないためです。
 
-melos の `diff` フィルタは、ファイルが変わったパッケージだけを選びます。たとえば、ルートの `pubspec.lock` だけが変わる生成器の更新では、どのパッケージも選ばれず、古い生成コードのまま check-pr を通ります。merge queue で全パッケージを生成して、こうした漏れを止めます。
+melos の `diff` フィルタは、ファイルが変わったパッケージだけを選びます。たとえば、ルートの `pubspec.lock` だけが変わる slang の更新では、どのパッケージも選ばれず、古い生成コードのまま check-pr を通ります。merge queue で全パッケージを生成して、こうした漏れを止めます。
 
 ## melos bootstrap と yumemi_lints
 
@@ -91,7 +91,7 @@ melos の `diff` フィルタは、ファイルが変わったパッケージだ
 
 ## キャッシュ
 
-mise と pub のキャッシュは [Setup Application Runtime]、build_runner のキャッシュは [wc-check-diff.yaml] で扱います。
+mise と pub のキャッシュは [Setup Application Runtime]、build_runner のキャッシュは [wc-check-diff.yaml] で扱います。`build_runner build --workspace` は、ルートの `.dart_tool/build` だけをキャッシュに使います。
 
 GitHub Actions のキャッシュは、PR で保存したものはその PR からしか読めません。PR と merge queue の実行が共通して読めるのは、既定ブランチで保存したキャッシュです（[Restrictions for accessing a cache]）。そのため、mise と pub のキャッシュは [create-cache.yaml] から既定ブランチでだけ保存し、PR と merge queue はそれを復元します。保存するのは、Setup Application Runtime の `save-cache` が `true` で、既定ブランチで動いたときだけです。mise はジョブの終わりに保存し、最初の `flutter` で作られる Flutter tool もキャッシュに入れます。
 
