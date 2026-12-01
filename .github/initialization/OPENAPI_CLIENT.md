@@ -101,6 +101,7 @@ OpenAPI を使わない場合は、次を削除してください。
 [openapi/mise.toml]: ../blob/main/openapi/mise.toml
 [pubspec.yaml]: ../blob/main/pubspec.yaml
 [packages/infrastructure/pubspec.yaml]: ../blob/main/packages/infrastructure/pubspec.yaml
+[mise.toml]: ../blob/main/mise.toml
 [dprint.jsonc]: ../blob/main/dprint.jsonc
 [cspell.jsonc]: ../blob/main/cspell.jsonc
 [.gitattributes]: ../blob/main/.gitattributes
