@@ -113,6 +113,7 @@ OpenAPI を使わない場合は、次を削除してください。
 [apps/app/lib/configuration/build_config.dart]: ../blob/main/apps/app/lib/configuration/build_config.dart
 [scripts/check-debug-tree-shaking.sh]: ../blob/main/scripts/check-debug-tree-shaking.sh
 [packages/infrastructure/pubspec.yaml]: ../blob/main/packages/infrastructure/pubspec.yaml
+[mise.toml]: ../blob/main/mise.toml
 [dprint.jsonc]: ../blob/main/dprint.jsonc
 [cspell.jsonc]: ../blob/main/cspell.jsonc
 [.gitattributes]: ../blob/main/.gitattributes
