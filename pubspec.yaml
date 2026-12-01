@@ -150,9 +150,7 @@ melos:
         - gen:i18n
         - gen:build
     gen:diff:default:
-      description: |
-        既定ブランチと差分のあるパッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行します。
-        build_runner は `--workspace` で 1 回にまとめると、差分のあるパッケージだけを生成するのと時間がほぼ変わらないためです。
+      description: 既定ブランチと差分のあるパッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行します。
       steps:
         - gen:i18n:diff:default
         - gen:build
