@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       diff-packages:
-        description: "差分パッケージのみを処理するかどうか"
+        description: "slang の生成を差分パッケージだけに絞るかどうか"
         required: false
         default: false
         type: boolean
