@@ -45,7 +45,7 @@ jobs:
   # build_runner の生成は mise と pub のキャッシュに要らないため、別のジョブにする
   create-build-runner:
     if: github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     permissions:
       contents: read
     timeout-minutes: 15
