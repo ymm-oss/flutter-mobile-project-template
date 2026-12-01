@@ -44,7 +44,7 @@ paths:
 
   setUp(() {
     settings = MockSettings();
-    log = RequestLog();
+    log = RequestLog(runId: 'run-1');
     profiles = _MemoryProfileStore();
     Future<Uint8List> assets(String path) async => utf8.encode('asset:$path');
     handler = mountAdmin(
@@ -443,6 +443,7 @@ paths:
       );
 
       expect(json, {
+        'runId': 'run-1',
         'lastId': 2,
         'entries': [
           {
@@ -470,6 +471,7 @@ paths:
           containsPair('requestHeaders', {'accept': 'application/json'}),
           containsPair('responseBody', '{"id":"1"}'),
           containsPair('responseBodyTruncated', false),
+          containsPair('runId', 'run-1'),
         ),
       );
     });
