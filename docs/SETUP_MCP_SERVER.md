@@ -139,7 +139,7 @@ mise exec -- flutter run \
 `flutter_driver_command`（`tap`、`enter_text` など）を使うには、アプリで `enableFlutterDriverExtension()` を呼び出す必要があります。呼び出していないアプリでは、このツールはエラーになります。
 
 - `enableFlutterDriverExtension()` は Flutter Driver 用の Binding を初期化します。Flutter のアプリが持てる Binding は 1 つだけのため、`MarionetteBinding` を使う `main_marionette.dart` とは同時に使えません。
-- テンプレートには Flutter Driver 用の entrypoint がありません。使う場合は、`flutter_driver` を `dev_dependencies` に追加し、別の entrypoint を用意してください。
+- テンプレートには Flutter Driver 用の entrypoint がありません。使う場合は、`flutter_driver` を `dev_dependencies` に追加し、別の entrypoint を用意してください。`lib/` の下の entrypoint から `dev_dependencies` のパッケージを import すると `depend_on_referenced_packages` のエラーになるため、`main_marionette.dart` と同じく `// ignore_for_file: depend_on_referenced_packages` を付け、その直前の行に理由のコメントを書きます。理由のコメントがないと、`document_ignores` で解析が失敗します。
 
 ### Marionette MCP との使い分け
 
