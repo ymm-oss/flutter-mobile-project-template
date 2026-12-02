@@ -17,7 +17,7 @@ gitleaks = "8.30.1"
 # Platforms recorded in mise.lock: CI runners, Linux arm64, and Apple Silicon / Intel Macs.
 lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64"]
 # Keep the output of each task's last run, to read with `mise tasks log <task>`.
-# Only the output styles that hold output back leave a log, such as summary, which AI agents use.
+# Only output that mise reads leaves a log: summary, which AI agents use, does, and interleave output sent straight to the terminal does not.
 task.logs = true
 
 [tasks.bootstrap]
