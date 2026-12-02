@@ -34,6 +34,8 @@ run = [
 
 [tasks.mock]
 description = "Start the mock server that returns examples from an OpenAPI spec."
+# The server runs until stopped and prints its URLs on start, so show its output as it comes, even in summary.
+raw = true
 run = 'dart run internal_mock_server:server'
 
 [tasks.cspell]
