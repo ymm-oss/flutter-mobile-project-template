@@ -36,6 +36,7 @@ jobs:
         uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
         with:
           # mise audit の JSON の形と標準エラーの出し方に頼るため、確かめたバージョンに固定する。
+          # Dependabot では上がらない。上げるときは issue-vulnerabilities.yaml もそろえ、mise.toml の min_version 以上にする。
           version: "2026.11.14"
           install_args: "osv-scanner"
           # PR の mise.toml の [env]（_.path を含む）を、後続のステップに持ち込まない。
