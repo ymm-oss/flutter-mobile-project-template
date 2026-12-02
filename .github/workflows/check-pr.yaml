@@ -96,7 +96,7 @@ jobs:
             reviewdog -f=sarif -name=zizmor -reporter=github-pr-review -filter-mode=nofilter -fail-level=any
 
   check-secrets:
-    uses: ./.github/workflows/wc-check-secrets.yaml
+    uses: $/.github/workflows/wc-check-secrets.yaml
     permissions:
       contents: read
     with:
