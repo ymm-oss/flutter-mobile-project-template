@@ -58,7 +58,7 @@ Dependabotが作成したPull Requestから動くワークフローには、Acti
 > The 'client-id' (or deprecated 'app-id') input must be set to a non-empty string. If using a secret or variable, ensure it is available in this workflow context.
 > ```
 >
-> 秘密鍵が無い場合は、次のエラーが出ます。
+> 秘密鍵だけが無い場合は、次のエラーが出ます。
 >
 > ```text
 > The 'private-key' input must be set to a non-empty string. If using a secret or variable, ensure it is available in this workflow context.
