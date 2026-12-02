@@ -38,7 +38,7 @@ jobs:
           install_args: "github:oasdiff/oasdiff"
           cache: false
 
-      # 壊れる変更があっても失敗させない。PR の仕様書を読めないときだけ失敗する。
+      # 壊れる変更があっても失敗させない。PR の仕様書を読めないときと、oasdiff がほかの理由で失敗したときは失敗する。
       # ベースブランチの仕様書を読めないときは、比べられなかったことをコメントに出して通す。
       - name: Compare specs
         env:

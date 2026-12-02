@@ -4,8 +4,9 @@
 # CI が PR にコメントする本文に使う。どの API にも変更がなければ、何も出力しない。
 #
 # oasdiff は openapi/mise.toml で固定した版を使う。
+# .oasdiff.yaml などの設定ファイルは読まない。fail-on などの設定で結果が変わらないようにするため。
 # 壊れる変更があっても、終了コードは 0 にする。
-# head_dir の仕様書を読めないときだけ失敗する。base_dir の仕様書を読めないときは、比べられなかったことを出力して続ける。
+# head_dir の仕様書を読めないときと、oasdiff がほかの理由で失敗したときは失敗する。base_dir の仕様書を読めないときは、比べられなかったことを出力して続ける。
 # base_dir の仕様書で失敗させると、それを直す PR もマージできなくなるため。
 #
 # Usage: scripts/report-openapi-diff.sh <base_dir> <head_dir> [commit]
@@ -16,7 +17,7 @@
 set -euo pipefail
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# oasdiff は openapi の下で実行するため、絶対パスにする
+# ディレクトリがないときは、ここで失敗する
 base_dir="$(cd "$1" && pwd)"
 head_dir="$(cd "$2" && pwd)"
 commit="${3:-}"
@@ -27,9 +28,17 @@ if ! oasdiff_bin="$(mise -C "$root_dir/openapi" which oasdiff)"; then
   exit 1
 fi
 
+# 空の設定ファイルを渡すと、実行したディレクトリの .oasdiff.yaml と環境変数 OASDIFF_CONFIG の設定を読まない
+empty_config="$(mktemp -d)/oasdiff.yaml"
+trap 'rm -rf "$(dirname "$empty_config")"' EXIT
+: > "$empty_config"
+
+# oasdiff の終了コード。仕様書を読めないときに返す（oasdiff の internal/errors.go の getErrFailedToLoadSpec）
+readonly failed_to_load_spec=102
+
 oasdiff() {
-  # .oasdiff.yaml などの設定で、比べた結果を oasdiff.com に上げる設定（open）を有効にさせない
-  "$oasdiff_bin" "$@" --open=false
+  # 比べた結果を oasdiff.com に上げない
+  "$oasdiff_bin" "$@" --config "$empty_config" --open=false
 }
 
 # どちらかにある API の名前を並べる
@@ -82,11 +91,17 @@ while IFS= read -r name; do
     continue
   fi
 
-  # ここで失敗するのは、ベースブランチの仕様書を読めないとき。エラーはジョブのログに出す
-  if ! changes="$(oasdiff changelog "$base_spec" "$head_spec" --format json)"; then
+  # PR の仕様書は読めると分かっているので、読めないのはベースブランチの仕様書。エラーはジョブのログに出す
+  status=0
+  changes="$(oasdiff changelog "$base_spec" "$head_spec" --format json)" || status=$?
+  if [ "$status" -eq "$failed_to_load_spec" ]; then
     echo "warning: ベースブランチの openapi/$name/openapi.yaml を読めないため、比べませんでした。" >&2
     sections+="$heading"$'\n\n'":warning: ベースブランチの仕様書を読めないため、比べられませんでした。理由はジョブのログを見てください。"$'\n\n'
     continue
+  fi
+  if [ "$status" -ne 0 ]; then
+    echo "error: openapi/$name/openapi.yaml を比べられません（oasdiff の終了コード: ${status}）。" >&2
+    exit 1
   fi
   if [ "$(jq 'length' <<< "$changes")" -eq 0 ]; then
     continue
