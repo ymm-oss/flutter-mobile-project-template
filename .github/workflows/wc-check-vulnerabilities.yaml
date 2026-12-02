@@ -64,10 +64,16 @@ jobs:
       - name: Run mise audit
         shell: bash
         run: |
+          configs=$(mise config ls --json)
+          # .miserc.toml の ignored_config_paths などで mise.toml を読まなくすると、mise audit は何も調べずに成功する。
+          if ! jq -e --arg path "$PWD/mise.toml" 'any(.[]; .path == $path)' <<< "$configs" > /dev/null; then
+            echo "::error::mise does not read $PWD/mise.toml. Check the settings in .miserc.toml and .config/miserc.toml."
+            exit 1
+          fi
           # mise は mise.toml のほかに mise.local.toml や .config/mise/config.toml なども読む。
           # そこに書いたツールが検査やレビューから漏れないよう、ワークスペースに mise.toml 以外の設定があれば失敗にする。
-          others=$(mise config ls --json | jq -r --arg root "$PWD" \
-            '.[].path | select(startswith($root + "/") and . != $root + "/mise.toml")')
+          others=$(jq -r --arg root "$PWD" \
+            '.[].path | select(startswith($root + "/") and . != $root + "/mise.toml")' <<< "$configs")
           if [ -n "$others" ]; then
             echo "::error::Move the settings in these files to mise.toml: $(echo "$others" | tr '\n' ' ')"
             exit 1

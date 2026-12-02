@@ -93,7 +93,7 @@ check-pr と merge-queue のジョブは、PR のコードを実行します。�
 - PR のコードを実行するジョブに、シークレットや書き込みの権限（`permissions` の `write`）を渡す
 - self-hosted runner で実行する。PR のコードがランナーに残したものが、同じランナーで動くあとのジョブに影響する
 
-check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込まず、`mise.toml` 以外の mise の設定ファイルがあれば失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
+check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込みません。また、mise が `mise.toml` を読まないとき（`.miserc.toml` の `ignored_config_paths` など）と、`mise.toml` 以外の mise の設定ファイルを読むときは失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
 
 [auto-assign.yaml]: ../.github/workflows/auto-assign.yaml
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml

@@ -126,7 +126,8 @@ jobs:
               - ".github/workflows/wc-check-vulnerabilities.yaml"
               - "mise.toml"
               - "mise.lock"
-              # mise が mise.toml のほかに読む設定。足した PR は check-vulnerabilities で失敗にする
+              # mise が mise.toml のほかに読む設定と、mise.toml を読むかを変える .miserc.toml。
+              # 足した PR は、mise.toml 以外を読むか mise.toml を読まなくなれば、check-vulnerabilities で失敗にする
               - "mise.*.toml"
               - ".mise.toml"
               - ".mise.*.toml"
@@ -137,3 +138,4 @@ jobs:
               - ".config/mise/**"
               - ".tool-versions"
               - ".miserc.toml"
+              - ".config/miserc.toml"
