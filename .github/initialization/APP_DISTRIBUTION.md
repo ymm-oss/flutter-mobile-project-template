@@ -62,7 +62,7 @@ labels:
   - Apple の公式ドキュメントには WIF に当たる仕組みの説明が見つかりません。GitHub Actions から App Store Connect / TestFlight へアップロードするときは、App Store Connect API キー（`.p8`）で認証することを推奨します。
     - Apple ID とアプリ用パスワードでも認証できますが、個人のアカウントに結び付きます。
   - API キーは配布に使う GitHub の Environment の Secrets に保存し、配布するジョブだけが読めるようにします。必要な権限だけを持つロールを付け、漏洩したときはすぐに無効にします。
-    - Environment を使えないとき（GitHub Free の private リポジトリなど）は、リポジトリの Secrets に保存し、配布するジョブだけが参照するようにします。この場合、リポジトリに書き込める人は誰でもキーを読めるため、書き込める人を絞ります。
+    - Environment を使えないとき（GitHub Free の private リポジトリなど）は、リポジトリの Secrets に保存し、配布するジョブだけが参照するようにします。この場合、リポジトリに書き込める人は誰でもキーを読めます。新しいブランチにワークフローを置けば、そのジョブから読めるためです。選べるなら、Environment を使えるプラン（GitHub Pro、Team、Enterprise のどれか）にすることを推奨します。
   - Firebase App Distribution で配布するときの認証は、Android の項と同じです。
   - 参考: [Creating API Keys for App Store Connect API（Apple）](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api)
 
