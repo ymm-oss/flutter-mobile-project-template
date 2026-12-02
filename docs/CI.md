@@ -72,7 +72,17 @@ melos の `diff` フィルタは、ファイルが変わったパッケージだ
 
 ルートでの実行は、yumemi_lints が公式に対応している使い方ではありません。yumemi_lints の簡易な YAML の読み取りは最後に出てくる `environment:` の `flutter` を読み、ルートの `pubspec.yaml` ではそれが `melos.command.bootstrap.environment` になります。また、`sdk: flutter` という行があると Flutter のプロジェクトと判定し、ルートでは melos の設定の `flutter_test` の下にこの行があります。ルートの `pubspec.yaml` の並びを変えて正しく読めなくなったときは、`update:yumemi_lints` が失敗するか、`include:` が書き換わって diff-gen が失敗します。
 
-テンプレートから作ったプロジェクトで `samples/` を消すと、yumemi_lints を依存に直接書いたパッケージはなくなります。その場合も diff-gen はルートの `include:` を検査します。パッケージが 0 件になることは正常で、`melos exec` は 0 件でも終了コード 0 で終わるので、それだけでは失敗しません。
+### ルートも melos のパッケージにする
+
+`update:yumemi_lints` は、`packageFilters` の `dependsOn: yumemi_lints` で対象を選びます。ルートも選ばれるように、ルートの `pubspec.yaml` に `melos.useRootAsPackage: true` を書き、ルートも melos のパッケージとして扱います。ルートは `dev_dependencies` に yumemi_lints を書いているため、テンプレートから作ったプロジェクトで `samples/` を消しても、ルートの `include:` は検査されます。
+
+`useRootAsPackage` はワークスペース全体の設定なので、ほかの melos のコマンドでもルートがパッケージに入ります。
+
+- `melos clean` は、ルートの `.dart_tool` も消します。`mise run bootstrap` で元に戻ります。
+- `packageFilters` のない `exec` のスクリプト（今は `upgrade` と `upgrade:major`）は、ルートでも実行されます。
+- `melos list` と `melos bootstrap` が数えるパッケージに、ルート（`template_workspace`）が入ります。
+
+`exec` のスクリプトを足すときは、ルートで実行されてもよいかを確かめてください。ルートで実行したくないときは、`packageFilters` でルートを外します（例: `dirExists: lib`。ルートには `lib/` がありません）。
 
 ## キャッシュ
 
