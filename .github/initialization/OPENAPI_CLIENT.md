@@ -84,7 +84,7 @@ PR の仕様書を読めないときと、oasdiff がほかの理由で失敗し
 `.oasdiff.yaml` などの oasdiff の設定ファイルは読みません。`fail-on` などの設定で、ジョブの結果が変わらないようにするためです。
 コメントは 1 つで、push のたびに書き換えます。
 仕様書の変更を取り消してベースブランチと同じに戻すと、比べるジョブが動かず、前のコメントが残ります。コメントに載せた「比べたコミット」で、いつの結果かを確かめてください。
-手元で比べるときは、`mise -C openapi install` を実行してから、`scripts/report-openapi-diff.sh <比べる元のディレクトリ> .` を実行します。
+手元で比べるときは、`mise -C openapi install github:oasdiff/oasdiff` を実行し、ベースブランチと分かれたところの `openapi` をリポジトリと同じ形で展開してから、リポジトリのルートで `scripts/report-openapi-diff.sh <展開したディレクトリ> .` を実行します（例: `mkdir -p /tmp/base && git archive "$(git merge-base origin/main HEAD)" openapi | tar -x -C /tmp/base`）。
 
 OpenAPI を使わない場合は、次を削除してください。
 

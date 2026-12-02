@@ -24,7 +24,7 @@ commit="${3:-}"
 
 # mise exec はほかの足りないツール（Java など）も入れようとするため、入れてある oasdiff の場所を直接使う
 if ! oasdiff_bin="$(mise -C "$root_dir/openapi" which oasdiff)"; then
-  echo "error: oasdiff が見つかりません。mise -C openapi install を実行してください。" >&2
+  echo "error: oasdiff が見つかりません。mise -C openapi install github:oasdiff/oasdiff を実行してください。" >&2
   exit 1
 fi
 
