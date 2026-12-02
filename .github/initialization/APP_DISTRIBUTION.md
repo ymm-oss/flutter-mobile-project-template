@@ -49,7 +49,7 @@ labels:
     - 配布するジョブは GitHub の Environment を使い、属性条件に `environment` も加えて、配布に使う Environment のジョブだけを通すことを推奨します。
     - dev、stg、prd で権限を変えるときは、Environment ごとにサービスアカウントを分けます。どの Environment がどのサービスアカウントを使えるかは、サービスアカウント側の IAM の設定で絞ります。
     - 条件で使う値は先に attribute mapping に追加します。
-    - 古い記事にある `assertion.sub == 'repo:<owner>/<repo>:...'` の条件は、そのまま写すと一致しません。2026年7月15日より後に作ったリポジトリでは、`sub` に ID が入るためです。
+    - 古い記事にある `assertion.sub == 'repo:<owner>/<repo>:...'` の条件は、そのまま写すと一致しません。2026年7月15日より後に作った、または名前を変えたり移管したりしたリポジトリでは、`sub` に ID が入るためです。それより前のリポジトリもオプトインすると同じ形式になります。
   - アップロードに使うツールが、`google-github-actions/auth` が作る認証情報ファイル（パスは環境変数 `GOOGLE_APPLICATION_CREDENTIALS` に入ります）に対応しているかを確かめます。
   - 認証情報ファイルはワークスペースに作られます。`actions/checkout` を `auth` より先に実行し、`.gitignore` に `gha-creds-*.json` を足します。
   - 参考
