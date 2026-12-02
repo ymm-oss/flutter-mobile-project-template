@@ -18,3 +18,5 @@ strenv
 zizmor
 slurpfile
 miserc
+pipx
+packslip

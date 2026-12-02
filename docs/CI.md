@@ -95,6 +95,17 @@ check-pr と merge-queue のジョブは、PR のコードを実行します。�
 
 check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込みません。また、mise が `mise.toml` を読まないとき（`.miserc.toml` の `ignored_config_paths` など）と、`mise.toml` 以外の mise の設定ファイルを読むときは失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
 
+### mise audit が調べられないツール
+
+check-vulnerabilities は、`mise.toml` のツールの脆弱性を `mise audit` で調べます。`mise audit` が調べられないツール（`unchecked`）があれば失敗します。ただし、ベースブランチでも調べられないツール（今は flutter）は除きます。backend を変えるだけで検査から外せないようにするためです。
+
+`mise audit --help` によると、`mise audit` が調べられるのは次のツールです。
+
+- npm、pipx、cargo、gem、go、dotnet、github、aqua、packslip の backend で入れたツール
+- core のツールのうち、go、node、python、deno、bun、erlang
+
+この検査で失敗したときは、上の backend でツールを入れられないかを確かめてください。たとえば `ubi:` の代わりに `github:` か `aqua:` を使います。調べられる backend がないツール（core の ruby や java など）を足すときは、そのツールの脆弱性をどう追うかをレビューで決めてください。受け入れると決めたら、同じ PR で [wc-check-vulnerabilities.yaml] の「Report new vulnerabilities」の判定を変え、そのツールを除いてください。マージしたあとは、そのツールもベースブランチで調べられないツールになるため、判定を変えなくても除かれます。
+
 [auto-assign.yaml]: ../.github/workflows/auto-assign.yaml
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
 [create-cache.yaml]: ../.github/workflows/create-cache.yaml
@@ -110,3 +121,4 @@ check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステッ
 [Setup Application Runtime]: ../.github/actions/setup-application-runtime/action.yaml
 [wc-changes.yml]: ../.github/workflows/wc-changes.yml
 [wc-check-diff.yaml]: ../.github/workflows/wc-check-diff.yaml
+[wc-check-vulnerabilities.yaml]: ../.github/workflows/wc-check-vulnerabilities.yaml

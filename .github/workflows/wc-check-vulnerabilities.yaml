@@ -140,7 +140,7 @@ jobs:
             {
               echo "## Tools not checked by mise audit"
               echo
-              echo "mise audit cannot check these tools, which are new or were checked on the base branch. Use a backend that mise audit supports."
+              echo "mise audit cannot check these tools, which are new or were checked on the base branch. To add such a tool, see docs/CI.md."
               echo
               echo "| Tool | Version |"
               echo "| --- | --- |"
