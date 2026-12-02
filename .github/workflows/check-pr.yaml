@@ -34,7 +34,7 @@ jobs:
             チェック対象ファイルの変更がなかったため、checkジョブをスキップしました
 
   check-actions:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     permissions:
       contents: read
     needs: changes
@@ -265,7 +265,7 @@ jobs:
     if: ${{ needs.changes.outputs.vulnerabilities == 'true' }}
 
   status-check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     needs:
       - changes
