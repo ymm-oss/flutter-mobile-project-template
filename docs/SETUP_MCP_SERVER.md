@@ -61,7 +61,7 @@ Releaseビルドや自動回帰テストの代替には使用しません。再�
 
 MCP Server の `marionette_mcp` は、ルートの `pubspec.yaml` の `dev_dependencies` にあります。`mise run bootstrap` で入るため、追加のインストールは不要です。`.mcp.json` の `dart run marionette_mcp` は、リポジトリの外で実行すると `marionette_mcp` を見つけられません。
 
-`marionette_mcp` のバージョンを変えるときは、アプリの依存の `marionette_flutter`（`apps/app` と `apps/catalog`）とそろえてください。
+`marionette_mcp` と `marionette_flutter`（`apps/app` と `apps/catalog`）は、パッチまで同じバージョンにしてください。`connect` のときにバージョンが完全に一致するかを確かめ、違うと接続できません。片方のバージョンを変えるときは、ルートの `pubspec.yaml` とアプリの `pubspec.yaml` の両方を変え、`pubspec.lock` でも 2 つが同じバージョンになっていることを確かめてください。
 
 ### アプリの起動
 
