@@ -93,7 +93,7 @@ fix(api): ユーザー情報取得APIのエラーハンドリングを修正
 ファイルの検査の違反は CI で検出されますが、コミットメッセージは CI では検査しません。
 
 CI の `gitleaks git` は、`.gitleaks.toml` と `.gitleaksignore` を PR の base のコミットから読みます。
-マージキューでは直前のエントリのマージ結果から読みます。
+マージキューでは、直前のエントリのマージ結果（キューの先頭のエントリでは `main` の先端）から読みます。
 PR で足したり変えたりした設定と除外は、マージされるまで CI では使われません。
 `.gitattributes` と行コメントの `gitleaks:allow` は使いません。
 `.gitleaks.toml` の `[extend] path` で別のファイルを読むと、CI の検査は失敗します。
