@@ -71,3 +71,7 @@ run = [
 [tasks."check:debug_tree_shaking"]
 description = "Check that the release build excludes the debug features. Builds a release snapshot."
 run = 'dart run melos run check:debug_tree_shaking'
+
+[tasks."check:layer_lint"]
+description = "Check that the architecture diagram matches layers.yaml and that the layer_lint plugin is active."
+run = './scripts/check-layer-lint.sh'
