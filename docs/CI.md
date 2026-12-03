@@ -53,7 +53,7 @@ merge queue は、最新の `main` に PR をマージした状態で検査し�
 
 ### diff-gen の対象
 
-check-pr の diff-gen は、既定ブランチとの差分があるパッケージだけを生成します（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージを生成します（`melos run gen`）。
+check-pr の diff-gen は、既定ブランチとの差分があるパッケージのコード生成と `layers.yaml` からのレイヤー図生成を実行します（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージのコード生成とレイヤー図生成を実行します（`melos run gen`）。
 
 melos の `diff` フィルタは、ファイルが変わったパッケージだけを選びます。たとえば、ルートの `pubspec.lock` だけが変わる生成器の更新では、どのパッケージも選ばれず、古い生成コードのまま check-pr を通ります。merge queue で全パッケージを生成して、こうした漏れを止めます。
 
