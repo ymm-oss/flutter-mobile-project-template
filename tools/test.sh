@@ -15,7 +15,9 @@ root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root_dir"
 
 if [ $# -eq 0 ]; then
-  exec dart run melos run test --no-select
+  dart run melos run test --no-select
+  (cd tools/layer_lint && dart test)
+  exit 0
 fi
 
 for target in "$@"; do
@@ -56,6 +58,12 @@ for target in "$@"; do
       fi
       ;;
   esac
+
+  # tools/layer_lint is a standalone Dart package outside the pub workspace.
+  if [ "$package_dir" -ef "$root_dir/tools/layer_lint" ]; then
+    (cd "$package_dir" && dart test ${test_path:+"$test_path"})
+    continue
+  fi
 
   # Let melos choose the packages and the runner, so its packageFilters stay the only source.
   # The test script is made of steps, which ignore --scope, so call each step.

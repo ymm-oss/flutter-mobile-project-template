@@ -23,8 +23,6 @@ workspace:
   - samples/webview
   # utils
   - packages/utils/pagination
-  # tools
-  - tools/layer_lint
 
 dev_dependencies:
   melos: ^8.10.0
@@ -157,7 +155,9 @@ melos:
         - gen:architecture
     gen:architecture:
       description: layers.yaml から docs/ARCHITECTURE.md のレイヤー図を生成します。
-      run: dart run tools/layer_lint/bin/generate_diagram.dart
+      run: >-
+        cd tools/layer_lint &&
+        dart run bin/generate_diagram.dart --config ../../layers.yaml --output ../../docs/ARCHITECTURE.md
     gen:build:
       description: build_runner を使用してコードを生成します。
       exec:

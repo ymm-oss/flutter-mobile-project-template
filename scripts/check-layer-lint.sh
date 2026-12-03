@@ -12,8 +12,8 @@ root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "Checking architecture diagram matches layers.yaml..."
 (
-  cd "$root_dir"
-  dart run tools/layer_lint/bin/generate_diagram.dart --check
+  cd "$root_dir/tools/layer_lint"
+  dart run bin/generate_diagram.dart --check --config ../../layers.yaml --output ../../docs/ARCHITECTURE.md
 )
 
 tmp_file="$root_dir/apps/app/lib/presentation/__layer_lint_smoke_check_$$.dart"
