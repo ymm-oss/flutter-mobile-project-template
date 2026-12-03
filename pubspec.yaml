@@ -23,6 +23,8 @@ workspace:
   - samples/webview
   # utils
   - packages/utils/pagination
+  # tools
+  - tools/layer_lint
 
 dev_dependencies:
   melos: ^8.10.0

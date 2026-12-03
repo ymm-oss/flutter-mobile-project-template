@@ -1,0 +1,246 @@
+# レイヤーの依存方向の定義（tools/layer_lint が import / export を検査する）。
+#
+# - ホワイトリスト方式。`allow` などで明示していない内部パッケージ・レイヤーへの依存はエラーになる。
+# - 同じレイヤー内の参照は常に許可される。
+# - 検査の対象は `package:` URI。外部パッケージ（pub.dev など）と `dart:` は検査しない。
+# - ワークスペースに追加したのにここへ登録していない内部パッケージは、未登録としてエラーになる。
+# - 図（docs/ARCHITECTURE.md の「レイヤー・パッケージ構造」）はこのファイルから生成する。
+#
+# スキーマ:
+#   exclude: 検査しないファイルの glob（このファイルからの相対パス）。
+#   groups: 図の subgraph（`id` と `label`）。出力順は定義順。
+#   layers:
+#     id: 一意な識別子。
+#     match: `package:` URI のパターン。最長一致で解決する。
+#       - `/` で終わらないもの: ファイルの完全一致。
+#       - `/` で終わるもの: ディレクトリのプレフィックス一致。
+#       - `*` を含むもの: ワイルドカード一致（最も優先度が低い）。
+#     kind: `directory` | `package` | `optional`（図の見た目が変わる）。
+#     group: `groups[].id`（`diagram: false` のときは省略できる）。
+#     label: 図に表示するラベル（省略時は `id`）。
+#     diagram: 図に描くか（既定は `true`）。
+#     accessible_from_all: `true` のとき、`accessible_from_all` ではないすべてのレイヤーから参照できる。
+#       `accessible_from_all` 同士の依存は、`allow` に書かない限り禁止。図では矢印を省略する。
+#     allow_all: `true` のとき、他のすべてのレイヤーへの依存を許可する。
+#     allow: 依存を許可するレイヤーの `id`。
+
+exclude:
+  - "**/test/**"
+  - "**/integration_test/**"
+  - "**/test_driver/**"
+  - "samples/**"
+  - "scripts/**"
+  - "tools/**"
+  - "**/*.g.dart"
+  - "**/*.freezed.dart"
+  - "**/*.gen.dart"
+  - "**/*.g.theme.dart"
+  - "**/gen/**"
+
+groups:
+  - id: app_source
+    label: App Source Code
+  - id: design
+    label: Design Layer
+  - id: application
+    label: Application Layer
+  - id: infrastructure
+    label: Infrastructure Layer
+  - id: domain
+    label: Domain Layer
+  - id: debug
+    label: Debug Layer
+  - id: shared
+    label: Shared Layer
+  - id: util
+    label: Util Layer
+
+layers:
+  # apps/app/lib
+  - id: presentation
+    match:
+      - "package:flutter_app/presentation/"
+    group: app_source
+    kind: directory
+    allow:
+      - composition_root
+      - domain_model
+      - design_theme
+      - design_ui
+      - debug_interface
+      - app_gen
+  - id: composition_root
+    match:
+      - "package:flutter_app/composition_root/"
+    group: app_source
+    kind: directory
+    allow:
+      - infrastructure
+      - application
+      - domain_logic
+      - app_configuration
+  - id: debug_impl
+    match:
+      - "package:flutter_app/debug/debug_features_impl.dart"
+      - "package:flutter_app/debug/routes/"
+    group: app_source
+    kind: directory
+    label: debug/debug_features_impl.dart
+    allow:
+      - debug
+      - debug_interface
+      - presentation
+      - router
+  - id: debug_interface
+    match:
+      - "package:flutter_app/debug/debug_features.dart"
+    group: app_source
+    kind: directory
+    diagram: false
+    allow: []
+  - id: router
+    match:
+      - "package:flutter_app/router/"
+      - "package:flutter_app/main_page.dart"
+    group: app_source
+    kind: directory
+    diagram: false
+    allow:
+      - presentation
+      - domain_model
+      - design_ui
+  - id: app_configuration
+    match:
+      - "package:flutter_app/configuration/"
+    group: app_source
+    kind: directory
+    diagram: false
+    allow: []
+  - id: app_gen
+    match:
+      - "package:flutter_app/gen/"
+    group: app_source
+    kind: directory
+    diagram: false
+    allow: []
+  - id: app_entrypoint
+    match:
+      - "package:flutter_app/main.dart"
+      - "package:flutter_app/main_marionette.dart"
+      - "package:flutter_app/app_initializer.dart"
+    group: app_source
+    kind: directory
+    diagram: false
+    allow:
+      - presentation
+      - composition_root
+      - router
+      - debug_impl
+      - app_configuration
+      - design_theme
+      - design_ui
+      - domain_model
+
+  # apps/catalog
+  - id: catalog
+    match:
+      - "package:catalog/"
+    kind: package
+    diagram: false
+    allow:
+      - design_theme
+      - design_ui
+
+  # packages
+  - id: design_ui
+    match:
+      - "package:internal_design_ui/"
+    group: design
+    kind: package
+    allow:
+      - design_theme
+  - id: design_theme
+    match:
+      - "package:internal_design_theme/"
+    group: design
+    kind: package
+    allow: []
+  - id: application
+    match:
+      - "package:internal_application/"
+    group: application
+    kind: package
+    allow:
+      - domain_model
+      - domain_logic
+  - id: infrastructure
+    match:
+      - "package:internal_infrastructure/"
+    group: infrastructure
+    kind: package
+    allow:
+      - domain_model
+      - domain_logic
+      - api
+  - id: api
+    match:
+      - "package:internal_api_*/"
+    group: infrastructure
+    kind: optional
+    label: api (optional)
+    allow: []
+  - id: domain_model
+    match:
+      - "package:internal_domain_model/"
+    group: domain
+    kind: package
+    allow: []
+  - id: domain_logic
+    match:
+      - "package:internal_domain_logic/"
+    group: domain
+    kind: package
+    allow:
+      - domain_model
+  - id: debug
+    match:
+      - "package:internal_debug/"
+    group: debug
+    kind: package
+    allow_all: true
+    allow: []
+  - id: shared
+    match:
+      - "package:internal_shared/"
+    group: shared
+    kind: package
+    accessible_from_all: true
+    allow: []
+  - id: util_logic
+    match:
+      - "package:internal_util_logic/"
+    group: util
+    kind: package
+    accessible_from_all: true
+    allow: []
+  - id: util_ui
+    match:
+      - "package:internal_util_ui/"
+    group: util
+    kind: package
+    accessible_from_all: true
+    allow: []
+  - id: utils_pagination
+    match:
+      - "package:utils_pagination/"
+    group: util
+    kind: package
+    diagram: false
+    accessible_from_all: true
+    allow: []
+  - id: mock_server
+    match:
+      - "package:internal_mock_server/"
+    kind: package
+    diagram: false
+    allow: []

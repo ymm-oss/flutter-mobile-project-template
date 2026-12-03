@@ -38,7 +38,7 @@ for target in "$@"; do
   done
   # -ef compares the directories themselves, so another spelling of the root is caught too.
   if [ "$package_dir" -ef "$root_dir" ] || [ ! -f "$package_dir/pubspec.yaml" ]; then
-    echo "Not inside a package: $target (pass a path under apps/, packages/ or samples/, or no path to test all packages)" >&2
+    echo "Not inside a package: $target (pass a path under apps/, packages/, samples/ or tools/, or no path to test all packages)" >&2
     exit 1
   fi
 
