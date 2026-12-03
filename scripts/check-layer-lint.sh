@@ -16,23 +16,30 @@ echo "Checking architecture diagram matches layers.yaml..."
   dart run bin/generate_diagram.dart --check --config ../../layers.yaml --output ../../docs/ARCHITECTURE.md
 )
 
+tmp_target_name="__layer_lint_smoke_target_$$.dart"
+tmp_target="$root_dir/packages/infrastructure/lib/$tmp_target_name"
 tmp_file="$root_dir/apps/app/lib/presentation/__layer_lint_smoke_check_$$.dart"
-if [ -e "$tmp_file" ]; then
-  echo "error: temporary smoke check file already exists: $tmp_file" >&2
-  exit 1
-fi
+for path in "$tmp_target" "$tmp_file"; do
+  if [ -e "$path" ]; then
+    echo "error: temporary smoke check file already exists: $path" >&2
+    exit 1
+  fi
+done
 
 cleanup() {
-  rm -f "$tmp_file"
+  rm -f "$tmp_file" "$tmp_target"
 }
 trap cleanup EXIT
 
-cat <<'EOF' >"$tmp_file"
-import 'package:flutter/widgets.dart';
-import 'package:internal_infrastructure/shared_preferences/shared_preference_data_source.dart';
+cat <<'EOF' >"$tmp_target"
+/// layer_lint のスモーク検証用のダミーファイル。
+EOF
 
-/// layer_lint のスモーク検証用。
-Type get layerLintSmokeCheckTarget => SharedPreferenceDataSource;
+cat <<EOF >"$tmp_file"
+// ignore_for_file: unused_import
+
+import 'package:flutter/widgets.dart';
+import 'package:internal_infrastructure/$tmp_target_name';
 
 /// riverpod_lint の missing_provider_scope を出すための、スモーク検証用の関数。
 void layerLintSmokeCheckRunApp() => runApp(const SizedBox());
