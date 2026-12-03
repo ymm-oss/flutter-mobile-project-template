@@ -50,8 +50,6 @@ class DebugPageRoute extends GoRouteData with $DebugPageRoute {
 
   static const path = '/debug';
 
-  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
-
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return ProviderScope(
@@ -74,8 +72,6 @@ class NavigationDebugPageRoute extends GoRouteData
 
   static const path = 'navigation_debug';
 
-  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
-
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const NavigationDebugPage();
@@ -86,8 +82,6 @@ class TalkerPageRoute extends GoRouteData with $TalkerPageRoute {
   const new();
 
   static const path = 'talker';
-
-  static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {

@@ -21,8 +21,6 @@ part 'package:flutter_app/router/routes/main/setting/setting_shell_branch.dart';
 part 'package:flutter_app/router/routes/maintenance_page_route.dart';
 part 'router.g.dart';
 
-final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
-
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
   final isMaintenanceModeEnabled = ref.watch(
@@ -31,7 +29,6 @@ GoRouter router(Ref ref) {
     ),
   );
   return GoRouter(
-    navigatorKey: rootNavigatorKey,
     routes: [
       ...$appRoutes,
       ...?ref.watch(debugFeaturesProvider)?.routes,
