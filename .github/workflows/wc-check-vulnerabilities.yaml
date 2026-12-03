@@ -25,6 +25,7 @@ jobs:
           path: base
           sparse-checkout: |
             pubspec.lock
+            tools/layer_lint/pubspec.lock
             bun.lock
             osv-scanner.toml
           sparse-checkout-cone-mode: false
@@ -41,7 +42,11 @@ jobs:
         run: |
           scan() {
             status=0
-            osv-scanner scan source --format json -L "$1/pubspec.lock" -L "$1/bun.lock" > "$2" || status=$?
+            lock_files=(-L "$1/pubspec.lock" -L "$1/bun.lock")
+            if [ -f "$1/tools/layer_lint/pubspec.lock" ]; then
+              lock_files+=(-L "$1/tools/layer_lint/pubspec.lock")
+            fi
+            osv-scanner scan source --format json "${lock_files[@]}" > "$2" || status=$?
             if [ "$status" -gt 1 ]; then
               exit "$status"
             fi

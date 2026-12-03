@@ -130,6 +130,7 @@ jobs:
               - ".github/workflows/wc-check-ai-skills.yaml"
             vulnerabilities:
               - "pubspec.lock"
+              - "tools/layer_lint/pubspec.lock"
               - "bun.lock"
               - "osv-scanner.toml"
               - ".github/workflows/wc-check-vulnerabilities.yaml"

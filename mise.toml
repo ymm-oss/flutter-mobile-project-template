@@ -26,6 +26,7 @@ description = "Clean this workspace."
 run = [
   'bun run clean',
   'dart run melos clean',
+  'rm -rf tools/layer_lint/.dart_tool',
 ]
 
 [tasks.mock]
