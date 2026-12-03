@@ -1,6 +1,6 @@
 // 通信タブ。モックサーバーが受けたリクエストと返した応答を、新しいものから一覧にする。
 // 一覧は 1 秒ごとに差分だけを読み、中身は 1 件を選んだときに読む。
-// admin.js の request、showStatus、formatBody、openOperation を使う。
+// admin.js の elements、request、showStatus、formatBody、openOperation を使う。
 
 const trafficApi = "api/traffic";
 
@@ -38,6 +38,8 @@ let trafficSelectedId = null;
 let trafficPaused = false;
 let trafficTimer = null;
 let trafficOperationKey = null;
+// 一覧の読み込みに失敗して出した文言。読み込めたら、ほかの操作の文言は残して、これだけを消す。
+let trafficPollError = null;
 
 function startTraffic() {
   stopTraffic();
@@ -46,7 +48,12 @@ function startTraffic() {
     if (!trafficPaused) {
       try {
         await pollTraffic();
+        if (elements.status.textContent === trafficPollError) {
+          showStatus("");
+        }
+        trafficPollError = null;
       } catch (error) {
+        trafficPollError = error.message;
         showStatus(error.message, { error: true });
       }
     }
