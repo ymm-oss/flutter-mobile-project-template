@@ -139,7 +139,8 @@ String _nodeLabel(Layer layer) {
 String _escapeQuoted(String text) => text.replaceAll('"', '#quot;');
 
 const _usage = '''
-使い方: dart run tools/layer_lint/bin/generate_diagram.dart [オプション]
+使い方: dart run bin/generate_diagram.dart [オプション]
+（リポジトリのルートからは `mise run gen` で実行できます）
 
 layers.yaml から Mermaid のレイヤー図を作り、Markdown のマーカーの間に書き込みます。
 
@@ -224,7 +225,7 @@ int runGenerateDiagram(
       ..writeln('$outputPath のレイヤー図が $configPath と一致しません。')
       ..writeln(_firstDifference(current, updated))
       ..writeln('次のコマンドで更新してください:')
-      ..writeln('  dart run tools/layer_lint/bin/generate_diagram.dart');
+      ..writeln('  mise run gen');
     return 1;
   }
 

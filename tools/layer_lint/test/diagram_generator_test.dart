@@ -261,7 +261,7 @@ layers:
 
       expect(readDoc(), _doc);
       expect(err.toString(), contains('一致しません'));
-      expect(err.toString(), contains('generate_diagram.dart'));
+      expect(err.toString(), contains('mise run gen'));
       expect(err.toString(), contains('最初の差分は'));
     });
 
