@@ -142,7 +142,19 @@ function bodyText(body, contentType, truncated) {
 async function selectTraffic(id) {
   trafficSelectedId = id;
   renderTrafficList();
-  const entry = await request("GET", `${trafficApi}/${id}`);
+  let entry;
+  try {
+    entry = await request("GET", `${trafficApi}/${id}`);
+  } catch (error) {
+    // 一時停止中などに起動し直すと、新しいサーバーにない id では見つからない。
+    // 一時停止を崩さないよう、履歴は足さずに runId だけを確かめる。
+    const { runId } = await request("GET", `${trafficApi}?after=${trafficLastId}`);
+    if (runId === trafficRunId) {
+      throw error;
+    }
+    await pollTraffic();
+    return;
+  }
   // 一時停止中などに起動し直すと、同じ id で別のリクエストの中身が返る。
   if (entry.runId !== trafficRunId) {
     await pollTraffic();
