@@ -4,18 +4,17 @@
 
 ## ワークフロー
 
-| ワークフロー                    | 内容                                          |
-| ------------------------------- | --------------------------------------------- |
-| [check-pr.yaml]                 | PR の検査                                     |
-| [merge-queue.yaml]              | merge queue での検査                          |
-| [create-cache.yaml]             | 既定ブランチの mise と pub のキャッシュの作成 |
-| [auto-assign.yaml]              | レビュアーと担当者の設定                      |
-| [labels.yml]                    | リポジトリのラベルの同期（PR では dry-run）   |
-| [pr-rebase-detector.yaml]       | rebase や force push の検知                   |
-| [github-pages-pull-request.yml] | catalog の GitHub Pages へのデプロイ          |
-| [issue-dependabot.yml]          | 更新できるパッケージの Issue へのコメント     |
-| [issue-vulnerabilities.yaml]    | 脆弱性の Issue 化                             |
-| [initialization.yaml]           | テンプレートから作ったリポジトリの初期化      |
+| ワークフロー                 | 内容                                          |
+| ---------------------------- | --------------------------------------------- |
+| [check-pr.yaml]              | PR の検査                                     |
+| [merge-queue.yaml]           | merge queue での検査                          |
+| [create-cache.yaml]          | 既定ブランチの mise と pub のキャッシュの作成 |
+| [auto-assign.yaml]           | レビュアーと担当者の設定                      |
+| [labels.yml]                 | リポジトリのラベルの同期（PR では dry-run）   |
+| [pr-rebase-detector.yaml]    | rebase や force push の検知                   |
+| [issue-dependabot.yml]       | 更新できるパッケージの Issue へのコメント     |
+| [issue-vulnerabilities.yaml] | 脆弱性の Issue 化                             |
+| [initialization.yaml]        | テンプレートから作ったリポジトリの初期化      |
 
 ファイル名が `wc-` で始まるワークフローは、上のワークフローから `workflow_call` で呼ぶ部品です。
 
@@ -76,7 +75,6 @@ mise のキャッシュのキーは 30 日ごとに変わるため、create-cach
 [auto-assign.yaml]: ../.github/workflows/auto-assign.yaml
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
 [create-cache.yaml]: ../.github/workflows/create-cache.yaml
-[github-pages-pull-request.yml]: ../.github/workflows/github-pages-pull-request.yml
 [initialization.yaml]: https://github.com/ymm-oss/flutter-mobile-project-template/blob/main/.github/workflows/initialization.yaml
 [issue-dependabot.yml]: ../.github/workflows/issue-dependabot.yml
 [issue-vulnerabilities.yaml]: ../.github/workflows/issue-vulnerabilities.yaml
