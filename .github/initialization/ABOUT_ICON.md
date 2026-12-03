@@ -17,6 +17,7 @@ labels: initialization
     - ロゴまたはアイコン画像
     - 画像のサイズは1024x1024。
     - アイコンの大きさは画像の大きさの0.67倍程度にすると収まりが良い。
+    - `apps/app/flutter_launcher_icons-*.yaml`で`adaptive_icon_foreground_inset`を`0`にしているため、[flutter_launcher_icons]は画像に余白を足さない。余白は画像の中で取る。
 
   - `adaptive_icon_background`
     - アイコンの背景画像
