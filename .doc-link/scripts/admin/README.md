@@ -2,6 +2,8 @@
 
 プロジェクトルートで `mise run docs:setup` 済みの場合、`.doc-link/local/venv/bin/python .doc-link/scripts/admin/doc_db_ops.py` を使用する。引数は `[--project-root DIR] [--timeout SECONDS] FAMILY ACTION ...`。`--project-root` を省略するとこの CLI を置いたリポジトリのルートになる。ファイル引数の相対パスはコマンドの実行ディレクトリ基準。
 
+<!-- cspell:ignore rerank -->
+
 | `FAMILY ACTION`       | 引数                                                                                                                    | 処理                                                                                            |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `generic add`         | `PATH [PATH ...] [--exts .md,.markdown,.txt] [--start-only] [--wait SECONDS]`                                           | ファイルを登録する。ディレクトリのみ拡張子で再帰フィルター。                                    |

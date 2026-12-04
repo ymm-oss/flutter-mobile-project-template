@@ -9,6 +9,8 @@ DLID の認識・抽出・除去の関数は[上流の `679da045`](https://githu
 利用者は `docs-build-index` / `docs-query` を使う。各スキルで使用する内部 CLI を直接確認するときは、
 リポジトリルートで `mise run docs:setup` を実行した後、以下の形で起動する。
 
+<!-- cspell:ignore PYTHONPATH -->
+
 ```shell
 PYTHONPATH="$PWD/.doc-link/scripts" .doc-link/local/venv/bin/python -B -m doc_link.cli.index_docs --help
 ```

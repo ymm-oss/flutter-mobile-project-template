@@ -10,9 +10,11 @@ DLID の仕様は、doc-link 本体の[文書 ID の要件定義書](https://git
 
 ## セットアップ
 
-リポジトリルートで `mise run docs:setup` を実行すると、`.doc-link/local/venv/` が作成されます。[`requirements.txt`](requirements.txt) は、Markdown 解析に使う `markdown-it-py` とその依存先 `mdurl` のバージョンと配布ファイルのハッシュを固定するためのファイルです。doc-db のインストールには使いません。
+リポジトリルートで `mise run docs:setup` を実行すると、`.doc-link/local/venv/` が作成されます。[`requirements.txt`](requirements.txt) は、Markdown 解析に使う `markdown-it-py` とその依存パッケージのバージョンと配布ファイルのハッシュを固定するためのファイルです。doc-db のインストールには使いません。
 
 ## ディレクトリ構成
+
+<!-- cspell:ignore tocs -->
 
 | パス（`.doc-link/` からの相対パス）                       | 内容と扱い                                                                                                                |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -20,7 +22,7 @@ DLID の仕様は、doc-link 本体の[文書 ID の要件定義書](https://git
 | `scripts/docs.py`、`scripts/resolve_doc_structure.py`     | スキルから呼ぶ共通 CLI と、ルートにある `.doc_structure.yaml` のリゾルバ。Git で管理する。                                |
 | `scripts/doc_link/`、`scripts/admin/`、`scripts/runtime/` | 順に、索引・検索・検査の実装、共有 doc-db の索引管理、Python 環境のセットアップと起動。Git で管理する。                   |
 | `tests/`                                                  | 公開 CLI などの回帰テスト。`mise run docs:test` で実行する。Git で管理する。                                              |
-| `config.json`                                             | 検索基盤と DLID 発行形式の共有設定。Git で管理できる。                                                                      |
+| `config.json`                                             | 検索基盤と DLID 発行形式の共有設定。Git で管理できる。                                                                    |
 | `documents/`、`tocs/`                                     | 索引構築で生成する文書情報と確定 ToC。共有する場合は対象文書と一緒に Git で管理する。初回構築までは存在しないことがある。 |
 | `local/`                                                  | 作業ツリーごとの実行環境・作業ファイル・ローカル設定。必要に応じて作られ、Git 管理外。                                    |
 
@@ -28,7 +30,7 @@ DLID の仕様は、doc-link 本体の[文書 ID の要件定義書](https://git
 
 ## DLID の形式
 
-文書・見出し・参照では、`DLID-` + 12文字と `dl-` + 6文字の両方を認識します。値部分はどちらも小文字の Crockford Base32 です。既存の長形式 ID は変更しません。試験版の `d~` は非対応なので、別の作業ツリーで発行済みの場合は ID・参照・アンカーを揃えてから索引を再構築してください。
+文書・見出し・参照では、`DLID-` + 12文字と `dl-` + 6文字の両方を認識します。既存の長形式 ID は変更しません。試験版の `d~` は非対応なので、別の作業ツリーで発行済みの場合は ID・参照・アンカーを揃えてから索引を再構築してください。
 
 新規発行は短形式が既定です。`backend --dlid-format long` で `.doc-link/config.json` の共有設定を長形式に変更できます。短形式に戻すには `backend --dlid-format short` を実行してください。検索基盤と発行形式は、片方を変更してももう片方は保持されます。`dl-` に対応していない利用環境と文書を共有する場合は、すべての利用環境を更新するまで長形式で運用してください。
 
@@ -51,6 +53,8 @@ DLID の仕様は、doc-link 本体の[文書 ID の要件定義書](https://git
 ## 同梱した doc-link のライセンス
 
 移植元は [doc-link 0.2.3](https://github.com/BlueEventHorizon/doc-link/tree/0.2.3) です。以下は[上流のライセンス本文](https://github.com/BlueEventHorizon/doc-link/blob/42c9399b891ff69b3f9b8ea985dbab439a9e0ecc/LICENSE)です。
+
+<!-- cspell:ignore terada -->
 
 ```text
 MIT License
