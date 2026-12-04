@@ -12,7 +12,6 @@ import 'package:internal_design_theme/themes.dart';
 import 'package:internal_design_ui/i18n.dart';
 import 'package:internal_domain_model/operational_settings/operational_settings.dart';
 import 'package:internal_domain_model/theme_setting/theme_setting.dart';
-import 'package:internal_util_ui/snack_bar_manager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,6 +61,37 @@ class MainApp extends ConsumerWidget {
     final themeSetting = ref.watch(themeSettingProvider);
     final debugFeatures = ref.watch(debugFeaturesProvider);
 
+    return MaterialApp.router(
+      locale: TranslationProvider.of(context).flutterLocale,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: AppLocaleUtils.supportedLocales,
+      builder: (context, child) {
+        final app = _ForceUpdateSnackBarListener(
+          child: child ?? const SizedBox.shrink(),
+        );
+        return debugFeatures?.appBuilder(context, app) ?? app;
+      },
+      routerConfig: ref.watch(routerProvider),
+      theme: lightTheme(),
+      darkTheme: darkTheme(),
+      themeMode: themeSetting.toThemeMode(),
+    );
+  }
+}
+
+/// 強制アップデートが必要になったら SnackBar で知らせる。
+///
+/// `ScaffoldMessenger.of(context)` で SnackBar を出すため、`MaterialApp` が作る
+/// `ScaffoldMessenger` より下（`MaterialApp.builder`）に置く。
+/// グローバルな `GlobalKey` を使わないので、`MainApp` を同時に複数動かしても
+/// 互いに干渉しない。
+class _ForceUpdateSnackBarListener extends ConsumerWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(forceUpdatePolicyProvider, (
       _,
       forceUpdatePolicy,
@@ -79,21 +109,13 @@ class MainApp extends ConsumerWidget {
         return;
       }
 
-      SnackBarManager.showSnackBar(message);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
       ref.read(forceUpdatePolicyProvider.notifier).disable();
     });
 
-    return MaterialApp.router(
-      locale: TranslationProvider.of(context).flutterLocale,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      supportedLocales: AppLocaleUtils.supportedLocales,
-      scaffoldMessengerKey: SnackBarManager.rootScaffoldMessengerKey,
-      builder: debugFeatures?.appBuilder,
-      routerConfig: ref.watch(routerProvider),
-      theme: lightTheme(),
-      darkTheme: darkTheme(),
-      themeMode: themeSetting.toThemeMode(),
-    );
+    return child;
   }
 }
 

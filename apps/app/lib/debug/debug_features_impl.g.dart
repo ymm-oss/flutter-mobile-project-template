@@ -13,19 +13,16 @@ List<RouteBase> get $appRoutes => [$debugPageRoute];
 RouteBase get $debugPageRoute => GoRouteData.$route(
   path: '/debug',
   hasOverriddenOnExit: false,
-  parentNavigatorKey: DebugPageRoute.$parentNavigatorKey,
   factory: $DebugPageRoute._fromState,
   routes: [
     GoRouteData.$route(
       path: 'navigation_debug',
       hasOverriddenOnExit: false,
-      parentNavigatorKey: NavigationDebugPageRoute.$parentNavigatorKey,
       factory: $NavigationDebugPageRoute._fromState,
     ),
     GoRouteData.$route(
       path: 'talker',
       hasOverriddenOnExit: false,
-      parentNavigatorKey: TalkerPageRoute.$parentNavigatorKey,
       factory: $TalkerPageRoute._fromState,
     ),
   ],

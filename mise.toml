@@ -7,6 +7,8 @@ flutter = "3.47.9"
 dprint = "0.49.1"
 jq = "1.8.2"
 zizmor = "1.32.0"
+jactionlint = "2.6.0"
+shellcheck = "0.11.0"
 osv-scanner = "2.7.1"
 gitleaks = "8.30.1"
 
@@ -19,12 +21,27 @@ description = "Initialize the workspace."
 run = './tools/bootstrap.sh'
 alias = "bs"
 
+# Runs bootstrap only when this workspace has no .dart_tool/package_config.json.
+# The tasks below depend on it: without that file, Dart resolves packages from a parent
+# directory, so a git worktree inside the repository would be checked against the main checkout.
+# It also fails when `mise run` was started in a worktree nested in this workspace: when
+# that worktree's mise.toml does not define a task, mise would run the task here, against
+# these sources. `mise -C <dir>` is not covered.
+[tasks."bootstrap:ensure"]
+description = "Bootstrap this workspace if it has not been bootstrapped yet."
+hide = true
+run = './tools/ensure-bootstrap.sh'
+
 [tasks.clean]
 description = "Clean this workspace."
 run = [
   'bun run clean',
   'dart run melos clean',
 ]
+
+[tasks.mock]
+description = "Start the mock server that returns examples from an OpenAPI spec."
+run = 'dart run internal_mock_server:server'
 
 [tasks.cspell]
 description = "Run cspell to check spelling."
@@ -37,24 +54,29 @@ run = [
 # Keep this list short. Only analyze and test take paths as arguments.
 [tasks.analyze]
 description = "Analyze all packages, or only the given files or directories. Fails on infos, as CI does."
+depends = ["bootstrap:ensure"]
 run = 'dart analyze --fatal-infos'
 
 [tasks.format]
-description = "Format all packages, excluding generated code."
+description = "Format lib/ and test/ of each package (excluding generated code) and scripts/ and tools/ at the root."
+depends = ["bootstrap:ensure"]
 run = 'dart run melos run format --no-select'
 
 [tasks.gen]
 description = "Generate code with build_runner and slang."
+depends = ["bootstrap:ensure"]
 run = 'dart run melos run gen --no-select'
 
 [tasks.test]
 description = "Run the tests of all packages, or only the given test files or directories."
+depends = ["bootstrap:ensure"]
 run = './tools/test.sh'
 
-# The one command to run before finishing work. It formats first, rewriting files
-# (only lib/ of each package). It does not regenerate code: run gen for that.
+# The one command to run before finishing work. It formats first, rewriting files.
+# It does not regenerate code: run gen for that.
 [tasks.check]
 description = "Run before finishing work: format (rewrites files), then analyze, check dependency cycles and test."
+depends = ["bootstrap:ensure"]
 run = [
   { task = "format" },
   { task = "analyze" },
@@ -64,4 +86,5 @@ run = [
 
 [tasks."check:debug_tree_shaking"]
 description = "Check that the release build excludes the debug features. Builds a release snapshot."
+depends = ["bootstrap:ensure"]
 run = 'dart run melos run check:debug_tree_shaking'
