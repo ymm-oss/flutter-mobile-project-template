@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:internal_debug/src/data/api/provider/exception_generator_api.dart';
-import 'package:internal_util_ui/snack_bar_manager.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -43,9 +42,11 @@ class DebugPage extends ConsumerWidget {
       exceptionGeneratorApiProvider,
       (_, value) {
         if (!value.isLoading && value.hasError) {
-          SnackBarManager.showSnackBar(
-            'An error occurred: ${value.error}',
-          );
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text('An error occurred: ${value.error}')),
+            );
         }
       },
     );
