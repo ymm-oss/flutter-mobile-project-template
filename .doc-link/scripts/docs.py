@@ -14,6 +14,7 @@ import sys
 import resolve_doc_structure as layout
 from doc_link import backend_config, target_spec
 from doc_link.file_lock import file_lock
+from doc_link.markdown_reader import DLID_FORMATS
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -226,7 +227,9 @@ def parse():
         operations.add_parser(name).add_argument("--search-id", required=True)
     operations.add_parser("abandon-build").add_argument("--build-id", required=True)
     operations.add_parser("resolve-dlid").add_argument("dlids", nargs="+")
-    operations.add_parser("backend").add_argument("--backend", choices=("auto", "toc"))
+    backend = operations.add_parser("backend")
+    backend.add_argument("--backend", choices=backend_config.BACKENDS)
+    backend.add_argument("--dlid-format", choices=DLID_FORMATS)
     operations.add_parser("resolve-dir").add_argument("arguments", nargs=argparse.REMAINDER)
     operations.add_parser("db").add_argument("arguments", nargs=argparse.REMAINDER)
     for operation in ("worker-build", "worker-query"):
@@ -283,10 +286,14 @@ def main():
         elif args.operation == "resolve-dlid":
             code, result = call(root, "resolve-dlid", *location, "--", *args.dlids)
         elif args.operation == "backend":
-            with writer(root) if args.backend else contextlib.nullcontext():
-                if args.backend:
+            options = []
+            if args.backend is not None:
+                options += ["--backend", args.backend]
+            if args.dlid_format is not None:
+                options += ["--dlid-format", args.dlid_format]
+            with writer(root) if options else contextlib.nullcontext():
+                if options:
                     require_build_owner(root)
-                options = ["--backend", args.backend] if args.backend else []
                 code, result = call(root, "config-backend", *location, *options)
         else:
             selected = scopes(args.scope)

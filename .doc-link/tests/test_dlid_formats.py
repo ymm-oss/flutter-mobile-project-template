@@ -23,12 +23,14 @@ class DlidFormatsTest(unittest.TestCase):
 
     def test_exact_formats(self):
         self.assertTrue(is_dlid("DLID-000000000001"))
-        self.assertTrue(is_dlid("d~7k3m2x"))
-        for value in ("d~7k3m2", "d~7k3m2xx", "d~7K3m2x", "d~7k3m2o", "DLID-000001"):
+        self.assertTrue(is_dlid("dl-7k3m2x"))
+        for value in ("d~7k3m2x", "dl-7k3m2", "dl-7k3m2xx", "dl-7K3m2x", "dl-7k3m2o", "DLID-000001"):
             self.assertFalse(is_dlid(value), value)
+        with self.assertRaises(ValueError):
+            issue_dlid("unknown")
 
     def test_both_formats_retry_used_ids_without_touching_other_files(self):
-        for spelling, prefix, digits in (("long", "DLID-", 12), ("short", "d~", 6)):
+        for spelling, prefix, digits in (("long", "DLID-", 12), ("short", "dl-", 6)):
             with self.subTest(spelling=spelling):
                 def value(number):
                     return prefix + str(number).zfill(digits)
@@ -51,21 +53,35 @@ class DlidFormatsTest(unittest.TestCase):
 
     def test_persistent_collision_fails_without_writing(self):
         path = self.root / "target.md"
-        text = "# 見出し d~000001\n"
+        text = "# 見出し dl-000001\n"
         path.write_text(text, encoding="utf-8")
-        with self.assertRaises(embed_plan.PlanFailure) as failure:
-            embed_plan.build_plan(self.root, ["target.md"], issue=lambda: "d~000001")
+        with patch("doc_link.dlid.secrets.randbits", return_value=1) as rng:
+            with self.assertRaises(embed_plan.PlanFailure) as failure:
+                embed_plan.build_plan(self.root, ["target.md"])
+        self.assertEqual(rng.call_count, 100)
         self.assertEqual(failure.exception.kind, embed_plan.FAILURE_ISSUANCE)
         self.assertEqual(path.read_text(encoding="utf-8"), text)
 
     def test_find_and_strip_share_both_formats(self):
-        long_id, short_id = "DLID-000000000001", "d~7k3m2x"
+        long_id, short_id = "DLID-000000000001", "dl-7k3m2x"
         for value in (long_id, short_id):
             with self.subTest(value=value):
                 self.assertEqual(find_dlid_at_end(f"見出し\t{value}  "), value)
                 self.assertIsNone(find_dlid_at_end(f"見出し{value}"))
                 self.assertIsNone(find_dlid_at_end(f"{value} 本文"))
         self.assertEqual(strip_dlids(f"A {long_id} B {short_id}"), "A  B ")
+        embedded = f"A{long_id} {short_id}Z {short_id}0"
+        self.assertEqual(strip_dlids(embedded), embedded)
+        self.assertEqual(strip_dlids(f"({short_id})"), "()")
+
+    def test_last_issue_attempt_can_succeed(self):
+        (self.root / "target.md").write_text(
+            "---\ndoc_link_id: dl-000001\n---\n# Example\n", encoding="utf-8",
+        )
+        with patch("doc_link.dlid.secrets.randbits", side_effect=[1] * 99 + [2]) as rng:
+            plan = embed_plan.build_plan(self.root, ["target.md"])
+        self.assertEqual([item.dlid for item in plan.items], ["dl-000002"])
+        self.assertEqual(rng.call_count, 100)
 
     def test_heading_text_without_id(self):
         long_id, short_id = issue_dlid("long"), issue_dlid("short")

@@ -6,7 +6,7 @@
 
 doc-link の機能に関する要件定義・設計の正本は、上流の [BlueEventHorizon/doc-link](https://github.com/BlueEventHorizon/doc-link) にある[要件定義書](https://github.com/BlueEventHorizon/doc-link/tree/main/docs/specs/requirement)と[設計書](https://github.com/BlueEventHorizon/doc-link/tree/main/docs/specs/design)です。このテンプレートでは、その実装を取り込み、プロジェクト固有の使い方と上流との差分を記録します。共通仕様を変更するときは上流で提案し、合意した仕様を両方に反映します。
 
-DLID の仕様は、上流の[文書 ID の要件定義書](https://github.com/BlueEventHorizon/doc-link/blob/main/docs/specs/requirement/REQ-002_document-id.md)と[文書内容ルールの設計書](https://github.com/BlueEventHorizon/doc-link/blob/main/docs/specs/design/DES-008_content-rules.md)を参照してください。下記の短縮形式と発行時の衝突チェックは、このテンプレートに先行実装した差分で、[上流 Issue #37](https://github.com/BlueEventHorizon/doc-link/issues/37) で共通仕様として提案中です。
+DLID の仕様は、doc-link 本体の[文書 ID の要件定義書](https://github.com/BlueEventHorizon/doc-link/blob/0.2.5/docs/specs/requirement/REQ-002_document-id.md)と[文書内容ルールの設計書](https://github.com/BlueEventHorizon/doc-link/blob/0.2.5/docs/specs/design/DES-008_content-rules.md)を参照してください。このテンプレートは [doc-link 0.2.5 の短縮形式](https://github.com/BlueEventHorizon/doc-link/pull/38) に準拠します。
 
 ## セットアップ
 
@@ -28,11 +28,11 @@ DLID の仕様は、上流の[文書 ID の要件定義書](https://github.com/B
 
 ## DLID の形式
 
-文書・見出し・参照では、`DLID-` + 12文字と `d~` + 6文字の両方を認識します。どちらも小文字の Crockford Base32 です。既存 ID の移行は不要です。見出しアンカーの計算では `~` を除去しますが、参照定義の title に書く DLID には `~` を残します。
+文書・見出し・参照では、`DLID-` + 12文字と `dl-` + 6文字の両方を認識します。値部分はどちらも小文字の Crockford Base32 です。既存の長形式 ID は変更しません。試験版の `d~` は非対応なので、別の作業ツリーで発行済みの場合は ID・参照・アンカーを揃えてから索引を再構築してください。
 
-新規発行は短形式が既定です。長形式を発行するには `.doc-link/config.json` に `"dlid_format": "long"` を指定します。`backend` と併記でき、`backend` 操作で検索基盤を切り替えても発行形式は保持されます。短形式に戻すには `dlid_format` を削除するか `"short"` を指定してください。短形式の読み取りに対応していない上流版と文書を共有する場合は、長形式を使ってください（[上流の提案](https://github.com/BlueEventHorizon/doc-link/issues/37)）。
+新規発行は短形式が既定です。`backend --dlid-format long` で `.doc-link/config.json` の共有設定を長形式に変更できます。短形式に戻すには `backend --dlid-format short` を実行してください。検索基盤と発行形式は、片方を変更してももう片方は保持されます。`dl-` に対応していない利用環境と文書を共有する場合は、すべての利用環境を更新するまで長形式で運用してください。
 
-どちらの形式でも、新規候補は作業ツリー内の Markdown（`--all` と同じ走査範囲に、明示した付与対象を加えた範囲）の既存 ID と、同じ発行計画で採用済みの ID に照合します。一致した場合は候補だけを引き直します。別ブランチで同時発行した ID はマージ結果に対する `check-dlid --all` で検査してください。
+どちらの形式でも、新規候補は作業ツリー内の Markdown（`--all` と同じ走査範囲に、明示した付与対象を加えた範囲）の既存 ID と、同じ発行計画で採用済みの ID に照合します。一致した場合は候補だけを引き直します。照合専用の文書が読めない場合は警告し、読めた範囲で照合します。別ブランチで同時発行した ID はマージ結果に対する `check-dlid --all` で検査してください。
 
 ## `local/` の中身と削除の影響
 

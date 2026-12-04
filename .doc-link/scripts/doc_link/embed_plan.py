@@ -60,6 +60,7 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
   2 つ以上残る重複は、利用者の指定を求める。再発行する文書が決まるのは、その[文書 ID]の原本が指定されてからである
 - 新規候補は、対象文書と照合専用文書にある既存 ID、および同じ計画で採用済みの ID に照合する。
   衝突時は同じ候補生成関数で引き直す。照合専用文書は重複の報告や書き込みの対象には追加しない。
+  読めない照合専用文書は警告にし、読めない付与対象は失敗にする。
 - 同じパスの文書が `files` に複数回現れても、別の文書として数える（`dlid.find_duplicates` と同じ）
 - 文書は UTF-8 で厳密に読む。デコードできない・読めない文書は、すべて集めて `PlanFailure` にする
 """
@@ -152,6 +153,7 @@ class DuplicateReport:
 class EmbedPlan:
     items: tuple[IssueItem, ...]
     duplicates: tuple[DuplicateReport, ...]
+    warnings: tuple[str, ...] = ()
 
     @property
     def unresolved(self) -> tuple[DuplicateReport, ...]:
@@ -190,11 +192,14 @@ def build_plan(
 
     used_ids: set[str] = set()
     initialized = False
+    warnings: list[str] = []
 
     def issue_unique() -> str:
         nonlocal initialized
         if not initialized:
-            others = _read_texts(root, sorted(set(reserved_files).difference(paths)))
+            others = _read_texts(
+                root, sorted(set(reserved_files).difference(paths)), warnings=warnings,
+            )
             for document in chain(
                 documents.values(), (read_document(text) for _, text in others)
             ):
@@ -213,7 +218,7 @@ def build_plan(
                 return candidate
         raise PlanFailure(
             FAILURE_ISSUANCE,
-            [Problem(".", "DLID 候補の衝突が続いたため発行できない")],
+            [Problem(".", f"DLID 候補が {MAX_ISSUE_ATTEMPTS} 回衝突したため発行できない")],
         )
 
     items: list[IssueItem] = []
@@ -227,10 +232,12 @@ def build_plan(
                 issue_unique,
             )
         )
-    return EmbedPlan(items=tuple(items), duplicates=tuple(reports))
+    return EmbedPlan(items=tuple(items), duplicates=tuple(reports), warnings=tuple(warnings))
 
 
-def _read_texts(root: Path, paths: list[str]) -> list[tuple[str, str]]:
+def _read_texts(
+    root: Path, paths: list[str], *, warnings: list[str] | None = None,
+) -> list[tuple[str, str]]:
     texts: list[tuple[str, str]] = []
     problems: list[Problem] = []
     for path in paths:
@@ -242,7 +249,9 @@ def _read_texts(root: Path, paths: list[str]) -> list[tuple[str, str]]:
         except OSError as exc:
             problems.append(Problem(path, f"読めない: {exc}"))
     if problems:
-        raise PlanFailure(FAILURE_DOCUMENT_UNREADABLE, problems)
+        if warnings is None:
+            raise PlanFailure(FAILURE_DOCUMENT_UNREADABLE, problems)
+        warnings.extend(f"{problem.path}: {problem.reason}" for problem in problems)
     return texts
 
 

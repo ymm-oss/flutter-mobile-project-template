@@ -215,11 +215,14 @@ class GatewayTest(unittest.TestCase):
             )
             self.assertEqual(prepared["excluded_counts"]["missing"], 0)
             self.assertEqual(prepared["dlid"]["written_counts"]["document_ids"], 1)
-            self.assertRegex(source.read_text(encoding="utf-8"), r"doc_link_id: d~[0-9a-hjkmnp-tv-z]{6}\n")
+            self.assertRegex(source.read_text(encoding="utf-8"), r"doc_link_id: dl-[0-9a-hjkmnp-tv-z]{6}\n")
 
     def test_config_uses_long_ids_and_survives_backend_change(self):
         source = self.write(ADDED, "# 追加の仕様\n")
-        config = self.write(".doc-link/config.json", '{"dlid_format":"long"}')
+        self.assertEqual(self.cli("backend")["dlid_format"], "short")
+        self.assertTrue(self.cli("backend", "--dlid-format", "long")["changed"])
+        config = self.root / ".doc-link/config.json"
+        self.assertEqual(self.read_json(config), {"dlid_format": "long"})
         self.cli("backend", "--backend", "toc")
         self.assertEqual(self.read_json(config), {"backend": "toc", "dlid_format": "long"})
         self.cli("embed-dlid", "--scope", "specs")
@@ -231,6 +234,24 @@ class GatewayTest(unittest.TestCase):
         )
         self.assertRegex(pending.read_text(encoding="utf-8"), r"doc_link_id: DLID-[0-9a-hjkmnp-tv-z]{12}\n")
         self.cli("abandon-build", "--build-id", result["build_id"])
+        previous = config.read_bytes()
+        self.assertFalse(self.cli("backend", "--dlid-format", "long")["changed"])
+        self.assertEqual(config.read_bytes(), previous)
+        changed = self.cli("backend", "--dlid-format", "short")
+        self.assertEqual(changed["previous_dlid_format"], "long")
+        self.assertEqual(self.read_json(config), {"backend": "toc", "dlid_format": "short"})
+
+    def test_unreadable_markdown_only_warns_when_outside_the_embed_target(self):
+        source = self.write(ADDED, "# 追加の仕様\n")
+        bad = self.write("docs/bad.md", "")
+        bad.write_bytes(b"\xff")
+        before = source.read_bytes()
+        self.cli("embed-dlid", "--all", status=1)
+        self.assertEqual(source.read_bytes(), before)
+        result = self.cli("embed-dlid", "--scope", "specs")["scopes"]["specs"]
+        self.assertTrue(any(warning.startswith("docs/bad.md:") for warning in result["warnings"]))
+        self.assertNotEqual(source.read_bytes(), before)
+        self.assertEqual(bad.read_bytes(), b"\xff")
 
     def test_invalid_dlid_config_rejects_writes_before_document_preparation(self):
         source = self.write(ADDED, "# 追加の仕様\n")
@@ -256,11 +277,11 @@ class GatewayTest(unittest.TestCase):
             doc_id = doc_id.split(": ", 1)[1]
             section_id = heading.split()[-1]
             for value in (doc_id, section_id):
-                self.assertRegex(value, r"^d~[0-9a-hjkmnp-tv-z]{6}$")
+                self.assertRegex(value, r"^dl-[0-9a-hjkmnp-tv-z]{6}$")
             self.assertEqual((self.root / RULE).read_bytes(), original_rule)
             results = self.cli("resolve-dlid", dlid(1), doc_id, section_id)["results"]
             self.assertEqual([item["path"] for item in results], [SPEC, ADDED, ADDED])
-            anchor = f"追加の仕様-{section_id.replace('~', '')}"
+            anchor = f"追加の仕様-{section_id}"
             self.assertEqual(results[-1]["anchor"], anchor)
             sync = fake.requests_for("sync_documents")[-1]
             fake.query_results[sync["key"]] = [{"path": ADDED, "heading_path": heading[2:]}]

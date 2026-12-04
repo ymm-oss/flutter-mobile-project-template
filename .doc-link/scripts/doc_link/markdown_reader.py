@@ -49,13 +49,15 @@ from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
 CROCKFORD_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
-DLID_FORMATS = {"long": ("DLID-", 12), "short": ("d~", 6)}
+DLID_FORMATS = {"short": ("dl-", 6), "long": ("DLID-", 12)}
 DEFAULT_DLID_FORMAT = "short"
-_DLID_PATTERN = re.compile(
-    "(?:" + "|".join(
-        rf"{re.escape(prefix)}[{CROCKFORD_ALPHABET}]{{{length}}}"
-        for prefix, length in DLID_FORMATS.values()
-    ) + ")"
+_DLID_ALTERNATIVES = "|".join(
+    rf"{re.escape(prefix)}[{CROCKFORD_ALPHABET}]{{{length}}}"
+    for prefix, length in DLID_FORMATS.values()
+)
+_DLID_PATTERN = re.compile(f"(?:{_DLID_ALTERNATIVES})")
+_DLID_STRIP_PATTERN = re.compile(
+    f"(?<![0-9A-Za-z])(?:{_DLID_ALTERNATIVES})(?![0-9A-Za-z])"
 )
 DOC_LINK_ID_KEY = "doc_link_id"
 FRONTMATTER_DELIMITER = "---"
@@ -84,7 +86,7 @@ _ALPHABETIC_SYMBOL_RANGES = (
 
 
 def is_dlid(value: str) -> bool:
-    """長形式（DLID- と12文字）または短形式（d~ と6文字）の完全一致を認識する。"""
+    """定義された DLID 書式との完全一致を認識する。"""
     return _DLID_PATTERN.fullmatch(value) is not None
 
 
@@ -95,8 +97,8 @@ def find_dlid_at_end(text: str) -> str | None:
 
 
 def strip_dlids(text: str) -> str:
-    """本文に含まれる DLID を取り除く。空白は保持する。"""
-    return _DLID_PATTERN.sub("", text)
+    """前後が ASCII 英数字でない DLID を取り除く。空白は保持する。"""
+    return _DLID_STRIP_PATTERN.sub("", text)
 
 
 @dataclass(frozen=True)

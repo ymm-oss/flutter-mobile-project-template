@@ -20,7 +20,7 @@ PEP 723 とロックは持たない。設定ファイルの書式を知るのは
 
 ## 書き込み
 
-`save` は、`dlid_format` の指定を保持して `backend` を書く。書く前に必ず `load` で現在の設定を読むので、
+`save` は、指定された項目だけを変更する。書く前に必ず `load` で現在の設定を読むので、
 受理できない設定ファイルは上書きせず、`BackendConfigError` を返す。値が現在の値と同じとき（ファイルが無い、
 またはキーが無くて `auto` のときを含む）は、書き換えない。書き込みは、管理状態と同じ原子的な置き換え
 （`state_store.write_if_changed`）で、一時ファイルは `.doc-link/local/work/config-backend/` に置く。
@@ -62,6 +62,7 @@ class BackendConfig:
     backend: str
     present: bool
     configured_dlid_format: str | None = None
+    has_backend_key: bool = False
 
     @property
     def dlid_format(self) -> str:
@@ -79,6 +80,8 @@ class SaveResult:
     backend: str
     changed: bool
     present_before: bool
+    previous_dlid_format: str
+    dlid_format: str
 
 
 def config_path(project_root: str | Path) -> Path:
@@ -129,25 +132,43 @@ def load(project_root: str | Path) -> BackendConfig:
         raise BackendConfigError(
             [f'{shown} の {KEY_DLID_FORMAT} は "short" か "long" でなければならない']
         )
-    return BackendConfig(value, True, dlid_format)
+    return BackendConfig(value, True, dlid_format, KEY_BACKEND in data)
 
 
-def save(project_root: str | Path, backend: str) -> SaveResult:
+def save(
+    project_root: str | Path, backend: str | None = None,
+    dlid_format: str | None = None,
+) -> SaveResult:
     """設定を書く。受理できない設定ファイルは上書きしない。値が現在の値と同じなら、書き換えない。
 
     `backend` が `auto` か `toc` でないときは `ValueError`（何も書かない）。設定ファイルを受理できない、
     または書き込みに失敗したときは `BackendConfigError`（旧い設定ファイルは残る）。
     """
-    if not isinstance(backend, str) or backend not in BACKENDS:
+    if backend is None and dlid_format is None:
+        raise ValueError("backend または dlid_format を指定してください")
+    if backend is not None and (not isinstance(backend, str) or backend not in BACKENDS):
         raise ValueError(
             f'backend は "{BACKEND_AUTO}" か "{BACKEND_TOC}" でなければならない: {backend!r}'
         )
+    if dlid_format is not None and (
+        not isinstance(dlid_format, str) or dlid_format not in DLID_FORMATS
+    ):
+        raise ValueError(f"定義されていない dlid_format: {dlid_format!r}")
     current = load(project_root)
-    if current.backend == backend:
-        return SaveResult(current.backend, backend, False, current.present)
-    values = {KEY_BACKEND: backend}
-    if current.configured_dlid_format is not None:
-        values[KEY_DLID_FORMAT] = current.configured_dlid_format
+    new_backend = current.backend if backend is None else backend
+    new_format = current.dlid_format if dlid_format is None else dlid_format
+    changed = new_backend != current.backend or new_format != current.dlid_format
+    result = SaveResult(
+        current.backend, new_backend, changed, current.present,
+        current.dlid_format, new_format,
+    )
+    if not changed:
+        return result
+    values = {}
+    if current.has_backend_key or new_backend != current.backend:
+        values[KEY_BACKEND] = new_backend
+    if current.configured_dlid_format is not None or new_format != current.dlid_format:
+        values[KEY_DLID_FORMAT] = new_format
     data = (json.dumps(values, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     try:
         state_store.write_if_changed(
@@ -156,4 +177,4 @@ def save(project_root: str | Path, backend: str) -> SaveResult:
     except state_store.StateStoreError as exc:
         shown = f"{state_store.STATE_DIR_NAME}/{CONFIG_NAME}"
         raise BackendConfigError([f"{shown} を書き込めない: {exc}"]) from exc
-    return SaveResult(current.backend, backend, True, current.present)
+    return result

@@ -33,6 +33,8 @@ KIND_SECTION = "section"
 
 def issue_dlid(dlid_format: str = DEFAULT_DLID_FORMAT) -> str:
     """指定形式の DLID 候補を暗号論的乱数から生成する。"""
+    if dlid_format not in DLID_FORMATS:
+        raise ValueError(f"DLID の形式として定義されていない: {dlid_format}")
     prefix, length = DLID_FORMATS[dlid_format]
     number = secrets.randbits(length * 5)
     chars = []

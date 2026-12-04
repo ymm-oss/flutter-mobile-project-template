@@ -6,7 +6,7 @@
 
 利用者が整形・DLID 付与も同時に依頼した場合だけ、初回の `build` に `--prepare-documents` を付ける。索引構築より先に文書を更新するため、構築が確認待ち・失敗になっても更新は残る。構築と分ける場合は `embed-dlid` を使う。
 
-`embed-dlid` と `build --prepare-documents` は、既定で `d~` + 6文字を発行する。長形式（`DLID-` + 12文字）を発行するには、共有設定 `.doc-link/config.json` に `"dlid_format": "long"` を指定する。読み取りは両形式に対応する。
+`embed-dlid` と `build --prepare-documents` は、既定で `dl-` + 6文字を発行する。長形式（`DLID-` + 12文字）を発行するには `backend --dlid-format long` で共有設定を変更する。読み取りは両形式に対応する。
 
 明示対象には `--key <独立キー> --paths <ファイル>...`、`--key <独立キー> --dirs <ディレクトリまたはパターン>... [--exclude <パターン>...]`、または `--all` が使える。`--paths-file` と JSON 形式の詳細は `build --help` を確認する。検索が返した対象指定で構築するときは `build --target-file <返されたパス>` を使用する。明示対象と `--scope` は併用しない。対象指定を自分で転記しない。
 
@@ -23,7 +23,7 @@ Codex ではサブエージェントの同時起動枠を超えないように�
 ## DLID・バックエンド設定
 
 - `embed-dlid [--scope …]`: 索引構築と分けて DLID を付与する。重複の場合は構築時と同じ手順で原本を指定する。
-- `backend --backend auto|toc`: 明示的にバックエンド設定を変更する。
+- `backend`: 共有設定を表示する。`--backend auto|toc` や `--dlid-format short|long` で指定した項目だけを変更する。
 
 ## doc-db 操作
 

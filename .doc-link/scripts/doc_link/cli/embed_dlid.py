@@ -229,14 +229,10 @@ def _fail_run(run: sm.EmbedRun, errors: list[str], extra: dict | None = None) ->
     return payload
 
 
-def _reserved_files(root: Path):
+def _reserved_files(root: Path, warnings: list[str]):
     """未索引の Markdown や別の索引の対象も、候補との照合だけに使う。"""
     expansion = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
-    if expansion.problems:
-        raise embed_plan.PlanFailure(
-            embed_plan.FAILURE_DOCUMENT_UNREADABLE,
-            [embed_plan.Problem(problem.path, problem.reason) for problem in expansion.problems],
-        )
+    warnings.extend(f"{problem.path}: {problem.reason}" for problem in expansion.problems)
     yield from expansion.files
 
 
@@ -257,13 +253,15 @@ def execute(args: argparse.Namespace) -> int:
 
     try:
         issue = partial(issue_dlid, config.dlid_format)
+        scan_warnings: list[str] = []
         plan = embed_plan.build_plan(
-            root, expansion.files, issue=issue, reserved_files=_reserved_files(root)
+            root, expansion.files, issue=issue, reserved_files=_reserved_files(root, scan_warnings)
         )
         if origins:
+            scan_warnings.clear()
             plan = embed_plan.build_plan(
                 root, expansion.files, origins=_resolve_origins(plan, origins),
-                issue=issue, reserved_files=_reserved_files(root),
+                issue=issue, reserved_files=_reserved_files(root, scan_warnings),
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
@@ -288,7 +286,7 @@ def execute(args: argparse.Namespace) -> int:
 
     common = {
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": list(expansion.warnings),
+        "warnings": [*expansion.warnings, *scan_warnings, *plan.warnings],
         "duplicates": [_duplicate_to_dict(report) for report in plan.duplicates],
     }
 
