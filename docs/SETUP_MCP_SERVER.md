@@ -51,7 +51,7 @@ Codex 用の設定例は、このドキュメントでは扱いません。
 - 画面上の対話可能なWidgetと状態の取得
 - テキストやWidget種別を使ったタップ、スクロール、文字入力
 - スクリーンショット、ログ、操作レポートの取得
-- Hot reload、Hot restart
+- Hot reload、Hot restart（Debugモードのアプリのみ）
 
 Releaseビルドや自動回帰テストの代替には使用しません。再現性が必要なシナリオはWidget testまたはIntegration testとして実装してください。
 
