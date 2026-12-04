@@ -38,8 +38,9 @@
 ## レイヤーと置き場所
 
 - ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。依存性の注入は `apps/app/lib/composition_root` で行う。
-- レイヤー間の依存方向（`presentation` から `application` / `infrastructure` への直接 import 禁止や、`debug` の参照元を `apps/app/lib/debug/debug_features_impl.dart` などに限定するルールを含む）は [`layers.yaml`](layers.yaml) で定義し、`tools/layer_lint` により `dart analyze` と CI で自動検査している。
-- パッケージを追加したり依存方向を見直したりするときは、[`layers.yaml`](layers.yaml) と [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図を確認・更新する。
+- レイヤー間の依存方向は [`layers.yaml`](layers.yaml) で定義し、`tools/layer_lint` で `dart analyze` と CI のときに検査している。
+- `layer_import` のエラーが出たら、依存の向きを見直す。`layers.yaml` の `allow` は、人と合意せずに足さない。
+- パッケージを足したら、`layers.yaml` の `layers` に登録し、`mise run gen` で [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図を作り直す。図は直接直さない。
 
 ## 公式スキルとの関係
 
