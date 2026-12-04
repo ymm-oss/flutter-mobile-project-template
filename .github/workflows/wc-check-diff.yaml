@@ -38,11 +38,12 @@ jobs:
         id: cache-build-runner
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         env:
+          # create-cache.yaml の create-build-runner とキーと path をそろえる
           cache-name: build-runner-workspace
         with:
           # build_runner build --workspace はルートの .dart_tool/build だけを使う
           path: .dart_tool/build
-          key: ${{ runner.os }}-${{ env.cache-name }}-${{ hashFiles('**/pubspec.lock') }}
+          key: ${{ runner.os }}-${{ env.cache-name }}-${{ hashFiles('mise.toml', '**/pubspec.yaml', '**/pubspec.lock') }}
           restore-keys: ${{ runner.os }}-${{ env.cache-name }}-
 
       - name: Regenerate code

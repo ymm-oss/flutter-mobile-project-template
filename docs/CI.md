@@ -4,18 +4,18 @@
 
 ## ワークフロー
 
-| ワークフロー                    | 内容                                          |
-| ------------------------------- | --------------------------------------------- |
-| [check-pr.yaml]                 | PR の検査                                     |
-| [merge-queue.yaml]              | merge queue での検査                          |
-| [create-cache.yaml]             | 既定ブランチの mise と pub のキャッシュの作成 |
-| [auto-assign.yaml]              | レビュアーと担当者の設定                      |
-| [labels.yml]                    | リポジトリのラベルの同期（PR では dry-run）   |
-| [pr-rebase-detector.yaml]       | rebase や force push の検知                   |
-| [github-pages-pull-request.yml] | catalog の GitHub Pages へのデプロイ          |
-| [issue-dependabot.yml]          | 更新できるパッケージの Issue へのコメント     |
-| [issue-vulnerabilities.yaml]    | 脆弱性の Issue 化                             |
-| [initialization.yaml]           | テンプレートから作ったリポジトリの初期化      |
+| ワークフロー                    | 内容                                                      |
+| ------------------------------- | --------------------------------------------------------- |
+| [check-pr.yaml]                 | PR の検査                                                 |
+| [merge-queue.yaml]              | merge queue での検査                                      |
+| [create-cache.yaml]             | 既定ブランチの mise、pub、build_runner のキャッシュの作成 |
+| [auto-assign.yaml]              | レビュアーと担当者の設定                                  |
+| [labels.yml]                    | リポジトリのラベルの同期（PR では dry-run）               |
+| [pr-rebase-detector.yaml]       | rebase や force push の検知                               |
+| [github-pages-pull-request.yml] | catalog の GitHub Pages へのデプロイ                      |
+| [issue-dependabot.yml]          | 更新できるパッケージの Issue へのコメント                 |
+| [issue-vulnerabilities.yaml]    | 脆弱性の Issue 化                                         |
+| [initialization.yaml]           | テンプレートから作ったリポジトリの初期化                  |
 
 ファイル名が `wc-` で始まるワークフローは、上のワークフローから `workflow_call` で呼ぶ部品です。
 
@@ -67,11 +67,13 @@ melos の `diff` フィルタは、ファイルが変わったパッケージだ
 
 ## キャッシュ
 
-mise と pub のキャッシュは [Setup Application Runtime]、build_runner のキャッシュは [wc-check-diff.yaml] で扱います。`build_runner build --workspace` は、ルートの `.dart_tool/build` だけをキャッシュに使います。
+mise と pub のキャッシュは [Setup Application Runtime]、build_runner のキャッシュは [wc-check-diff.yaml] と [create-cache.yaml] で扱います。`build_runner build --workspace` は、ルートの `.dart_tool/build` だけをキャッシュに使います。
 
 GitHub Actions のキャッシュは、PR で保存したものはその PR からしか読めません。PR と merge queue の実行が共通して読めるのは、既定ブランチで保存したキャッシュです（[Restrictions for accessing a cache]）。そのため、mise と pub のキャッシュは [create-cache.yaml] から既定ブランチでだけ保存し、PR と merge queue はそれを復元します。保存するのは、Setup Application Runtime の `save-cache` が `true` で、既定ブランチで動いたときだけです。mise はジョブの終わりに保存し、最初の `flutter` で作られる Flutter tool もキャッシュに入れます。
 
-mise のキャッシュのキーは 30 日ごとに変わるため、create-cache.yaml は毎日の schedule でも動きます。mise と pub のキャッシュのキーに使うファイルは、create-cache.yaml の `paths` に含めてください。含めないと、そのファイルが変わっても次の schedule まで既定ブランチのキャッシュが作り直されず、PR と merge queue がキャッシュに当たらなくなります。
+build_runner のキャッシュも、create-cache.yaml の別のジョブで既定ブランチに保存します。キーは wc-check-diff.yaml と同じで、`mise.toml`、各パッケージの `pubspec.yaml`、`pubspec.lock` のハッシュです。Flutter のバージョンやワークスペースのパッケージが変わると、`pubspec.lock` が同じでも build_runner はキャッシュを捨てて最初から生成するため、これらもキーに入れています。キーと `path` を変えるときは、両方のワークフローを変えてください。同じキーのキャッシュは上書きできないため、すでにあれば生成しません。既定ブランチのキャッシュは、キーのファイルが変わるまで最初に保存した中身のままです。PR と merge queue の diff-gen はそれを復元し、変わったファイルだけを生成し直します。PR の diff-gen は、このキャッシュにキーが完全に一致すると、PR 側ではキャッシュを保存しません。そのため、同じ PR の 2 回目以降も、既定ブランチで保存したときから変わったファイルを毎回生成し直します。
+
+mise のキャッシュのキーは 30 日ごとに変わるため、create-cache.yaml は毎日の schedule でも動きます。mise、pub、build_runner のキャッシュのキーに使うファイルは、create-cache.yaml の `paths` に含めてください。含めないと、そのファイルが変わっても次の schedule まで既定ブランチのキャッシュが作り直されず、PR と merge queue がキャッシュに当たらなくなります。
 
 [auto-assign.yaml]: ../.github/workflows/auto-assign.yaml
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
