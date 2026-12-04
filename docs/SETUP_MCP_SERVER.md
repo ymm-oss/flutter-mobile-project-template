@@ -151,7 +151,9 @@ mise exec -- flutter run \
 
 - Marionette MCP は、Flutter Driver の拡張を入れなくても、テキストや Widget の種類で要素を指定して操作できます。
 - Marionette MCP は、ランタイムエラーの取得、Widget ツリーの検査、静的解析の代わりになりません。
-- どちらも、実行中のアプリには VM Service を経由して接続するため、Debug または Profile モードのアプリにしか接続できません。OS のネイティブの UI（許可ダイアログなど）も操作できません。
+- Marionette MCP は VM Service 経由で接続するため、対象は Debug または Profile モードのアプリに限られます。
+- Dart and Flutter MCP Server でランタイムエラーや Widget ツリーの取得、Hot reload、Hot restart が使えるのは Debug モードのアプリだけです。Profile モードのアプリでは、Flutter のエラーや Widget ツリーは取得できず、Hot reload と Hot restart も実行できません。
+- どちらの Server も、OS のネイティブ UI（許可ダイアログなど）は操作できません。
 
 ## 参考
 
