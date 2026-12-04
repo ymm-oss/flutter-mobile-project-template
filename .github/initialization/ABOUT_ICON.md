@@ -18,6 +18,7 @@ labels: initialization
     - 画像のサイズは1024x1024。
     - ロゴは画像の中央に置き、画像の幅の0.61倍（108dpのうち66dp）を直径とする円に収まる範囲で、なるべく大きくする。円からはみ出た部分は、端末のマスクで切れることがある。
     - `apps/app/flutter_launcher_icons-*.yaml`で`adaptive_icon_foreground_inset`を`0`にしているため、[flutter_launcher_icons]は画像に余白を足さない。余白は画像の中で取る。
+    - `adaptive_icon_monochrome`を足す場合も、同じ`adaptive_icon_foreground_inset`の値が使われる。monochromeの画像も、余白は画像の中で取る。
 
   - `adaptive_icon_background`
     - アイコンの背景画像
