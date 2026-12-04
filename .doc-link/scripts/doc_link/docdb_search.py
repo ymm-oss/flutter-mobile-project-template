@@ -35,7 +35,7 @@ from . import docdb_client
 from . import docdb_contract
 from . import docdb_identity
 from . import docdb_sync
-from .markdown_reader import is_dlid
+from .markdown_reader import find_dlid_at_end
 
 MODE = "all"
 #: 検索の上位の件数。TBD: 実測で決める値の暫定
@@ -130,10 +130,9 @@ def map_results(
         chunks[doc_id] += 1
         heading_path = hit.get("heading_path")
         if isinstance(heading_path, str):
-            words = heading_path.split()
-            section_id = words[-1] if words else ""
+            section_id = find_dlid_at_end(heading_path)
             if (
-                is_dlid(section_id)
+                section_id is not None
                 and section_id in sections.get(doc_id, {})
                 and section_id not in found[doc_id]
             ):

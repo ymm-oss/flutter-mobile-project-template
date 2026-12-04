@@ -51,7 +51,7 @@ from markdown_it.token import Token
 CROCKFORD_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
 DLID_FORMATS = {"long": ("DLID-", 12), "short": ("d~", 6)}
 DEFAULT_DLID_FORMAT = "short"
-DLID_PATTERN = re.compile(
+_DLID_PATTERN = re.compile(
     "(?:" + "|".join(
         rf"{re.escape(prefix)}[{CROCKFORD_ALPHABET}]{{{length}}}"
         for prefix, length in DLID_FORMATS.values()
@@ -85,7 +85,18 @@ _ALPHABETIC_SYMBOL_RANGES = (
 
 def is_dlid(value: str) -> bool:
     """長形式（DLID- と12文字）または短形式（d~ と6文字）の完全一致を認識する。"""
-    return DLID_PATTERN.fullmatch(value) is not None
+    return _DLID_PATTERN.fullmatch(value) is not None
+
+
+def find_dlid_at_end(text: str) -> str | None:
+    """末尾の独立した語が DLID なら返す。"""
+    words = text.rsplit(maxsplit=1)
+    return words[-1] if words and is_dlid(words[-1]) else None
+
+
+def strip_dlids(text: str) -> str:
+    """本文に含まれる DLID を取り除く。空白は保持する。"""
+    return _DLID_PATTERN.sub("", text)
 
 
 @dataclass(frozen=True)
@@ -324,8 +335,7 @@ def _read_headings(
             if later_level <= level:
                 section_end = later_start
                 break
-        words = content.split()
-        section_id = words[-1] if words and is_dlid(words[-1]) else None
+        section_id = find_dlid_at_end(content)
         headings.append(
             Heading(
                 level=level,

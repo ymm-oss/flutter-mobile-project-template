@@ -18,7 +18,8 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
 - `WriteResult.failed` が 1 件でもあれば、操作は失敗である（`succeeded` が偽）。文書ごとに、パス・問題箇所・
   原因を持つ
 - `write` は文書へ書き込む関数（`write(project_root, target, data)`、失敗は `OSError`）。既定は原子的な置き換え
-  `_atomic_write`。テストが、検証前の書き込みを差し替えるためにある。取消しは常に `_atomic_write` で行う
+  `_atomic_write`。テストが、検証前の書き込みを差し替えるためにある。書き込み・取消しのどちらも、置き換え直前の
+  文書が想定のバイト列と異なる場合は上書きしない
 
 ## 書き込む位置（DES-008 §1、D-031）
 
@@ -148,7 +149,6 @@ def apply_plan(
             + ", ".join(report.dlid for report in plan.unresolved)
         )
     root = Path(project_root)
-    writer = write if write is not None else _atomic_write
     by_path: OrderedDict[str, list[IssueItem]] = OrderedDict()
     for item in plan.items:
         by_path.setdefault(item.path, []).append(item)
@@ -157,7 +157,7 @@ def apply_plan(
     failed: list[DocumentFailure] = []
     for path, items in by_path.items():
         try:
-            written.extend(_write_document(root, path, items, writer))
+            written.extend(_write_document(root, path, items, write))
         except _Refused as refusal:
             failed.append(DocumentFailure(path, refusal.location, refusal.cause))
         except _VerificationFailed as failure:
@@ -178,7 +178,7 @@ class _VerificationFailed(Exception):
 
 
 def _write_document(
-    root: Path, path: str, items: list[IssueItem], writer: Writer
+    root: Path, path: str, items: list[IssueItem], write: Writer | None
 ) -> list[WrittenItem]:
     target = Path(os.path.realpath(root / path))
     try:
@@ -194,18 +194,26 @@ def _write_document(
     before = read_document(before_text)
     after_text = _render(before_text, before, items)
 
+    intended = after_text.encode("utf-8")
     try:
-        writer(root, target, after_text.encode("utf-8"))
+        if write is None:
+            _atomic_write(root, target, intended, expected=original)
+            written = intended
+        else:
+            write(root, target, intended)
+            written = target.read_bytes()
+    except _ConcurrentEdit as exc:
+        raise _Refused("文書全体", "読み取り後に文書が変更されたため上書きしなかった") from exc
     except OSError as exc:
         # 原子的な置き換えなので、書き込めなかったときは元のバイト列のまま残る
         raise _Refused("文書全体", f"書き込めない: {exc}") from exc
 
     try:
         problems = _verify_file(target, before_text, items)
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         problems = [f"書き込み後の文書を読み直せない: {exc}"]
     if problems:
-        raise _revert(root, target, original, "書き込み後の検証", problems)
+        raise _revert(root, target, original, written, "書き込み後の検証", problems)
 
     after = read_document(after_text)
     return _written_items(before, after, items)
@@ -231,17 +239,24 @@ def _verify_file(target: Path, before_text: str, items: list[IssueItem]) -> list
 
 
 def _revert(
-    root: Path, target: Path, original: bytes, location: str, problems: list[str]
+    root: Path, target: Path, original: bytes, written: bytes,
+    location: str, problems: list[str],
 ) -> _VerificationFailed:
     cause = "; ".join(problems)
     try:
-        _atomic_write(root, target, original)
+        _atomic_write(root, target, original, expected=written)
         if target.read_bytes() != original:
             return _VerificationFailed(
                 location,
                 f"{cause}。取り消したが元のバイト列と一致しない（文書を確認すること）",
                 reverted=False,
             )
+    except _ConcurrentEdit:
+        return _VerificationFailed(
+            location,
+            f"{cause}。書き込み後に文書が変更されたため、取り消さず現在の内容を残した",
+            reverted=False,
+        )
     except OSError as exc:
         return _VerificationFailed(
             location,
@@ -253,7 +268,13 @@ def _revert(
     )
 
 
-def _atomic_write(project_root: Path, target: Path, data: bytes) -> None:
+class _ConcurrentEdit(Exception):
+    """置き換え前のファイルが想定の内容と異なる。"""
+
+
+def _atomic_write(
+    project_root: Path, target: Path, data: bytes, *, expected: bytes
+) -> None:
     """一時ファイルへ書いてから `os.replace` で置き換える。元の権限を保ち、失敗しても一時ファイルを残さない。"""
     temp_dir = Path(project_root).joinpath(*state_store.TEMP_ROOT, SKILL_NAME)
     temp_path: Path | None = None
@@ -269,6 +290,9 @@ def _atomic_write(project_root: Path, target: Path, data: bytes) -> None:
             stream.flush()
             os.fsync(stream.fileno())
         os.chmod(temp_path, mode)
+        # 一時ファイルの準備を済ませてから照合する。照合と replace の間は原子的ではない。
+        if target.read_bytes() != expected:
+            raise _ConcurrentEdit
         os.replace(temp_path, target)
         temp_path = None
     finally:

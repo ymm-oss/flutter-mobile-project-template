@@ -2,6 +2,14 @@
 
 このディレクトリには `docs-query` と `docs-build-index` が使う Python 実装を置いています。使い方は [文書検索と索引構築](../docs/DOC_TOOLS.md) を参照してください。
 
+## 仕様の正本
+
+doc-link の機能に関する要件定義・設計の正本は、上流の [BlueEventHorizon/doc-link](https://github.com/BlueEventHorizon/doc-link) にある[要件定義書](https://github.com/BlueEventHorizon/doc-link/tree/main/docs/specs/requirement)と[設計書](https://github.com/BlueEventHorizon/doc-link/tree/main/docs/specs/design)です。このテンプレートでは、その実装を取り込み、プロジェクト固有の使い方と上流との差分を記録します。共通仕様を変更するときは上流で提案し、合意した仕様を両方に反映します。
+
+DLID の仕様は、上流の[文書 ID の要件定義書](https://github.com/BlueEventHorizon/doc-link/blob/main/docs/specs/requirement/REQ-002_document-id.md)と[文書内容ルールの設計書](https://github.com/BlueEventHorizon/doc-link/blob/main/docs/specs/design/DES-008_content-rules.md)を参照してください。下記の短縮形式と発行時の衝突チェックは、このテンプレートに先行実装した差分で、[上流 Issue #37](https://github.com/BlueEventHorizon/doc-link/issues/37) で共通仕様として提案中です。
+
+## セットアップ
+
 リポジトリルートで `mise run docs:setup` を実行すると、`.doc-link/local/venv/` が作成されます。[`requirements.txt`](requirements.txt) は、Markdown 解析に使う `markdown-it-py` とその依存先 `mdurl` のバージョンと配布ファイルのハッシュを固定するためのファイルです。doc-db のインストールには使いません。
 
 ## ディレクトリ構成

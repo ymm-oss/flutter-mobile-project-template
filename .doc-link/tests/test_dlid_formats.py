@@ -10,9 +10,9 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".doc-link" / "scripts"))
 
-from doc_link import embed_plan
+from doc_link import dlid_writer, embed_plan
 from doc_link.dlid import issue_dlid
-from doc_link.markdown_reader import is_dlid
+from doc_link.markdown_reader import find_dlid_at_end, is_dlid, strip_dlids
 
 
 class DlidFormatsTest(unittest.TestCase):
@@ -57,3 +57,67 @@ class DlidFormatsTest(unittest.TestCase):
             embed_plan.build_plan(self.root, ["target.md"], issue=lambda: "d~000001")
         self.assertEqual(failure.exception.kind, embed_plan.FAILURE_ISSUANCE)
         self.assertEqual(path.read_text(encoding="utf-8"), text)
+
+    def test_find_and_strip_share_both_formats(self):
+        long_id, short_id = "DLID-000000000001", "d~7k3m2x"
+        for value in (long_id, short_id):
+            with self.subTest(value=value):
+                self.assertEqual(find_dlid_at_end(f"見出し\t{value}  "), value)
+                self.assertIsNone(find_dlid_at_end(f"見出し{value}"))
+                self.assertIsNone(find_dlid_at_end(f"{value} 本文"))
+        self.assertEqual(strip_dlids(f"A {long_id} B {short_id}"), "A  B ")
+
+    def test_edit_before_replace_is_preserved_and_other_documents_are_written(self):
+        original = b"# Example\n"
+        edited = original + b"\nNew text\n"
+        path = self.root / "example.md"
+        path.write_bytes(original)
+        other = self.root / "other.md"
+        other.write_bytes(original)
+        plan = embed_plan.build_plan(self.root, [path.name, other.name])
+        chmod = dlid_writer.os.chmod
+
+        def save_before_replace(temporary, mode):
+            chmod(temporary, mode)
+            if path.read_bytes() == original:
+                path.write_bytes(edited)
+
+        with patch.object(dlid_writer.os, "chmod", side_effect=save_before_replace):
+            result = dlid_writer.apply_plan(self.root, plan)
+        failure, = result.failed
+        self.assertEqual(failure.path, path.name)
+        self.assertFalse(failure.reverted)
+        self.assertIn("上書きしなかった", failure.cause)
+        self.assertEqual(path.read_bytes(), edited)
+        self.assertNotEqual(other.read_bytes(), original)
+        self.assertEqual(list(self.root.rglob("embed_*.tmp")), [])
+
+    def test_edit_before_rollback_is_preserved(self):
+        path = self.root / "example.md"
+        path.write_bytes(b"# Example\n")
+        plan = embed_plan.build_plan(self.root, [path.name])
+        edited = b"\xff\n"
+        verify = dlid_writer._verify_file
+
+        def save_before_verification(*args):
+            path.write_bytes(edited)
+            return verify(*args)
+
+        with patch.object(dlid_writer, "_verify_file", side_effect=save_before_verification):
+            result = dlid_writer.apply_plan(self.root, plan)
+        failure, = result.failed
+        self.assertFalse(failure.reverted)
+        self.assertIn("現在の内容を残した", failure.cause)
+        self.assertEqual(path.read_bytes(), edited)
+        self.assertEqual(list(self.root.rglob("embed_*.tmp")), [])
+
+    def test_failed_verification_restores_unchanged_written_bytes(self):
+        path = self.root / "example.md"
+        original = b"# Example\n"
+        path.write_bytes(original)
+        plan = embed_plan.build_plan(self.root, [path.name])
+        with patch.object(dlid_writer, "_verify_file", return_value=["検証失敗"]):
+            result = dlid_writer.apply_plan(self.root, plan)
+        failure, = result.failed
+        self.assertTrue(failure.reverted)
+        self.assertEqual(path.read_bytes(), original)

@@ -199,7 +199,7 @@ def _matcher(term: str) -> re.Pattern:
 
 def _shorten(line: str) -> str:
     """見せる行にする。[DLID]を取り除き（検索 AI に ID を見せない）、空白を詰め、長い行は切る。"""
-    text = " ".join(markdown_reader.DLID_PATTERN.sub("", line).split())
+    text = " ".join(markdown_reader.strip_dlids(line).split())
     if len(text) > MAX_LINE_CHARS:
         return text[:MAX_LINE_CHARS] + "…"
     return text

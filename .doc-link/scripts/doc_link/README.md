@@ -4,6 +4,8 @@
 （`42c9399b891ff69b3f9b8ea985dbab439a9e0ecc`）。空の doc-db 索引を検索しない修正は
 [上流の `2613197`](https://github.com/BlueEventHorizon/doc-link/commit/2613197) に従う。
 
+DLID の認識・抽出・除去の関数は[上流の `679da045`](https://github.com/BlueEventHorizon/doc-link/commit/679da045e5c334ae210e1b5e9d6885962e2e4ab0) に揃えている。このテンプレートでは長短両形式に対応し、末尾の抽出では従来どおり独立した語だけを認識する。書き込み・取消し時の並行編集保護は[上流の `16604e0a`](https://github.com/BlueEventHorizon/doc-link/commit/16604e0a8c52dca8f1dcafbb2665dd437789af60) に基づく。
+
 利用者は `docs-build-index` / `docs-query` を使う。各スキルで使用する内部 CLI を直接確認するときは、
 リポジトリルートで `mise run docs:setup` を実行した後、以下の形で起動する。
 
