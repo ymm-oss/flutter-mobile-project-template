@@ -1,6 +1,10 @@
-# はじめに
+---
+doc_link_id: dl-s053g9
+---
 
-## IDE バージョン
+# はじめに dl-gf6767
+
+## IDE バージョン dl-g4e7d8
 
 | IDE            | バージョン        |
 | -------------- | ----------------- |
@@ -9,7 +13,7 @@
 
 **注意**: 記載されているバージョンでの動作を確認しています。これより古いバージョン、または新しいバージョンでは正常に動作しない可能性があります。
 
-## 事前準備
+## 事前準備 dl-x6r47v
 
 - IDE をインストールしてください。
   - [IntelliJ IDEA], [Android Studio] または [Visual Studio Code]
@@ -27,7 +31,7 @@
 
 - [melos] はルートの `pubspec.yaml` の dev_dependencies に含まれています。グローバルにインストールせず、`dart run melos` で実行してください。
 
-## Mise を使用するように IDE を設定
+## Mise を使用するように IDE を設定 dl-beb79a
 
 [Visual Studio Code] を使用している場合は、ウィンドウをリロードして SDK を再読み込みしてください。
 
@@ -45,7 +49,7 @@ mise where flutter
 3. 変更を適用します。
 4. 新しい設定が反映されるようにエディタを再起動します。
 
-### エディターの設定
+### エディターの設定 dl-ty5092
 
 Visual Studio Code を使用する場合は、`.vscode/extensions.json` に列挙された推奨拡張機能をインストールしてください。
 
@@ -57,7 +61,7 @@ Visual Studio Code を使用する場合は、`.vscode/extensions.json` に列�
   - [Conventional Commit](https://plugins.jetbrains.com/plugin/13389-conventional-commit)
   - [Commitlint Conventional Commit](https://plugins.jetbrains.com/plugin/14046-commitlint-conventional-commit)
 
-### 開発環境のセットアップ
+### 開発環境のセットアップ dl-ag96e9
 
 ```shell
 mise bs
@@ -69,7 +73,7 @@ mise bs
 `git worktree` で作業ツリーを追加したときは、その作業ツリーでも `mise bs` を実行してください。
 実行しないと、その作業ツリーではコミット時のフックが動きません。
 
-### アプリの実行
+### アプリの実行 dl-s7jzzc
 
 このアプリを実行するための実行構成が設定されています。
 
@@ -78,7 +82,7 @@ Please check:
 - [Visual Studio Code] の場合、`.vscode/launch.json` を確認してください。
 - [IntelliJ IDEA] または [Android Studio] の場合、`.idea/runConfigurations/~.xml` を確認してください。
 
-### モックサーバーの起動
+### モックサーバーの起動 dl-08v137
 
 OpenAPI を使う場合は、次のコマンドで、仕様書（`openapi/<api_name>/openapi.yaml`）の `example` を返すモックサーバーが起動します。`openapi/` に API が複数あるときは、`mise run mock <api_name>` で API 名を指定してください。アプリからの接続と応答については、[モックサーバー] を参照してください。
 
@@ -88,7 +92,7 @@ mise run mock
 
 実行構成 `mock-debug` でアプリを起動すると、`apiBaseUrl` が `http://127.0.0.1:4010` になります。生成したクライアントに `BuildConfig.apiBaseUrl` を渡していれば、アプリは API のリクエストをこのモックサーバーに送ります。Android からつなぐときは、先に `adb reverse` を実行してください。手順は [モックサーバー] を参照してください。
 
-## AI コーディングツール
+## AI コーディングツール dl-1b0vxe
 
 Cursor、GitHub Copilot、Claude Code で共有するスキルは `.agents/skills/` に含まれています。Claude Code は `.agents/skills/` への symlink である `.claude/skills` から読みます。Windows で symlink がパス文字列のファイルとして checkout されたときは、次のスクリプトで復元します。手順と Windows での設定は [AI スキルの配置] を参照してください。
 
@@ -100,9 +104,9 @@ scripts/sync-ai-skills.sh
 
 AI が常に守る規約は、ルートの [AGENTS.md] に書いています。公式スキルとこのリポジトリの決まりが異なる場合は、[AGENTS.md] と [アーキテクチャ] を優先してください。
 
-## ワークスペースの設定
+## ワークスペースの設定 dl-0yjm2r
 
-### `<workspace-name>.code-workspace` ファイルの作成
+### `<workspace-name>.code-workspace` ファイルの作成 dl-psq8gr
 
 ```json
 {
@@ -123,7 +127,7 @@ AI が常に守る規約は、ルートの [AGENTS.md] に書いています。�
 - `<flutter-mobile-project-templateのpath>`: [flutter-mobile-project-template]から作成したプロジェクトの絶対パスまたは相対パス
 - `<flutter-mobile-project-docs-templateのpath>`: [flutter-mobile-project-docs-template]から作成したドキュメントの絶対パスまたは相対パス
 
-### ワークスペースの読み込み
+### ワークスペースの読み込み dl-s2tng4
 
 1. メニューから`File` > `Open`を選択
 2. 作成した`<workspace-name>.code-workspace`ファイルを開く

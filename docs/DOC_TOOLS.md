@@ -1,8 +1,12 @@
-# 文書検索と索引構築
+---
+doc_link_id: dl-s3q1a9
+---
+
+# 文書検索と索引構築 dl-vhnhqe
 
 このリポジトリには文書検索・索引構築用のスキルと実行コードが含まれています。forge・doc-link の Claude Code プラグインと `uv` は不要です。
 
-## セットアップ
+## セットアップ dl-ghcfsd
 
 1. `mise run docs:setup` で固定版の Python と、この worktree 専用の仮想環境を用意します。
 2. doc-db を使う場合は、既存の doc-db の設定で起動しておきます。文書ツールは `~/.doc-db/doc-db.yaml` から接続ポートを読みます。doc-db は Embedding 生成と検索のために対象文書や問い合わせを OpenAI に送信することがあり、利用料が発生します。
@@ -10,7 +14,7 @@
 
 Embedding API を使わない場合は、`docs-build-index` に `backend --backend toc` を渡して ToC を選び、その基盤で構築してください。ToC バックエンドでの文書情報生成と検索には、同梱のサブエージェントを使います。Claude Code と Cursor CLI は `.claude/agents/`、Codex は信頼済みプロジェクトの `.codex/agents/` にある定義を使います。いずれも同じ手順と Python CLI を使います。doc-db バックエンドでは文書情報の AI 生成を行わないため、これらのサブエージェントは使いません。
 
-## 操作
+## 操作 dl-68sny8
 
 - `/docs-query <検索文>`: 仕様・ADR と開発ルールを検索します。未構築・古い索引・検索済みの0件は区別して返します。
 - `/docs-build-index`: Markdown を変更せず索引を更新します。DLID の不足・重複で除外された文書があれば検査結果を確認してください。整形と DLID 付与も行う場合は明示的に `--prepare-documents` を付けます。DLID 付与だけなら `embed-dlid` を使います。
@@ -23,7 +27,7 @@ Embedding API を使わない場合は、`docs-build-index` に `backend --backe
 
 doc-db の KEY は Git リモートごと、series はブランチごとです。これは上流 doc-link の `owner.repo`・worktree 単位の識別方式とは異なります。リモートがない場合は `.doc-link/local/project-id` に保存した ID を使います。同じリモート・同じブランチへの同期は一つの clone が担当してください。上流や古い KEY/series は自動で移行しません。このリポジトリの識別方式で再同期してください。
 
-## 更新と検証
+## 更新と検証 dl-136prb
 
 doc-link の機能に関する要件定義・設計の正本は doc-link 本体のリポジトリにあります。参照先と、このテンプレートで採用している DLID 仕様は [仕様の正本](../.doc-link/README.md#仕様の正本) を参照してください。
 
