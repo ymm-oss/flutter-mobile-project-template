@@ -107,6 +107,7 @@ run = [
 [tasks."check:cycles"]
 description = "Check that the packages have no dependency cycles."
 hide = true
+depends = ["bootstrap:ensure"]
 run = 'dart run melos list --cycles'
 
 [tasks."check:debug_tree_shaking"]
