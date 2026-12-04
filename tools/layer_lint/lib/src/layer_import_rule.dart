@@ -9,8 +9,6 @@ import 'package:layer_lint/src/layer_config.dart';
 import 'package:layer_lint/src/layer_config_loader.dart';
 
 /// `import` / `export` が `layers.yaml` で許可された依存方向かを検査する。
-///
-/// 診断は `{0}`（問題）と `{1}`（修正方法）に、検査結果ごとの日本語の文を差し込んで出す。
 class LayerImportRule extends AnalysisRule {
   new()
     : super(
@@ -24,7 +22,6 @@ class LayerImportRule extends AnalysisRule {
     correctionMessage: '{1}',
   );
 
-  /// 設定ファイルの読み込み結果のキャッシュ。ルールのインスタンスごとに持つ。
   final _loader = LayerConfigLoader();
 
   @override
@@ -35,11 +32,8 @@ class LayerImportRule extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    // このメソッドはライブラリごとに 1 回だけ呼ばれ、この時点の `currentUnit` は `null` である。
-    // そのあと、同じ visitor がライブラリの全ユニット（本体と `part`）を順に訪れる。
-    // ユニットごとに除外の可否が違うことがあるので（`foo.dart` は検査対象でも `foo.g.dart` は除外など）、
-    // 全ユニットの検査の要否をここで 1 回ずつ決める。
-    // 検査が要るユニットが 1 つもなければ、visitor を登録せずに終える。
+    // ライブラリごとに 1 回呼ばれ、本体と `part` で除外の可否が異なり得るため、
+    // 全ユニットの検査要否を先に解決し、対象がなければ visitor を登録しない。
     final states = <String, _FileState>{};
     for (final unit in context.allUnits) {
       final state = _resolveFileState(_loader, context, unit.file);
@@ -56,24 +50,16 @@ class LayerImportRule extends AnalysisRule {
   }
 }
 
-/// 検査するファイル。
-///
-/// - `uri`: レイヤーの解決に使う `package:` URI
-/// - `baseUri`: 相対 URI の基準にする、ファイル本来の URI
-///   （`bin/` 配下のように `package:` URI を持たないファイルでは、`uri` と異なる）
-/// - `packageName`: 所属するパッケージ名
+/// 検査するファイル。`bin/` 等では `baseUri`（ファイル本来の URI）と `uri`（`package:` URI）が異なる。
 typedef _Source = ({Uri uri, Uri baseUri, String packageName});
 
 /// 検査する依存先。`node` は診断を出す位置。
 typedef _Target = ({AstNode node, Uri uri});
 
-/// 検査が要るファイルの、`import` / `export` に依らない解決済みの情報。
-///
-/// 検査が要らないファイル（`layers.yaml` がない、除外対象、内部パッケージでない）は持たない。
+/// 検査が要るファイルの解決済み情報。検査対象外ファイルは持たない。
 sealed class _FileState;
 
-/// ファイル単位の問題（設定の不備、ファイルが未登録）。
-/// 最初の `import` / `export` に 1 回だけ診断を出す。
+/// ファイル単位の問題（設定の不備、ファイルが未登録）。最初のディレクティブに 1 回だけ診断を出す。
 final class _FileProblem extends _FileState {
   new({required this.problem, required this.correction});
 
@@ -82,8 +68,6 @@ final class _FileProblem extends _FileState {
 
   var _reported = false;
 
-  /// 診断を出す番なら `true` を返して、出したことを覚える。
-  /// 同じファイルで何度も出さないための印。
   bool takeTurnToReport() {
     if (_reported) {
       return false;
@@ -93,7 +77,6 @@ final class _FileProblem extends _FileState {
   }
 }
 
-/// 依存方向を検査するファイル。
 final class _CheckedFile extends _FileState {
   new({
     required this.provider,
@@ -224,8 +207,6 @@ class _Visitor extends SimpleAstVisitor<void> {
   final LayerImportRule rule;
   final RuleContext context;
   final LayerConfigLoader loader;
-
-  /// 検査が要るユニットの、ファイルのパスごとの解決済みの情報。
   final Map<String, _FileState> states;
 
   @override
@@ -369,29 +350,24 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 }
 
-String _violationMessage(String source, String target, Uri uri) {
-  final prefix = 'レイヤー「$source」からレイヤー「$target」への依存は';
-  return '$prefix許可されていません（$uri）。';
-}
+String _violationMessage(String source, String target, Uri uri) =>
+    'レイヤー「$source」からレイヤー「$target」への依存は'
+    '許可されていません（$uri）。';
 
-String _fixViolationMessage(String source, String target) {
-  const review = '依存の向きを見直してください。';
-  const change = 'どうしても必要なら、合意したうえで layers.yaml の';
-  return '$review$change「$source」の allow に「$target」を追加してください。';
-}
+String _fixViolationMessage(String source, String target) =>
+    '依存の向きを見直してください。どうしても必要なら、合意したうえで layers.yaml '
+    'の「$source」の allow に「$target」を追加してください。';
 
-String _unregisteredMessage(String subject, Uri uri) {
-  final detail = '$subject（$uri）は内部パッケージのコードですが、';
-  return '${detail}layers.yaml のどのレイヤーにも登録されていません。';
-}
+String _unregisteredMessage(String subject, Uri uri) =>
+    '$subject（$uri）は内部パッケージのコードですが、'
+    'layers.yaml のどのレイヤーにも登録されていません。';
 
 String _registerMessage(Uri uri) =>
     'layers.yaml の layers に、$uri を含む match を追加してください。';
 
-String _configErrorMessage(LayerEnvironment environment) {
-  const summary = 'layers.yaml の読み込みに失敗したため、依存方向を検査できません';
-  return '$summary: ${environment.configError}';
-}
+String _configErrorMessage(LayerEnvironment environment) =>
+    'layers.yaml の読み込みに失敗したため、依存方向を検査できません: '
+    '${environment.configError}';
 
 String _fixConfigMessage(LayerEnvironment environment) =>
     '${environment.configPath} の記述を修正してください。';

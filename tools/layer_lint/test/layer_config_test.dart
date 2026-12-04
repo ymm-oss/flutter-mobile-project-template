@@ -1044,7 +1044,6 @@ layers:
   });
 }
 
-/// カレントディレクトリから親をたどって、`layers.yaml` があるディレクトリを探す。
 String? _findRepositoryRoot() {
   var directory = Directory.current.absolute;
   while (true) {

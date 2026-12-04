@@ -48,7 +48,6 @@ layers:
 const _stroke = 'stroke:#333,stroke-width:2px';
 const _color = 'color:#000000';
 
-/// `_yaml` から作られるはずの図。
 final String _expectedDiagram = [
   '```mermaid',
   'flowchart TD',
@@ -361,7 +360,6 @@ layers:
   });
 }
 
-/// カレントディレクトリから親をたどって、`layers.yaml` があるディレクトリを探す。
 String? _findRepositoryRoot() {
   var directory = Directory.current.absolute;
   while (true) {

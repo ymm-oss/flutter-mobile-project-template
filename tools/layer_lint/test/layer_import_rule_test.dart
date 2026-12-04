@@ -114,10 +114,8 @@ layers:
     allow: [util_a]
 ''';
 
-/// 使っていない import を警告させないための先頭行。
 const _header = '// ignore_for_file: unused_import';
 
-/// 依存先として使う、`lib/a.dart` だけを持つパッケージ。
 const _targetPackages = [
   'internal_infrastructure',
   'internal_api_github',
@@ -131,7 +129,6 @@ const _targetPackages = [
   'external_pkg',
 ];
 
-/// 解析対象のパッケージ（`test`）の中の、依存先として使うファイル。
 const _targetFiles = [
   'lib/presentation/page.dart',
   'lib/presentation/other.dart',
@@ -248,7 +245,6 @@ import 'package:internal_domain_model/a.dart';
   }
 
   Future<void> test_allowList_isOneWay_allowedDirection() async {
-    // router -> presentation は許可されている。
     await _assertLints(
       '$_lib/router/router.dart',
       "import 'package:test/presentation/page.dart';",
@@ -256,7 +252,6 @@ import 'package:internal_domain_model/a.dart';
   }
 
   Future<void> test_allowList_isOneWay_reverseDirection() async {
-    // presentation -> router は allow にないので禁止。
     await _assertLints(
       '$_lib/presentation/page.dart',
       "import 'package:test/router/router.dart';",
@@ -344,12 +339,10 @@ export 'package:internal_domain_model/a.dart'
   }
 
   Future<void> test_debugFeaturesImpl_isDistinguishedFromDebugFeatures() async {
-    // debug_features.dart（インターフェース）は、presentation が参照してよい。
     await _assertLints(
       '$_lib/presentation/page.dart',
       "import 'package:test/debug/debug_features.dart';",
     );
-    // debug_features_impl.dart は、presentation が参照してはいけない。
     await _assertLints(
       '$_lib/presentation/other.dart',
       "import 'package:test/debug/debug_features_impl.dart';",
@@ -370,7 +363,6 @@ import 'package:internal_debug/a.dart';
 import 'package:internal_infrastructure/a.dart';
 import 'package:test/debug/debug_features.dart';
 ''',
-      // allow にない infrastructure は、debug_impl からでも参照できない。
       [
         (
           "'package:internal_infrastructure/a.dart'",
@@ -432,7 +424,6 @@ import 'package:test/presentation/page.dart';
   }
 
   Future<void> test_accessibleFromAll_cannotReferenceEachOther() async {
-    // util_a と util_b は accessible_from_all 同士。allow がなければ禁止。
     await _assertLints(
       '$_lib/util_a/a.dart',
       "import 'package:test/util_b/b.dart';",
@@ -443,7 +434,6 @@ import 'package:test/presentation/page.dart';
   }
 
   Future<void> test_accessibleFromAll_explicitAllowBetweenThem() async {
-    // util_b は allow で util_a を許可している。
     await _assertLints(
       '$_lib/util_b/b.dart',
       "import 'package:test/util_a/a.dart';",
@@ -633,11 +623,7 @@ part 'page.g.dart';
   }
 }
 
-/// `import` / `export` を書ける `part` ファイル（enhanced-parts）を含むライブラリ。
-///
-/// `registerNodeProcessors` はライブラリごとに 1 回だけ呼ばれ、
-/// 同じ visitor が本体と `part` のすべてのユニットを訪れる。
-/// 除外や検査の要否はユニットごとに違うため、本体（`definingUnit`）だけで決めてはいけない。
+/// enhanced-parts（`part` ファイル内の `import` / `export`）の検査。
 @reflectiveTest
 class LayerImportRuleEnhancedPartsTest extends _LayerImportRuleTestBase {
   @override
@@ -688,8 +674,6 @@ part 'page.g.dart';
   }
 
   Future<void> test_checkedPart_isChecked_evenIfLibraryIsExcluded() async {
-    // ライブラリ（定義ユニット）が除外されていても、除外されていない part は検査する。
-    // ここで definingUnit だけを見て早期リターンすると、この診断を取りこぼす。
     newFile(
       '$_lib/presentation/page.g.dart',
       "$_header\npart 'page_part.dart';",

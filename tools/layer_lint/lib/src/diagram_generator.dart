@@ -11,15 +11,10 @@ const diagramEndMarker = '<!-- END:LAYER_DIAGRAM -->';
 const _stroke = 'stroke:#333,stroke-width:2px';
 const _color = 'color:#000000';
 
-/// [config] から、レイヤー・パッケージ構造の Mermaid `flowchart TD` を、コードブロックの形で作る。
+/// [config] から、レイヤー・パッケージ構造の Mermaid `flowchart TD` コードブロックを作る（末尾は改行 1 つ）。
 ///
-/// 同じ [config] からは、毎回完全に同じ文字列を返す（末尾は改行 1 つ）。
-///
-/// - `diagram: false` のレイヤーは描かない。
-/// - グループは `groups` の定義順に `subgraph` にする。描くレイヤーがないグループは出さない。
-/// - 矢印は `allow` のうち、依存元と依存先がどちらも描くレイヤーのものだけ。
-///   `accessible_from_all` のレイヤーへの矢印は、`allow` なしで参照できる（`accessible_from_all`
-///   ではないレイヤーからの）ものを省略し、図が複雑になるのを防ぐ。
+/// - `diagram: false` のレイヤーと、描くレイヤーがないグループは省略する。
+/// - `accessible_from_all` ではないレイヤーから `accessible_from_all` への矢印は省略する。
 String generateMermaidDiagram(LayerConfig config) {
   final drawn = [
     for (final layer in config.layers)

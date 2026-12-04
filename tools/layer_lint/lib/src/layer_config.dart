@@ -1,14 +1,9 @@
 import 'package:yaml/yaml.dart';
 
-/// 図での見た目と意味を分ける、レイヤーの種類です。
+/// 図での見た目と意味を分けるレイヤーの種類。
 enum LayerKind {
-  /// アプリ内のディレクトリ。
   directory,
-
-  /// パッケージ。
   package,
-
-  /// 使わないプロジェクトもあるパッケージ。
   optional;
 
   static LayerKind? parse(String name) {
@@ -21,7 +16,7 @@ enum LayerKind {
   }
 }
 
-/// 図の subgraph にあたる、レイヤーのまとまりです。
+/// 図の subgraph にあたるレイヤーのまとまり。
 final class LayerGroup {
   const new({required this.id, required this.label});
 
@@ -29,7 +24,7 @@ final class LayerGroup {
   final String label;
 }
 
-/// `layers.yaml` の `layers` の 1 要素です。
+/// `layers.yaml` の `layers` の 1 要素。
 final class Layer {
   const new({
     required this.id,
@@ -43,7 +38,6 @@ final class Layer {
     this.groupId,
   });
 
-  /// 一意な識別子。
   final String id;
 
   /// このレイヤーに属する `package:` URI のパターン。
@@ -54,31 +48,20 @@ final class Layer {
   /// 属する [LayerGroup] の `id`。`diagram` が `false` のときは `null` でもよい。
   final String? groupId;
 
-  /// 図に表示するラベル。
   final String label;
-
-  /// 図に描くか。
   final bool diagram;
 
   /// `accessible_from_all` ではないすべてのレイヤーから、`allow` なしで参照できるか。
   final bool accessibleFromAll;
 
-  /// 他のすべてのレイヤーへの依存を許可するか。
   final bool allowAll;
-
-  /// 依存を許可するレイヤーの `id`。
   final List<String> allow;
 
   @override
   String toString() => 'Layer($id)';
 }
 
-/// `layers.yaml` の内容です。
-///
-/// 次の 3 つを担当します。
-/// - 読み込みと検証。不正な内容は、原因が分かる [FormatException] にする。
-/// - `package:` URI から [Layer] への解決（最長一致）。
-/// - `exclude` の glob の判定。
+/// `layers.yaml` の設定。
 final class LayerConfig {
   new _({
     required this.exclude,
@@ -95,10 +78,7 @@ final class LayerConfig {
     _patterns = patterns;
   }
 
-  /// `layers.yaml` の文字列を読み込む。
-  ///
-  /// 不正な内容のときは、[FormatException] を投げる。
-  /// [sourceName] はエラーメッセージに付ける名前で、通常は `layers.yaml` のパス。
+  /// `layers.yaml` の文字列を読み込む。不正な内容のときは [FormatException] を投げる。
   factory parse(String source, {String sourceName = 'layers.yaml'}) {
     final Object? root;
     try {

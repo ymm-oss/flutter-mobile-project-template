@@ -3,7 +3,7 @@ import 'package:layer_lint/src/layer_config.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
-/// `layers.yaml` と、その隣にあるルートの `pubspec.yaml` から作る、検査に必要な情報です。
+/// `layers.yaml` とルートの `pubspec.yaml` から読み込んだ検査環境。
 final class LayerEnvironment {
   new({
     required this.configPath,
@@ -14,22 +14,13 @@ final class LayerEnvironment {
     required this.workspacePackages,
   });
 
-  /// `layers.yaml` のパス。
   final String configPath;
-
-  /// `layers.yaml` があるディレクトリ（リポジトリのルート）。
   final String rootPath;
-
   final p.Context pathContext;
-
-  /// 読み込んだ設定。読み込みに失敗したときは `null`。
   final LayerConfig? config;
-
-  /// 読み込みに失敗したときの理由。
   final String? configError;
 
-  /// ルートの `pubspec.yaml` の `workspace:` にあるパッケージ名。
-  /// `workspace:` がない（単体テストなど）ときは `null`。
+  /// ルートの `pubspec.yaml` の `workspace:` にあるパッケージ名。`workspace:` がないときは `null`。
   final Set<String>? workspacePackages;
 
   /// [filePath] の、[rootPath] からの相対パス（区切りは `/`）。
@@ -62,34 +53,26 @@ final class LayerEnvironment {
   }
 }
 
-/// `pubspec.yaml` から読み取った情報です。
+/// `pubspec.yaml` から読み取った情報。
 final class PubspecInfo {
   const new({required this.name, required this.workspace});
 
-  /// `name`。読み取れなかったときは `null`。
   final String? name;
-
-  /// `workspace:` のエントリ。なければ `null`。
   final List<String>? workspace;
 }
 
 /// [LayerEnvironment] を読み込んでキャッシュする。
 ///
-/// IDE を長く起動していても古い設定を使わないよう、ファイルごとに更新時刻を確かめ、
-/// 変わったときだけ読み直す。
-///
-/// 親ディレクトリをたどる探索の結果も、ディレクトリごとにキャッシュする。
-/// 見つかったファイルが消えたときは、キャッシュを捨てて探し直す。
-/// 見つからなかった結果はキャッシュしない（あとから作られても、次の解析で見つかる）。
-/// 見つかったファイルより近いディレクトリに、あとから同名のファイルが作られた場合は、
-/// [searchTtl] が過ぎたときに探し直して気づく。
+/// ファイルごとに更新時刻を確かめて変わったときだけ読み直す。
+/// 親ディレクトリの探索結果もディレクトリごとにキャッシュし、見つかったファイルが消えたら破棄、
+/// 見つからなかった結果はキャッシュしない。より近いファイルの新規作成は [searchTtl] 経過後に再探索する。
 final class LayerConfigLoader {
   new({
     this.searchTtl = const Duration(seconds: 5),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
-  /// 親ディレクトリの探索結果を、見つかったファイルの更新を確かめずに使う期間。
+  /// 親ディレクトリで見つかったファイルより近い位置の再探索を省く期間。
   final Duration searchTtl;
 
   final DateTime Function() _now;
@@ -138,20 +121,16 @@ final class LayerConfigLoader {
   ) {
     final context = provider.pathContext;
     final now = _now();
-    // 探索で通った、まだファイルが見つかっていないディレクトリ。
     final visited = <String>[];
     var directory = context.dirname(filePath);
     while (true) {
       final entry = search.entries[directory];
       if (entry != null) {
         final file = provider.getFile(entry.path);
-        // 見つかったファイルがそのディレクトリにあるなら、より近いファイルはありえない。
-        // 親にあるときは、より近いファイルが作られたかもしれないので、期間内だけ信じる。
+        // そのディレクトリ自身のファイルなら無期限、親のファイルは searchTtl の間だけ信頼する。
         final isHome = context.dirname(entry.path) == directory;
         final trusted = isHome || now.difference(entry.checkedAt) < searchTtl;
         if (trusted && file.exists) {
-          // たどってきたディレクトリには、いま確かめた結果を記録する。
-          // 親にあるファイルは、確かめた時刻を引き継ぐ。
           search.record(visited, file.path, isHome ? now : entry.checkedAt);
           return file;
         }
@@ -347,14 +326,10 @@ final class _ProviderCache {
   final pubspecSearch = _AncestorSearch('pubspec.yaml');
 }
 
-/// 親ディレクトリをたどる探索の、ディレクトリごとの結果。
 final class _AncestorSearch {
   new(this.name);
 
-  /// 探すファイルの名前。
   final String name;
-
-  /// ディレクトリのパス → そこから探して見つかったファイル。
   final Map<String, _SearchEntry> entries = {};
 
   void record(Iterable<String> directories, String path, DateTime checkedAt) {
@@ -368,10 +343,9 @@ final class _AncestorSearch {
 final class _SearchEntry {
   const new({required this.path, required this.checkedAt});
 
-  /// 見つかったファイルのパス。
   final String path;
 
-  /// より近いディレクトリにファイルがないことを、最後に確かめた時刻。
+  /// より近いディレクトリにファイルがないことを最後に確かめた時刻。
   final DateTime checkedAt;
 }
 
