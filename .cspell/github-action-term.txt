@@ -18,3 +18,4 @@ zizmor
 jactionlint
 shellcheck
 slurpfile
+creds
