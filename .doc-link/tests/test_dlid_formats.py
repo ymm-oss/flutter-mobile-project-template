@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / ".doc-link" / "scripts"))
 
 from doc_link import dlid_writer, embed_plan
 from doc_link.dlid import issue_dlid
-from doc_link.markdown_reader import find_dlid_at_end, is_dlid, strip_dlids
+from doc_link.markdown_reader import find_dlid_at_end, is_dlid, read_document, strip_dlids
 
 
 class DlidFormatsTest(unittest.TestCase):
@@ -66,6 +66,14 @@ class DlidFormatsTest(unittest.TestCase):
                 self.assertIsNone(find_dlid_at_end(f"見出し{value}"))
                 self.assertIsNone(find_dlid_at_end(f"{value} 本文"))
         self.assertEqual(strip_dlids(f"A {long_id} B {short_id}"), "A  B ")
+
+    def test_heading_text_without_id(self):
+        long_id, short_id = issue_dlid("long"), issue_dlid("short")
+        document = read_document(f"# Example {long_id}\n## {short_id}\n## Another heading\n")
+        self.assertEqual(
+            [heading.text_without_id for heading in document.headings],
+            ["Example", "", "Another heading"],
+        )
 
     def test_edit_before_replace_is_preserved_and_other_documents_are_written(self):
         original = b"# Example\n"

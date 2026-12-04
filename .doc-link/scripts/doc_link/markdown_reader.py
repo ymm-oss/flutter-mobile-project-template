@@ -128,6 +128,14 @@ class Heading:
     section_id: str | None
     anchor: str
 
+    @property
+    def text_without_id(self) -> str:
+        """末尾のセクション ID と前後の空白を除いた見出し。"""
+        text = self.text.rstrip()
+        if self.section_id is not None:
+            text = text[: -len(self.section_id)]
+        return text.strip()
+
 
 @dataclass(frozen=True)
 class ReferenceDefinition:

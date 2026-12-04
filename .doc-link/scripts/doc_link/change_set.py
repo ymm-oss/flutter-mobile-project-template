@@ -510,12 +510,9 @@ def current_sections(current) -> dict[str, SectionValue]:
         for heading, content_hash in zip(document.headings, hashes):
             if heading.section_id is None:
                 continue
-            words = heading.text.split()
-            title = heading.text.rstrip()
-            title = title[: len(title) - len(words[-1])].strip()
             sections.setdefault(
                 heading.section_id,
-                SectionValue(doc_id, position, title, content_hash),
+                SectionValue(doc_id, position, heading.text_without_id, content_hash),
             )
             position += 1
     return sections

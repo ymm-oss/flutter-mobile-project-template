@@ -231,12 +231,7 @@ def _h1_title(text: str) -> str | None:
     for heading in read_document(text).headings:
         if heading.level != 1:
             continue
-        title = heading.text.rstrip()
-        if heading.section_id is not None:
-            words = title.split()
-            title = title[: len(title) - len(words[-1])]
-        title = title.strip()
-        return title or None
+        return heading.text_without_id or None
     return None
 
 
