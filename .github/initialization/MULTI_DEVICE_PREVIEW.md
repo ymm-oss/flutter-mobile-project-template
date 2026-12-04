@@ -42,9 +42,9 @@ dart run multi_device_preview:init --host ../app_preview
 
 手順 2 で workspace に追加するまで、`apps/app_preview` で `flutter pub get` は通りません。`resolution: workspace` が付いているのに、まだ workspace のメンバーではないためです。
 
-## 2. workspace に追加する
+## 2. workspace と layers.yaml に追加する
 
-ルートの `pubspec.yaml` の `workspace:` に `apps/app_preview` を追加し、bootstrap します。
+ルートの `pubspec.yaml` の `workspace:` に `apps/app_preview` を追加します。
 
 ```yaml
 workspace:
@@ -56,6 +56,20 @@ workspace:
   # ...（ほかのメンバーはそのまま）
 ```
 
+`layers.yaml` の `layers:` に `app_preview` レイヤーを追加します（追加しないと `dart analyze` で未登録エラーになります）。
+
+```yaml
+layers:
+  # ...（ほかのレイヤーはそのまま）
+  - id: app_preview
+    match: ["package:app_preview/"]
+    kind: package
+    diagram: false
+    allow: [app_entrypoint, debug_impl, presentation, design_ui]
+```
+
+その後、bootstrap します。
+
 ```sh
 mise run bootstrap
 ```
@@ -64,6 +78,7 @@ mise run bootstrap
 
 - `apps/app_preview/`
 - `apps/app/pubspec.yaml`（`multi_device_preview` の dev 依存）
+- `layers.yaml`
 - ルートの `pubspec.yaml` と `pubspec.lock`（CI は `flutter pub get --enforce-lockfile` で依存を解決するため、ロックファイルがコミットされていないと失敗します）
 
 ## 3. エントリポイントを仕上げる
@@ -195,4 +210,5 @@ Future<void> main() async {
 
 - `apps/app_preview/` を削除する
 - `apps/app/pubspec.yaml` の `dev_dependencies` から `multi_device_preview` を削除する
+- `layers.yaml` の `app_preview` レイヤーを削除する
 - ルートの `pubspec.yaml` の `workspace:` から `apps/app_preview` を削除し、`mise run bootstrap` を実行する（`pubspec.lock` が更新されます）
