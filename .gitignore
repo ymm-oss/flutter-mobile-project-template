@@ -19,3 +19,6 @@ node_modules
 # Documentation tool runtime (venv, doc-db and work files).
 /.doc-link/local/
 /.doc-link/scripts/**/__pycache__/
+
+# Git worktrees that Claude Code creates for parallel sessions
+.claude/worktrees/
