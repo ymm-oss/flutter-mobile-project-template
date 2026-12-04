@@ -23,6 +23,7 @@
   - 生成されたファイルが最新かは検査しない。作り直すのを忘れても `check` は通る。
   - 失敗した検査だけをやり直すときは、解析は `mise run analyze`、テストは `mise run test` を使う。フォーマットと循環参照は `check` をやり直す。
 - `debug` への参照を変えたときは、`mise run check:debug_tree_shaking` も通ることを確かめる。リリースビルドを作るため時間がかかり、`check` には含めていない。
+- `layers.yaml`、`docs/ARCHITECTURE.md` のレイヤー図、`tools/layer_lint`、または Flutter / Dart SDK を変えたときは、`mise run check:layer_lint` も通ることを確かめる。一時ファイルを作成してプラグインの実動作とレイヤー図の一致を検証するため、`check` には含めていない。
 
 ## 生成されたファイル
 
@@ -32,13 +33,14 @@
   - `apps/catalog` の `@UseCase`（追加、削除、名前の変更）
   - i18n の定義（`*.i18n.json`）
   - `pubspec.yaml` の `flutter.assets` に載っている画像などのファイル（追加、削除、名前の変更）
+  - `layers.yaml`（`docs/ARCHITECTURE.md` のレイヤー図を再生成する）
 
 ## レイヤーと置き場所
 
-- ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。
-- `presentation` から `application` や `infrastructure` を直接 import しない。依存性の注入は `apps/app/lib/composition_root` で行う。
-- `debug` は `apps/app/lib/debug/debug_features_impl.dart` からだけ参照する。リリースビルドから外すため。
-- パッケージの依存や import を足す前に、[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図で依存方向を確かめる。
+- ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。依存性の注入は `apps/app/lib/composition_root` で行う。
+- レイヤー間の依存方向は [`layers.yaml`](layers.yaml) で定義し、`tools/layer_lint` で `dart analyze` と CI のときに検査している。
+- `layer_import` のエラーが出たら、依存の向きを見直す。`layers.yaml` の `allow` は、人と合意せずに足さない。
+- パッケージを足したら、`layers.yaml` の `layers` に登録し、`mise run gen` で [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図を作り直す。図は直接直さない。
 
 ## 公式スキルとの関係
 

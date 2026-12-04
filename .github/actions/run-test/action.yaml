@@ -10,7 +10,9 @@ runs:
   using: "composite"
   steps:
     - name: Run test
-      run: dart run melos run report:test --no-select
+      run: |
+        dart run melos run report:test --no-select
+        (cd tools/layer_lint && dart test --file-reporter="json:test_report.log")
       shell: bash
 
     # https://github.com/andstor/file-existence-action
@@ -29,6 +31,6 @@ runs:
       with:
         name: "flutter test"
         # https://github.com/mrmlnc/fast-glob の形式
-        path: "(apps|packages)/**/test_report.log"
+        path: "(apps|packages|tools)/**/test_report.log"
         reporter: "flutter-json"
         fail-on-error: "true"

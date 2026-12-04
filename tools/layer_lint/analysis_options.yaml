@@ -1,0 +1,3 @@
+# tools/layer_lint は Pub Workspace 外の独立した純 Dart パッケージのため、
+# ルートの analysis_options.yaml（Flutter 向けルール・plugins）を継承せず独自に定義する。
+include: package:yumemi_lints/dart/3.13/recommended.yaml

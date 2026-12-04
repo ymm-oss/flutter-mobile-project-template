@@ -57,6 +57,18 @@ runs:
       env:
         ENFORCE_LOCKFILE: ${{ inputs.enforce-lockfile }}
 
+    - name: Get layer_lint dependencies
+      run: |
+        cd tools/layer_lint
+        if [[ "$ENFORCE_LOCKFILE" == "true" ]]; then
+          dart pub get --enforce-lockfile
+        else
+          dart pub get
+        fi
+      shell: bash
+      env:
+        ENFORCE_LOCKFILE: ${{ inputs.enforce-lockfile }}
+
     # https://github.com/actions/cache/tree/main/save
     # mise と同じく、既定ブランチでだけ保存する
     - name: Save pub cache

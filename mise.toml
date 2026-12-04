@@ -21,7 +21,8 @@ description = "Initialize the workspace."
 run = './tools/bootstrap.sh'
 alias = "bs"
 
-# Runs bootstrap only when this workspace has no .dart_tool/package_config.json.
+# Runs bootstrap only when this workspace has no .dart_tool/package_config.json
+# or no tools/layer_lint/.dart_tool/package_config.json.
 # The tasks below depend on it: without that file, Dart resolves packages from a parent
 # directory, so a git worktree inside the repository would be checked against the main checkout.
 # It also fails when `mise run` was started in a worktree nested in this workspace: when
@@ -37,6 +38,7 @@ description = "Clean this workspace."
 run = [
   'bun run clean',
   'dart run melos clean',
+  'rm -rf tools/layer_lint/.dart_tool',
 ]
 
 [tasks.mock]
@@ -63,7 +65,7 @@ depends = ["bootstrap:ensure"]
 run = 'dart run melos run format --no-select'
 
 [tasks.gen]
-description = "Generate code with build_runner and slang."
+description = "Generate code with build_runner and slang, and update the architecture diagram."
 depends = ["bootstrap:ensure"]
 run = 'dart run melos run gen --no-select'
 
@@ -88,3 +90,8 @@ run = [
 description = "Check that the release build excludes the debug features. Builds a release snapshot."
 depends = ["bootstrap:ensure"]
 run = 'dart run melos run check:debug_tree_shaking'
+
+[tasks."check:layer_lint"]
+description = "Check that the architecture diagram matches layers.yaml and that the layer_lint plugin is active."
+depends = ["bootstrap:ensure"]
+run = './scripts/check-layer-lint.sh'

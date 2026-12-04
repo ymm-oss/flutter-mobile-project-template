@@ -19,6 +19,7 @@ labels:
 ## 参考ドキュメント
 
 - アーキテクチャ (`docs/ARCHITECTURE.md`)
+- レイヤー依存ルール定義 (`layers.yaml`)
 
 ## Todo
 
@@ -29,13 +30,14 @@ labels:
   - 必要に応じて、プロジェクト固有の構造やルールを追加・修正する。
 - [ ] **ディレクトリ構造の定義**:
   - `apps` フォルダ内の具体的な構成（例: `app`, `catalog`）を決定する。
-  - `packages` フォルダ内の具体的な構成（例: `design_domain_ui`, `design_ui`, `design_theme`, `application`, `infrastructure`, `domain_model`, `domain_logic`）と、それぞれの責務を明確にする。
+  - `packages` フォルダ内の具体的な構成（例: `design_ui`, `design_theme`, `application`, `infrastructure`, `domain_model`, `domain_logic`）と、それぞれの責務を明確にする。
   - その他、プロジェクトに必要なディレクトリ構造があれば定義する。
 - [ ] **レイヤー・パッケージ構造の定義**:
   - 各レイヤー（Presentation, CompositionRoot, Design, Application, Infrastructure, Domain）の具体的な責務範囲を明確にする。
-  - パッケージ間の依存関係のルールを定義し、図（Mermaidなど）で表現する。
+  - プロジェクト固有のレイヤーやパッケージを追加・変更する場合は、`layers.yaml` の定義（`groups` / `layers` / `allow`）を更新する。
   - モジュール間の結合度を低く保つための指針を定める。
 - [ ] **ドキュメントの更新**:
+  - `layers.yaml` を更新した場合は、`mise run gen` を実行して `docs/ARCHITECTURE.md` のレイヤー図を再生成する。
   - 決定したアーキテクチャ方針（ディレクトリ構造、レイヤー・パッケージ構造、依存関係など）を `docs/ARCHITECTURE.md` に追記・更新する。
   - 必要に応じて、図や説明を最新の状態に保つ。
 - [ ] **チーム内での共有とレビュー**:

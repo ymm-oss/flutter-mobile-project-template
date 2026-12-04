@@ -73,7 +73,7 @@ OpenAPI Generator と、その実行に必要な Java のバージョンは [ope
 - [ ] アプリを実行構成 `mock-debug` で起動し、API のリクエストがモックサーバーのログに出ることを確かめる。Android では先に `adb reverse` を実行する（[docs/MOCK_SERVER.md] の「アプリからの接続」を参照）
 
 - [ ] 生成した `packages/api/<api_name>` と、ルートの [pubspec.yaml]・`pubspec.lock` をコミットする
-- [ ] 生成したパッケージを `infrastructure` 以外から使う場合は、[docs/ARCHITECTURE.md] の依存の向きを書き換える
+- [ ] 生成したパッケージを `infrastructure` 以外から使う場合は、`layers.yaml` の `allow` に `api` を足し、`mise run gen` で [docs/ARCHITECTURE.md] の図を作り直す
 
 仕様書を更新したときは、生成スクリプト、`mise bs`、`dart run melos run gen:build` を同じ順で実行してください。モックサーバーを起動しているときは、起動し直してください。
 `openapi` か `packages/api`、ルートの依存や解析の設定を変えた PR では、CI が生成し直した結果とコミット済みのものが一致するかを確かめます。
@@ -86,7 +86,8 @@ OpenAPI を使わない場合は、次を削除してください。
 - [ ] [mise.toml] の `mock` タスク
 - [ ] [.vscode/launch.json] と [.idea/runConfigurations/mock_debug.xml] の `mock-debug`
 - [ ] [dprint.jsonc]、[cspell.jsonc]、[.gitattributes] の `packages/api` の行
-- [ ] [docs/ARCHITECTURE.md] のディレクトリ構造の `openapi`、`packages/api`、`packages/mock_server` と、依存の図の `api`
+- [ ] [docs/ARCHITECTURE.md] のディレクトリ構造の `openapi`、`packages/api`、`packages/mock_server`
+- [ ] `layers.yaml` の `api` と `mock_server` のレイヤーと、`infrastructure` の `allow` の `api`。削除したら `mise run gen` で [docs/ARCHITECTURE.md] の図を作り直す
 - [ ] [docs/GET_STARTED.md] の「モックサーバーの起動」と、末尾の `[モックサーバー]` のリンク定義、[docs/MOCK_SERVER.md]
 
 削除したあとに `mise bs` を実行し、更新された `pubspec.lock` もコミットしてください。

@@ -142,15 +142,22 @@ melos:
       run: dart format --output=none --set-exit-if-changed scripts tools
 
     gen:
-      description: build_runner と i18n の生成コマンドを実行します。
+      description: build_runner、i18n、およびレイヤー図の生成コマンドを実行します。
       steps:
         - gen:i18n
         - gen:build
+        - gen:architecture
     gen:diff:default:
-      description: 既定ブランチと差分のあるパッケージのみ build_runner と i18n の生成コマンドを実行します。
+      description: 既定ブランチと差分のあるパッケージの build_runner・i18n と、レイヤー図の生成コマンドを実行します。
       steps:
         - gen:i18n:diff:default
         - gen:build:diff:default
+        - gen:architecture
+    gen:architecture:
+      description: layers.yaml から docs/ARCHITECTURE.md のレイヤー図を生成します。
+      run: >-
+        cd tools/layer_lint &&
+        dart run bin/generate_diagram.dart --config ../../layers.yaml --output ../../docs/ARCHITECTURE.md
     gen:build:
       description: build_runner を使用してコードを生成します。
       exec:

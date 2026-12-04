@@ -19,7 +19,7 @@ melos:
 ```
 
 > [!NOTE]
-> `analysis_options.yaml`でyumemi_lintsのルールバージョンの更新が必要です。ルートの`analysis_options.yaml`は手順 7 で手で更新します。yumemi_lintsを依存に直接書いたパッケージ（今は`samples/webview`）の`analysis_options.yaml`は、手順 8 の`dart run melos run update:yumemi_lints --no-select`で更新されます。CI の diff-gen が検査するのは後者だけで、ルートの`include:`が古くても失敗しません。
+> `analysis_options.yaml`でyumemi_lintsのルールバージョンの更新が必要です。ルートの`analysis_options.yaml`は手順 8 で手で更新します。yumemi_lintsを依存に直接書いたパッケージ（今は`samples/webview`）の`analysis_options.yaml`は、手順 9 の`dart run melos run update:yumemi_lints --no-select`で更新されます。CI の diff-gen が検査するのは後者だけで、ルートの`include:`が古くても失敗しません。
 >
 > ```yaml
 > include: package:yumemi_lints/flutter/x.x.x/recommended.yaml
@@ -27,12 +27,16 @@ melos:
 >
 > ただしyumemi_lints自体のバージョンが古くて最新Flutterバージョンに対応していない場合があるので、その場合はyumemi_lintsを更新してください。
 
-6. `dart run melos bootstrap`コマンドを実行
-7. ルートの`analysis_options.yaml`の`include:`にあるバージョンを、手順 5 で指定した`flutter`のバージョン（例: `3.47`）に合わせて更新
-8. `dart run melos run update:yumemi_lints --no-select`コマンドを実行
-9. iOS でアプリが起動できることを確認
-10. Android でアプリが起動できることを確認
-11. [Migration Guide](https://docs.flutter.dev/release/breaking-changes) に従い、必要に応じて deprecate 箇所を修正
+6. `tools/layer_lint/pubspec.yaml`（ワークスペース外の独立パッケージ）で完全なバージョン固定にしている `analysis_server_plugin`、`analyzer`、`analyzer_testing`（および `environment.sdk`）が、新しい Dart SDK に対応しているか確認し、必要に応じて更新する
+   - analyzer plugin は `pubspec.lock` を無視して解決されるため、互換性のないバージョンのままだとプラグインが動作しなくなる
+   - あわせて `tools/layer_lint/analysis_options.yaml` の `include:` の Dart バージョンも新しい SDK に合わせて更新する
+7. `mise run bootstrap` を実行し、ルートと `tools/layer_lint` の `pubspec.lock` を更新して、両方をコミットする
+8. ルートの`analysis_options.yaml`の`include:`にあるバージョンを、手順 5 で指定した`flutter`のバージョン（例: `3.47`）に合わせて更新
+9. `dart run melos run update:yumemi_lints --no-select`コマンドを実行
+10. `mise run check:layer_lint` を実行し、`layer_lint` プラグインが新しい SDK でも無効化されずに動作することを確認
+11. iOS でアプリが起動できることを確認
+12. Android でアプリが起動できることを確認
+13. [Migration Guide](https://docs.flutter.dev/release/breaking-changes) に従い、必要に応じて deprecate 箇所を修正
 
 ### 注意ポイント
 

@@ -96,12 +96,17 @@ jobs:
               - "pubspec.yaml"
               - "pubspec.lock"
               - "analysis_options.yaml"
+              - "layers.yaml"
+              - "tools/layer_lint/**"
               - ".github/actions/setup-application-runtime/**"
             src:
               - "**.dart"
               - "**.yaml"
               - "**/pubspec.lock"
               - "scripts/**"
+              - "tools/**"
+              # check の check-layer-lint.sh が、レイヤー図と layers.yaml の一致を検査する
+              - "docs/ARCHITECTURE.md"
               - ".reviewdog.yml"
             spell:
               - "**.md"
@@ -125,6 +130,7 @@ jobs:
               - ".github/workflows/wc-check-ai-skills.yaml"
             vulnerabilities:
               - "pubspec.lock"
+              - "tools/layer_lint/pubspec.lock"
               - "bun.lock"
               - "osv-scanner.toml"
               - ".github/workflows/wc-check-vulnerabilities.yaml"
