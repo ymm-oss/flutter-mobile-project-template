@@ -8,8 +8,7 @@ DES-008 §1 と REQ-001 D-028・D-029 の、発行と重複検出の部分を実
 
 仕様の解釈（設計書が値や形式を定めていない点）
 
-- 発行は `secrets.randbits(60)` を、小文字の Crockford Base32（`i`・`l`・`o`・`u` を除く 32 文字）の 12 文字に
-  表し、`DLID-` を前置する。発行時に既存の ID と照合せず、文書の内容・パス・タイトルから計算しない（D-030）
+- 候補は長形式なら60ビット、短形式なら30ビットの乱数から生成する。使用済み ID との照合は発行計画で行う。
 - [DLID]として扱う箇所は、frontmatter の `doc_link_id` と、見出しの行の末尾の語（`Heading.section_id`）だけである。
   リンクの title の[DLID]は含めない
 - [文書 ID]と[セクション ID]は同じ[DLID]の空間にあるものとして扱う（D-029 は「同じ[DLID]（文書の ID または
@@ -24,25 +23,23 @@ import secrets
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from .markdown_reader import is_dlid, read_document
-
-DLID_PREFIX = "DLID-"
-CROCKFORD_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
-DLID_VALUE_LENGTH = 12
-DLID_BITS = 60
+from .markdown_reader import (
+    CROCKFORD_ALPHABET, DEFAULT_DLID_FORMAT, DLID_FORMATS, is_dlid, read_document,
+)
 
 KIND_DOCUMENT = "document"
 KIND_SECTION = "section"
 
 
-def issue_dlid() -> str:
-    """60 ビットの暗号論的乱数から DLID を 1 つ発行する。"""
-    number = secrets.randbits(DLID_BITS)
+def issue_dlid(dlid_format: str = DEFAULT_DLID_FORMAT) -> str:
+    """指定形式の DLID 候補を暗号論的乱数から生成する。"""
+    prefix, length = DLID_FORMATS[dlid_format]
+    number = secrets.randbits(length * 5)
     chars = []
-    for _ in range(DLID_VALUE_LENGTH):
+    for _ in range(length):
         chars.append(CROCKFORD_ALPHABET[number & 0x1F])
         number >>= 5
-    value = DLID_PREFIX + "".join(reversed(chars))
+    value = prefix + "".join(reversed(chars))
     if not is_dlid(value):
         raise RuntimeError(f"発行した値が DLID の形式を満たさない: {value}")
     return value

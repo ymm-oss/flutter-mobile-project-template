@@ -215,7 +215,69 @@ class GatewayTest(unittest.TestCase):
             )
             self.assertEqual(prepared["excluded_counts"]["missing"], 0)
             self.assertEqual(prepared["dlid"]["written_counts"]["document_ids"], 1)
-            self.assertNotEqual(source.read_bytes(), original)
+            self.assertRegex(source.read_text(encoding="utf-8"), r"doc_link_id: d~[0-9a-hjkmnp-tv-z]{6}\n")
+
+    def test_config_uses_long_ids_and_survives_backend_change(self):
+        source = self.write(ADDED, "# 追加の仕様\n")
+        config = self.write(".doc-link/config.json", '{"dlid_format":"long"}')
+        self.cli("backend", "--backend", "toc")
+        self.assertEqual(self.read_json(config), {"backend": "toc", "dlid_format": "long"})
+        self.cli("embed-dlid", "--scope", "specs")
+        self.assertRegex(source.read_text(encoding="utf-8"), r"doc_link_id: DLID-[0-9a-hjkmnp-tv-z]{12}\n")
+        pending = self.write("docs/specs/example/requirements/pending.md", "# 追加の仕様\n")
+        result = self.assert_action(
+            self.cli("build", "--scope", "specs", "--prepare-documents"),
+            "specs", "invoke_toc_updater",
+        )
+        self.assertRegex(pending.read_text(encoding="utf-8"), r"doc_link_id: DLID-[0-9a-hjkmnp-tv-z]{12}\n")
+        self.cli("abandon-build", "--build-id", result["build_id"])
+
+    def test_invalid_dlid_config_rejects_writes_before_document_preparation(self):
+        source = self.write(ADDED, "# 追加の仕様\n")
+        original = source.read_bytes()
+        self.write("dprint.json", '{"invalid deliberately": true}')
+        self.write(".doc-link/config.json", '{"dlid_format":null}')
+        result = self.cli("build", "--scope", "specs", "--prepare-documents", status=1)["scopes"]["specs"]
+        self.assertEqual(result["stage"], "config")
+        result = self.cli("embed-dlid", "--scope", "specs", status=1)["scopes"]["specs"]
+        self.assertIn("dlid_format", result["errors"][0])
+        self.assertEqual(source.read_bytes(), original)
+
+    def test_short_ids_can_be_issued_indexed_checked_and_resolved_alongside_long_ids(self):
+        source = self.write(ADDED, "# 追加の仕様\n")
+        original_rule = (self.root / RULE).read_bytes()
+        with FakeMcp() as fake:
+            self.connect(fake)
+            self.assert_action(
+                self.cli("build", "--scope", "specs", "--prepare-documents"), "specs", "done",
+            )
+            text = source.read_text(encoding="utf-8")
+            _, doc_id, _, _, heading = text.splitlines()
+            doc_id = doc_id.split(": ", 1)[1]
+            section_id = heading.split()[-1]
+            for value in (doc_id, section_id):
+                self.assertRegex(value, r"^d~[0-9a-hjkmnp-tv-z]{6}$")
+            self.assertEqual((self.root / RULE).read_bytes(), original_rule)
+            results = self.cli("resolve-dlid", dlid(1), doc_id, section_id)["results"]
+            self.assertEqual([item["path"] for item in results], [SPEC, ADDED, ADDED])
+            anchor = f"追加の仕様-{section_id.replace('~', '')}"
+            self.assertEqual(results[-1]["anchor"], anchor)
+            sync = fake.requests_for("sync_documents")[-1]
+            fake.query_results[sync["key"]] = [{"path": ADDED, "heading_path": heading[2:]}]
+            query = self.assert_action(self.query("--scope", "specs"), "specs", "docdb_result")
+            hit, = query["documents"]
+            self.assertEqual(hit["doc_link_id"], doc_id)
+            self.assertEqual(hit["sections"], [{"heading": "追加の仕様", "section_id": section_id}])
+            self.write(SPEC, markdown(
+                "Requirements", 1, f'See [target].\n\n[target]: addition.md#{anchor} "{section_id}"',
+            ))
+            links = self.cli("check-links", "--scope", "specs")["scopes"]["specs"]
+            self.assertEqual(links["summary"]["matched_references"], 1)
+            ids = self.cli("check-dlid", "--scope", "specs")["scopes"]["specs"]
+            self.assertTrue(ids["clean"], ids)
+            before = source.read_bytes()
+            self.cli("embed-dlid", "--scope", "specs")
+            self.assertEqual(source.read_bytes(), before)
 
     def test_public_explicit_targets_for_checks_build_and_search(self):
         with FakeMcp() as fake:

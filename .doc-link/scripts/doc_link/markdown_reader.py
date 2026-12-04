@@ -48,7 +48,15 @@ from urllib.parse import unquote
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
-DLID_PATTERN = re.compile(r"DLID-[0-9a-hjkmnp-tv-z]{12}")
+CROCKFORD_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
+DLID_FORMATS = {"long": ("DLID-", 12), "short": ("d~", 6)}
+DEFAULT_DLID_FORMAT = "short"
+DLID_PATTERN = re.compile(
+    "(?:" + "|".join(
+        rf"{re.escape(prefix)}[{CROCKFORD_ALPHABET}]{{{length}}}"
+        for prefix, length in DLID_FORMATS.values()
+    ) + ")"
+)
 DOC_LINK_ID_KEY = "doc_link_id"
 FRONTMATTER_DELIMITER = "---"
 
@@ -76,7 +84,7 @@ _ALPHABETIC_SYMBOL_RANGES = (
 
 
 def is_dlid(value: str) -> bool:
-    """`DLID-` と小文字の Crockford Base32 の 12 文字の完全一致だけを DLID とする（大文字は不可）。"""
+    """長形式（DLID- と12文字）または短形式（d~ と6文字）の完全一致を認識する。"""
     return DLID_PATTERN.fullmatch(value) is not None
 
 

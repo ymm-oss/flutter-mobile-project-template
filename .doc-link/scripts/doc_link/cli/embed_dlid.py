@@ -46,16 +46,17 @@ ID の件数）・`replaced`（置き換えた[DLID]の件数。`document_ids`�
 """
 
 import argparse
+from functools import partial
 import os
 import sys
 from pathlib import Path
 
-from .. import dlid_writer
+from .. import backend_config, dlid_writer
 from .. import embed_plan
 from .. import embed_state_machine as sm
 from .. import script_output
 from .. import target_spec
-from ..dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation
+from ..dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid
 from ..markdown_reader import is_dlid
 
 EXIT_AWAITING_ORIGIN = 3
@@ -228,6 +229,17 @@ def _fail_run(run: sm.EmbedRun, errors: list[str], extra: dict | None = None) ->
     return payload
 
 
+def _reserved_files(root: Path):
+    """未索引の Markdown や別の索引の対象も、候補との照合だけに使う。"""
+    expansion = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
+    if expansion.problems:
+        raise embed_plan.PlanFailure(
+            embed_plan.FAILURE_DOCUMENT_UNREADABLE,
+            [embed_plan.Problem(problem.path, problem.reason) for problem in expansion.problems],
+        )
+    yield from expansion.files
+
+
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     run = sm.EmbedRun()
@@ -235,7 +247,8 @@ def execute(args: argparse.Namespace) -> int:
     try:
         spec = target_spec.parse_namespace(args, root)
         origins = _parse_origins(root, getattr(args, "origin", None))
-    except (target_spec.TargetSpecError, InputRejected) as exc:
+        config = backend_config.load(root)
+    except (target_spec.TargetSpecError, InputRejected, backend_config.BackendConfigError) as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
         return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
 
@@ -243,10 +256,14 @@ def execute(args: argparse.Namespace) -> int:
     run.apply(sm.EVENT_EXPAND, sm.Facts(scope_expanded=True))
 
     try:
-        plan = embed_plan.build_plan(root, expansion.files)
+        issue = partial(issue_dlid, config.dlid_format)
+        plan = embed_plan.build_plan(
+            root, expansion.files, issue=issue, reserved_files=_reserved_files(root)
+        )
         if origins:
             plan = embed_plan.build_plan(
-                root, expansion.files, origins=_resolve_origins(plan, origins)
+                root, expansion.files, origins=_resolve_origins(plan, origins),
+                issue=issue, reserved_files=_reserved_files(root),
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))

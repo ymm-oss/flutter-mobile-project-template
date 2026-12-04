@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 import resolve_doc_structure as layout
-from doc_link import target_spec
+from doc_link import backend_config, target_spec
 from doc_link.file_lock import file_lock
 
 
@@ -163,6 +163,10 @@ def run_scope(root, args, target):
         with writer(root):
             require_build_owner(root, args.build_id)
             if args.prepare_documents:
+                try:
+                    backend_config.load(root)
+                except backend_config.BackendConfigError as exc:
+                    return 1, {"stage": "config", "errors": exc.errors}
                 code, preparation = prepare_build(root, spec_for(root, target))
                 if code:
                     return code, preparation

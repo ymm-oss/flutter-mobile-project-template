@@ -29,25 +29,19 @@ DES-011 §7.2〜§7.4、REQ-006 FR-025・AC-044 を実装する。入口 script 
 `reason` は AI が書かない。
 """
 
-import re
 from dataclasses import dataclass, field
 
-from . import dlid
 from . import docdb_client
 from . import docdb_contract
 from . import docdb_identity
 from . import docdb_sync
+from .markdown_reader import is_dlid
 
 MODE = "all"
 #: 検索の上位の件数。TBD: 実測で決める値の暫定
 TOP_N = 20
 
 RELEVANCE_MAYBE = "maybe"
-
-_SECTION_DLID = re.compile(
-    re.escape(dlid.DLID_PREFIX)
-    + f"[{dlid.CROCKFORD_ALPHABET}]{{{dlid.DLID_VALUE_LENGTH}}}$"
-)
 
 NOTICE_ORDER = (
     "documents の並びは、doc-db が返した順位の順である。関連の強弱（relevance）は、doc-db が意味的な判定を"
@@ -136,13 +130,14 @@ def map_results(
         chunks[doc_id] += 1
         heading_path = hit.get("heading_path")
         if isinstance(heading_path, str):
-            matched = _SECTION_DLID.search(heading_path.strip())
+            words = heading_path.split()
+            section_id = words[-1] if words else ""
             if (
-                matched is not None
-                and matched.group(0) in sections.get(doc_id, {})
-                and matched.group(0) not in found[doc_id]
+                is_dlid(section_id)
+                and section_id in sections.get(doc_id, {})
+                and section_id not in found[doc_id]
             ):
-                found[doc_id].append(matched.group(0))
+                found[doc_id].append(section_id)
     for rank_order, doc_id in enumerate(ordered, 1):
         outcome.documents.append(
             {

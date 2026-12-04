@@ -8,12 +8,13 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 
 ## 入力と出力
 
-`build_plan(project_root, files, origins=None, issue=issue_dlid)` が `EmbedPlan` を返す。
+`build_plan(project_root, files, origins=None, issue=issue_dlid, reserved_files=...)` が `EmbedPlan` を返す。
 
 - `files`: 対象文書のプロジェクトルート相対パス（`target_spec.expand` の `files`）
 - `origins`: 利用者が確定した原本の指定。重複した[DLID]の値から、原本とする箇所（`DlidLocation`。
   `DuplicateReport.locations` の要素そのもの）への対応。無ければ空
 - `issue`: [DLID]を 1 つ発行する関数。テストで固定値にできる
+- `reserved_files`: 新規候補との照合だけに追加で使う Markdown の相対パス
 
 `EmbedPlan.items` が発行計画（書き込む[DLID]と位置）、`EmbedPlan.duplicates` が重複の報告（すべての該当箇所と
 原本の候補）、`EmbedPlan.unresolved` が利用者の原本の指定をまだ受けていない重複である。`unresolved` が
@@ -57,14 +58,15 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 - 再発行する文書の外に重複の箇所が 1 つ以下しか残らない重複は、残る箇所が原本になるので、原本の指定を求めず
   `DuplicateReport.implied_by_reissue` を真にして、`unresolved` に含めない（`origin` は `None` のまま）。
   2 つ以上残る重複は、利用者の指定を求める。再発行する文書が決まるのは、その[文書 ID]の原本が指定されてからである
-- 発行する値は、計画を作る時点で `issue` で発行する。同じ計画の中の値の重複や、既存の[DLID]との照合は
-  しない（発行は確率的な一意性による。D-030）
+- 新規候補は、対象文書と照合専用文書にある既存 ID、および同じ計画で採用済みの ID に照合する。
+  衝突時は同じ候補生成関数で引き直す。照合専用文書は重複の報告や書き込みの対象には追加しない。
 - 同じパスの文書が `files` に複数回現れても、別の文書として数える（`dlid.find_duplicates` と同じ）
 - 文書は UTF-8 で厳密に読む。デコードできない・読めない文書は、すべて集めて `PlanFailure` にする
 """
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
+from itertools import chain
 from pathlib import Path
 
 from . import state_store
@@ -84,6 +86,8 @@ REASON_DUPLICATE = "duplicate"
 FAILURE_DOCUMENT_UNREADABLE = "document_unreadable"
 FAILURE_STATE_UNREADABLE = "state_unreadable"
 FAILURE_INVALID_ORIGIN = "invalid_origin"
+FAILURE_ISSUANCE = "issuance_failed"
+MAX_ISSUE_ATTEMPTS = 100
 
 
 @dataclass(frozen=True)
@@ -167,6 +171,8 @@ def build_plan(
     files: Iterable[str],
     origins: Mapping[str, DlidLocation] | None = None,
     issue: Callable[[], str] = issue_dlid,
+    *,
+    reserved_files: Iterable[str] = (),
 ) -> EmbedPlan:
     """付与計画を作る。対象文書と管理状態を読むだけで、何も書き込まない。"""
     root = Path(project_root)
@@ -182,6 +188,34 @@ def build_plan(
         reports, [path for path, _ in texts]
     )
 
+    used_ids: set[str] = set()
+    initialized = False
+
+    def issue_unique() -> str:
+        nonlocal initialized
+        if not initialized:
+            others = _read_texts(root, sorted(set(reserved_files).difference(paths)))
+            for document in chain(
+                documents.values(), (read_document(text) for _, text in others)
+            ):
+                if doc_id := document.frontmatter.doc_link_id:
+                    used_ids.add(doc_id)
+                used_ids.update(
+                    heading.section_id
+                    for heading in document.headings
+                    if heading.section_id is not None
+                )
+            initialized = True
+        for _ in range(MAX_ISSUE_ATTEMPTS):
+            candidate = issue()
+            if candidate not in used_ids:
+                used_ids.add(candidate)
+                return candidate
+        raise PlanFailure(
+            FAILURE_ISSUANCE,
+            [Problem(".", "DLID 候補の衝突が続いたため発行できない")],
+        )
+
     items: list[IssueItem] = []
     for index, (path, _) in enumerate(texts):
         items.extend(
@@ -190,7 +224,7 @@ def build_plan(
                 documents[index],
                 reissue_locations,
                 path in reissue_documents,
-                issue,
+                issue_unique,
             )
         )
     return EmbedPlan(items=tuple(items), duplicates=tuple(reports))
