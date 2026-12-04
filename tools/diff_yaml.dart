@@ -115,7 +115,9 @@ Iterable<Map<String, String>> diffPkgVersion(YamlMap yaml, YamlMap lock) {
 
   final pkgYaml = <String, dynamic>{}
     ..addAll(yamlJson['dev_dependencies'] as Map<String, dynamic>)
-    ..addAll(yamlJson['dependency_overrides'] as Map<String, dynamic>)
+    ..addAll(
+      yamlJson['dependency_overrides'] as Map<String, dynamic>? ?? const {},
+    )
     ..addAll(
       // NOTE: 厳密な型変換は可読性が低下する為
       // ignore: avoid_dynamic_calls
