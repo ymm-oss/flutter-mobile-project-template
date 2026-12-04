@@ -30,7 +30,7 @@ melos:
 6. `tools/layer_lint/pubspec.yaml`（ワークスペース外の独立パッケージ）で完全なバージョン固定にしている `analysis_server_plugin`、`analyzer`、`analyzer_testing`（および `environment.sdk`）が、新しい Dart SDK に対応しているか確認し、必要に応じて更新する
    - analyzer plugin は `pubspec.lock` を無視して解決されるため、互換性のないバージョンのままだとプラグインが動作しなくなる
    - あわせて `tools/layer_lint/analysis_options.yaml` の `include:` の Dart バージョンも新しい SDK に合わせて更新する
-7. `mise run bootstrap`（または `dart run melos bootstrap` と `(cd tools/layer_lint && dart pub get)`）を実行し、ルートと `tools/layer_lint/pubspec.lock` を更新する
+7. `mise run bootstrap` を実行し、ルートと `tools/layer_lint` の `pubspec.lock` を更新して、両方をコミットする
 8. ルートの`analysis_options.yaml`の`include:`にあるバージョンを、手順 5 で指定した`flutter`のバージョン（例: `3.47`）に合わせて更新
 9. `dart run melos run update:yumemi_lints --no-select`コマンドを実行
 10. `mise run check:layer_lint` を実行し、`layer_lint` プラグインが新しい SDK でも無効化されずに動作することを確認
