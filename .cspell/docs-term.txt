@@ -1,3 +1,8 @@
 gifs
 Angelov
 frontmatter
+dlid
+docdb
+pythonpath
+rerank
+venv

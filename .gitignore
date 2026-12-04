@@ -15,3 +15,7 @@
 
 # dependencies (bun install)
 node_modules
+
+# Documentation tool runtime (venv, doc-db and work files).
+/.doc-link/local/
+/.doc-link/scripts/**/__pycache__/

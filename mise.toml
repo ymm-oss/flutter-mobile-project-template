@@ -4,6 +4,7 @@ min_version = "2026.10.25"
 [tools]
 bun = "1.4.4"
 flutter = "3.47.9"
+python = "3.15.2"
 dprint = "0.49.1"
 jq = "1.8.2"
 zizmor = "1.32.0"
@@ -20,6 +21,18 @@ lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64"]
 description = "Initialize the workspace."
 run = './tools/bootstrap.sh'
 alias = "bs"
+
+[tasks."docs:setup"]
+description = "Set up the project-local Python environment for documentation tools."
+run = 'python .doc-link/scripts/runtime/setup_python.py'
+
+[tasks."docs:test"]
+description = "Test the documentation CLI and MCP integration without external APIs."
+depends = ["docs:setup"]
+run = [
+  'python .doc-link/scripts/runtime/run_python.py -m unittest discover -s .doc-link/tests -v',
+  'python .doc-link/scripts/runtime/run_python.py -m unittest discover -s .doc-link/scripts/admin -v',
+]
 
 [tasks.clean]
 description = "Clean this workspace."
