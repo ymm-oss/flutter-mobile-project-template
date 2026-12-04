@@ -298,16 +298,6 @@ class _Visitor extends SimpleAstVisitor<void> {
         add(literal, _toPackageUri(value, provider, source));
       }
     }
-
-    // 相対 URI がパッケージの外へ出る場合などは文字列から解決できないため、
-    // 解決済みのライブラリの URI でも検査する。
-    final resolvedUri = switch (node) {
-      ImportDirective() => node.libraryImport?.importedLibrary?.uri,
-      ExportDirective() => node.libraryExport?.exportedLibrary?.uri,
-    };
-    if (resolvedUri != null) {
-      add(node.uri, _normalize(resolvedUri, provider));
-    }
     return targets;
   }
 
