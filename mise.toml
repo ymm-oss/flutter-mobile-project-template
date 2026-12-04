@@ -1,5 +1,6 @@
-# mise release used in CI when this was set; it enforces mise.lock checksums for every backend.
-min_version = "2026.10.25"
+# The first mise release with the summary output style and the task.logs setting, which the tasks below rely on.
+# It also enforces mise.lock checksums for every backend.
+min_version = "2026.11.3"
 
 [tools]
 bun = "1.4.4"
@@ -15,6 +16,9 @@ gitleaks = "8.30.1"
 [settings]
 # Platforms recorded in mise.lock: CI runners, Linux arm64, and Apple Silicon / Intel Macs.
 lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64"]
+# Keep the output of each task's last run, to read with `mise tasks log <task>`.
+# Only output that mise reads leaves a log: summary, which AI agents use, does, and interleave output sent straight to the terminal does not.
+task.logs = true
 
 [tasks.bootstrap]
 description = "Initialize the workspace."
@@ -41,6 +45,8 @@ run = [
 
 [tasks.mock]
 description = "Start the mock server that returns examples from an OpenAPI spec."
+# The server runs until stopped and prints its URLs on start, so show its output as it comes, even in summary.
+raw = true
 run = 'dart run internal_mock_server:server'
 
 [tasks.cspell]
@@ -52,6 +58,10 @@ run = [
 # The tasks below are the entry points for people and AI agents.
 # Most of them call the melos scripts in pubspec.yaml; the analysis runs dart directly, as CI does.
 # Keep this list short. Only analyze and test take paths as arguments.
+#
+# People see the full output. AI agents set MISE_TASK_OUTPUT=summary in their settings
+# (.claude/settings.json, .codex/config.toml): a task that passes prints one line, and a task
+# that fails prints all of its output.
 [tasks.analyze]
 description = "Analyze all packages, or only the given files or directories. Fails on infos, as CI does."
 depends = ["bootstrap:ensure"]
@@ -77,12 +87,28 @@ run = './tools/test.sh'
 [tasks.check]
 description = "Run before finishing work: format (rewrites files), then analyze, check dependency cycles and test."
 depends = ["bootstrap:ensure"]
+# Run every step even when one fails, so one run shows all the failures.
+# mise takes --continue-on-error only on the command line, hence the inner run.
+# raw hands the terminal to the inner run, which prints in the style of whoever started it.
+raw = true
+quiet = true
+run = 'mise run --continue-on-error check:steps'
+
+[tasks."check:steps"]
+description = "The steps of check. Run check instead."
+hide = true
 run = [
   { task = "format" },
   { task = "analyze" },
-  'dart run melos list --cycles',
+  { task = "check:cycles" },
   { task = "test" },
 ]
+
+[tasks."check:cycles"]
+description = "Check that the packages have no dependency cycles."
+hide = true
+depends = ["bootstrap:ensure"]
+run = 'dart run melos list --cycles'
 
 [tasks."check:debug_tree_shaking"]
 description = "Check that the release build excludes the debug features. Builds a release snapshot."
