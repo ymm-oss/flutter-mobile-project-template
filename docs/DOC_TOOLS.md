@@ -14,6 +14,7 @@ Embedding API を使わない場合は、`docs-build-index` に `backend --backe
 
 - `/docs-query <検索文>`: 仕様・ADR と開発ルールを検索します。未構築・古い索引・検索済みの0件は区別して返します。
 - `/docs-build-index`: Markdown を変更せず索引を更新します。DLID の不足・重複で除外された文書があれば検査結果を確認してください。整形と DLID 付与も行う場合は明示的に `--prepare-documents` を付けます。DLID 付与だけなら `embed-dlid` を使います。
+- DLID の付与で見出しアンカーが変わる場合、旧アンカーを指す相対 Markdown リンクも同じ操作で更新します。対象外の Markdown が参照元なら、そのファイルも変更対象になります。導入時は別 worktree で実行し、既存リンクと索引を確認してください。
 - 仕様、ルール、ADR のいずれかに限定するには、`--scope specs`、`--scope rules`、`--scope adr` を指定します。ADR 専用の索引は `specs` と別キーです。通常構築には `specs` に含まれる ADR が入り、ADR 専用索引は別途指定したときだけ構築します。
 - リンク、DLID、影響範囲、ToC 鮮度の検査や、汎用文書・索引の管理も、この2つのスキルの操作として使えます。[検索と参照操作](../.agents/skills/docs-query/references/operations.md)、[索引構築と管理](../.agents/skills/docs-build-index/references/operations.md) を参照してください。
 - 設定外のディレクトリを `build --key <独立キー> --dirs <ディレクトリ>` で索引化でき、`check-links --key changed --paths <ファイル>` で単一ファイルを検査できます。`specs`、`rules`、`adr` は対応する `--scope` の索引キーです。

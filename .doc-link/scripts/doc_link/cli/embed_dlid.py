@@ -236,6 +236,15 @@ def _reserved_files(root: Path, warnings: list[str]):
     yield from expansion.files
 
 
+def _link_sources(root: Path):
+    expansion = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
+    if expansion.problems:
+        raise ValueError("リンク参照元を検査できない: " + ", ".join(
+            problem.path for problem in expansion.problems
+        ))
+    return expansion.files
+
+
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     run = sm.EmbedRun()
@@ -318,7 +327,7 @@ def execute(args: argparse.Namespace) -> int:
             EXIT_AWAITING_ORIGIN,
         )
 
-    result = dlid_writer.apply_plan(root, plan)
+    result = dlid_writer.apply_with_links(root, plan, lambda: _link_sources(root))
     written_counts = _counts(
         [item.kind for item in result.written],
         sum(1 for item in result.written if item.replaced is not None),

@@ -135,6 +135,25 @@ class DlidFormatsTest(unittest.TestCase):
         self.assertEqual(path.read_bytes(), edited)
         self.assertEqual(list(self.root.rglob("embed_*.tmp")), [])
 
+    def test_batch_rolls_back_ids_when_inbound_link_cannot_be_written(self):
+        target = self.root / "example.md"
+        inbound = self.root / "README.md"
+        target.write_bytes(b"# Example\n")
+        inbound.write_bytes(b"[Example](example.md#example)\n")
+        originals = (target.read_bytes(), inbound.read_bytes())
+        plan = embed_plan.build_plan(self.root, [target.name])
+        atomic_write = dlid_writer._atomic_write
+
+        def fail_inbound(root, path, data, *, expected):
+            if path == inbound:
+                raise OSError("書き込み失敗")
+            return atomic_write(root, path, data, expected=expected)
+
+        with patch.object(dlid_writer, "_atomic_write", side_effect=fail_inbound):
+            result = dlid_writer.apply_with_links(self.root, plan, lambda: [inbound.name])
+        self.assertFalse(result.succeeded)
+        self.assertEqual((target.read_bytes(), inbound.read_bytes()), originals)
+
     def test_failed_verification_restores_unchanged_written_bytes(self):
         path = self.root / "example.md"
         original = b"# Example\n"

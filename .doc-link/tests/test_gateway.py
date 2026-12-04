@@ -202,6 +202,35 @@ class GatewayTest(unittest.TestCase):
         )
         self.assertEqual(done["version"], json.loads(published)["version"] + 1)
 
+    def test_embedding_updates_existing_anchors_and_links_in_other_documents(self):
+        source = self.write(ADDED, "# Example\n\n[Same](#example)\n")
+        inbound = self.write(
+            "README.md",
+            f"[Inline]({ADDED}#example)\n\n[Reference][target]\n\n"
+            f'[target]: <{ADDED}#example> "title"\n\n'
+            f"`[Code]({ADDED}#example)`\n\n[External](https://example.invalid/#example)\n",
+        )
+        self.cli("embed-dlid", "--key", "changed", "--paths", ADDED)
+        text = source.read_text(encoding="utf-8")
+        section_id = next(line for line in text.splitlines() if line.startswith("# ")).split()[-1]
+        anchor = f"example-{section_id}"
+        self.assertIn(f"[Same](#{anchor})", text)
+        updated = inbound.read_text(encoding="utf-8")
+        self.assertIn(f"[Inline]({ADDED}#{anchor})", updated)
+        self.assertIn(f'[target]: <{ADDED}#{anchor}> "title"', updated)
+        self.assertIn(f"`[Code]({ADDED}#example)`", updated)
+        self.assertIn("[External](https://example.invalid/#example)", updated)
+        self.cli("embed-dlid", "--key", "changed", "--paths", ADDED)
+        self.assertEqual(inbound.read_text(encoding="utf-8"), updated)
+
+    def test_unrewritable_anchor_stops_embedding_before_writing(self):
+        source = self.write(ADDED, "# Example\n")
+        inbound = self.write("README.md", f"[Link]({ADDED}#ex&#97;mple)\n")
+        originals = (source.read_bytes(), inbound.read_bytes())
+        result = self.cli("embed-dlid", "--key", "changed", "--paths", ADDED, status=4)
+        self.assertIn("安全に更新できない", result["scopes"]["changed"]["errors"][0])
+        self.assertEqual((source.read_bytes(), inbound.read_bytes()), originals)
+
     def test_build_only_excludes_unmanaged_documents_and_explicit_prepare_adds_ids(self):
         source = self.write(ADDED, "# 追加の仕様\n\nDLID のない文書です。\n")
         original = source.read_bytes()

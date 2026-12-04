@@ -68,11 +68,11 @@ import os
 import stat
 import tempfile
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import state_store
+from . import anchor_rewrite, state_store
 from .dlid import KIND_DOCUMENT, KIND_SECTION
 from .embed_plan import EmbedPlan, FrontmatterPosition, HeadingPosition, IssueItem
 from .markdown_reader import (
@@ -167,6 +167,91 @@ def apply_plan(
                 )
             )
     return WriteResult(written=tuple(written), failed=tuple(failed))
+
+
+def apply_with_links(
+    root: Path, plan: EmbedPlan, sources: Callable[[], Iterable[str]],
+) -> WriteResult:
+    """付与後の文面とリンクを先に検証し、途中で失敗したら書き込んだ範囲を戻す。"""
+    if not plan.confirmed:
+        raise PlanNotConfirmed("原本が確定していない付与計画")
+    if not plan.items:
+        return WriteResult(written=(), failed=())
+    planned: dict[str, list[IssueItem]] = {}
+    for item in plan.items:
+        planned.setdefault(item.path, []).append(item)
+    pending: dict[Path, tuple[bytes, str]] = {}
+    anchors: dict[Path, dict[str, str]] = {}
+    written: list[WrittenItem] = []
+    current = root
+    try:
+        for path, items in planned.items():
+            current = (root / path).resolve()
+            if not current.is_relative_to(root):
+                raise ValueError(f"プロジェクト外の文書は更新できない: {path}")
+            original = current.read_bytes()
+            text = original.decode("utf-8")
+            _check_writable_document(text, current)
+            before = read_document(text)
+            updated = _render(text, before, items)
+            if problems := verify_written(text, updated, items):
+                raise ValueError("; ".join(problems))
+            after = read_document(updated)
+            mapping = {
+                old.anchor: new.anchor
+                for old, new in zip(before.headings, after.headings, strict=True)
+                if old.anchor != new.anchor
+            }
+            if mapping:
+                anchors[current] = mapping
+            pending[current] = (original, updated)
+            written.extend(_written_items(before, after, items))
+        if anchors:
+            paths = [*sources(), *planned]
+            for name in dict.fromkeys(paths):
+                current = (root / name).resolve()
+                if not current.is_relative_to(root):
+                    continue
+                if current in pending:
+                    original, text = pending[current]
+                else:
+                    original = current.read_bytes()
+                    try:
+                        text = original.decode("utf-8")
+                    except UnicodeDecodeError:
+                        # UTF-8 の Markdown として運用していない照合専用文書は対象外。
+                        continue
+                updated, count = anchor_rewrite.rewrite(current, text, anchors)
+                if count:
+                    _check_writable_document(text, current)
+                    pending[current] = (original, updated)
+    except (OSError, ValueError, _Refused) as exc:
+        cause = exc.cause if isinstance(exc, _Refused) else str(exc)
+        return WriteResult(written=(), failed=(DocumentFailure(
+            os.path.relpath(current, root), "DLID・リンクの準備", cause,
+        ),))
+
+    applied: list[tuple[Path, bytes, bytes]] = []
+    try:
+        for current, (original, text) in pending.items():
+            updated = text.encode("utf-8")
+            _atomic_write(root, current, updated, expected=original)
+            applied.append((current, original, updated))
+        for current, _, updated in applied:
+            if current.read_bytes() != updated:
+                raise _ConcurrentEdit
+    except (OSError, _ConcurrentEdit) as exc:
+        cause = str(exc) if isinstance(exc, OSError) else "処理中に文書が変更された"
+        failures = [DocumentFailure(os.path.relpath(current, root), "DLID・リンクの書き込み", cause)]
+        for target, original, updated in reversed(applied):
+            try:
+                _atomic_write(root, target, original, expected=updated)
+            except (OSError, _ConcurrentEdit):
+                failures.append(DocumentFailure(
+                    os.path.relpath(target, root), "取り消し", "文書を上書きせず残した。内容を確認してください",
+                ))
+        return WriteResult(written=(), failed=tuple(failures))
+    return WriteResult(written=tuple(written), failed=())
 
 
 class _VerificationFailed(Exception):
