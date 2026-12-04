@@ -185,6 +185,13 @@ jobs:
           # fork からの PR ではレポートを飛ばす
           report: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
 
+  test-doc-tools:
+    uses: $/.github/workflows/wc-test-doc-tools.yml
+    permissions:
+      contents: read
+    needs: changes
+    if: ${{ needs.changes.outputs.doc_tools == 'true' }}
+
   diff-gen:
     uses: $/.github/workflows/wc-check-diff.yaml
     permissions:
@@ -250,6 +257,7 @@ jobs:
       - analyze
       - check
       - test
+      - test-doc-tools
       - diff-gen
       - check-openapi
       - check-dependencies

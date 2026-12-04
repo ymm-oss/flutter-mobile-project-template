@@ -1,0 +1,30 @@
+# doc_structure_version: 3.0
+
+rules:
+  root_dirs:
+    - docs/
+  doc_types_map:
+    docs/: rule
+  patterns:
+    target_glob: "**/*.md"
+    exclude:
+      - docs/specs
+      - docs/reference
+
+specs:
+  root_dirs:
+    - "docs/specs/**/requirements/"
+    - "docs/specs/**/design/"
+    - "docs/specs/**/plan/"
+    - "docs/specs/**/adr/"
+    - "docs/specs/**/glossary/"
+  doc_types_map:
+    "docs/specs/**/requirements/": requirement
+    "docs/specs/**/design/": design
+    "docs/specs/**/plan/": plan
+    "docs/specs/**/adr/": adr
+    "docs/specs/**/glossary/": glossary
+  patterns:
+    target_glob: "**/*.md"
+    exclude:
+      - plan

@@ -11,13 +11,32 @@
     {
       "filename": "**/*.{md,yaml,yml,dart}",
       "dictionaries": ["dart", "flutter"]
+    },
+    {
+      "filename": [
+        "docs/DOC_TOOLS.md",
+        ".doc-link/{README.md,scripts/doc_link/README.md}",
+        ".{agents,claude}/skills/docs-{build-index,query}/**/*.md"
+      ],
+      // 仕様上の略称と、固定のコマンド・オプション・応答値
+      "ignoreRegExpList": [
+        "/(?:\\bDLID\\b|\\b(?:embed|check|resolve)[_-]dlid\\b|--dlid-format\\b)/g",
+        "/(?:`--docdb-startup`|`(?:confirm_docdb_startup|docdb_startup_failed|docdb_failed|docdb_result)`)/g"
+      ]
     }
   ],
   "ignoreRegExpList": [
     // https://github.com/dart-lang/sdk/blob/main/pkg/analyzer/lib/src/dart/error/todo_codes.dart
-    "(TODO|FIXME|HACK|UNDONE)\\([^)]*\\)"
+    "(TODO|FIXME|HACK|UNDONE)\\([^)]*\\)",
+    // 見出し・frontmatter・参照先に含まれる生成済み DLID
+    "/\\b(?:dl-[0-9a-hjkmnp-tv-z]{6}|DLID-[0-9a-hjkmnp-tv-z]{12})\\b/g",
+    // 文書ツールの仮想環境パス
+    "/(?:\\.doc-link\\/local\\/venv\\b|`venv(?:\\/|\\.lock)`)/g"
   ],
   "ignorePaths": [
+    // ローカルの作業ファイルや検証用コピー
+    "/.doc-link/local/**",
+    "/.temp/**",
     // 自動生成ファイル
     "*.*.dart",
     // ラベル定義（カラーコードで警告が出るため）

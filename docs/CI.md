@@ -1,8 +1,12 @@
-# CI
+---
+doc_link_id: dl-467q09
+---
+
+# CI dl-mqa1f3
 
 このドキュメントでは、GitHub Actions のワークフローの全体像と、PR と merge queue で実行する検査の違いを説明します。
 
-## ワークフロー
+## ワークフロー dl-1pm33a
 
 | ワークフロー                    | 内容                                          |
 | ------------------------------- | --------------------------------------------- |
@@ -19,7 +23,7 @@
 
 ファイル名が `wc-` で始まるワークフローは、上のワークフローから `workflow_call` で呼ぶ部品です。
 
-## 実行するジョブを決める条件
+## 実行するジョブを決める条件 dl-nnsrwh
 
 check-pr と merge-queue は、最初に [wc-changes.yml] で変更したファイルを調べ、関係するジョブだけを実行します。changes の後にほかのジョブを並列に実行し、最後に status-check を実行します。check-pr と merge-queue の check-secrets は changes を待たずに始まります。
 
@@ -37,32 +41,32 @@ check-pr と merge-queue は、最初に [wc-changes.yml] で変更したファ�
 
 changes、check-secrets、status-check はフィルタを使わず、常に実行します。skip-comment は、どのフィルタにも当てはまらないときに実行します。
 
-ブランチの保護ルールで必須にしているのは `status-check` だけです（[ブランチ運用ルールのステータスチェック](./BRANCH.md#ステータスチェック)）。`status-check` は、ほかのすべてのジョブが成功かスキップであることを確かめます。ジョブを追加したら、`status-check` の `needs` にも加えてください。加えないと、そのジョブが失敗してもマージできます。
+ブランチの保護ルールで必須にしているのは `status-check` だけです（[ブランチ運用ルールのステータスチェック](./BRANCH.md#ステータスチェック-dl-hwbkzq)）。`status-check` は、ほかのすべてのジョブが成功かスキップであることを確かめます。ジョブを追加したら、`status-check` の `needs` にも加えてください。加えないと、そのジョブが失敗してもマージできます。
 
 check-pr.yaml と merge-queue.yaml は、同じジョブをそれぞれに定義しています。両方で実行するジョブを変えるときは、両方を変えてください。
 
-## check-pr と merge queue の違い
+## check-pr と merge queue の違い dl-enx2vr
 
 merge queue は、最新の `main` に PR をマージした状態で検査します。PR の時点から変わりうる結果を確かめることが目的です。
 
-### merge queue で実行しないジョブ
+### merge queue で実行しないジョブ dl-0mdezz
 
 - skip-comment、check-dependencies: PR にコメントするジョブで、merge queue には PR がないため実行しません。
 - check-style-dprint、check-code-spell: check-pr でだけ検査します。
 
-### check-secrets の範囲
+### check-secrets の範囲 dl-hzmmgc
 
 check-secrets は、check-pr と merge queue の両方で実行します。check-pr では PR の base から先端まで（`pull_request.base.sha..pull_request.head.sha`）、merge queue ではマージグループの base から先端まで（`merge_group.base_sha..merge_group.head_sha`）のコミットを検査します。マージグループの base は、キューの先頭のエントリでは `main` の先端、2 番目以降では直前のエントリのマージ結果です。
 
-PR で検査したあとに `main` が進むと、検査する範囲と、設定と除外を読む base が変わります。そのため、merge queue でも検査し直します。どちらも、PR が足した `.gitleaks.toml` と `.gitleaksignore` は使いません（[コミットメッセージ規約の自動検証](./COMMIT_CONVENTION.md#自動検証)）。
+PR で検査したあとに `main` が進むと、検査する範囲と、設定と除外を読む base が変わります。そのため、merge queue でも検査し直します。どちらも、PR が足した `.gitleaks.toml` と `.gitleaksignore` は使いません（[コミットメッセージ規約の自動検証](./COMMIT_CONVENTION.md#自動検証-dl-p12erb)）。
 
-### diff-gen の対象
+### diff-gen の対象 dl-p661mc
 
 check-pr の diff-gen は、既定ブランチとの差分があるパッケージだけを生成します（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージを生成します（`melos run gen`）。
 
 melos の `diff` フィルタは、ファイルが変わったパッケージだけを選びます。たとえば、ルートの `pubspec.lock` だけが変わる生成器の更新では、どのパッケージも選ばれず、古い生成コードのまま check-pr を通ります。merge queue で全パッケージを生成して、こうした漏れを止めます。
 
-## melos bootstrap と yumemi_lints
+## melos bootstrap と yumemi_lints dl-3gy7pm
 
 [Setup Application Runtime] は、すべてのジョブで `melos bootstrap` を実行します。bootstrap の post フックは使っていないため、増える時間はわずかです。時間のかかる処理を post フックに足さないでください。
 
@@ -70,7 +74,7 @@ melos の `diff` フィルタは、ファイルが変わったパッケージだ
 
 ほかのパッケージが使うルートの `analysis_options.yaml` は、`update:yumemi_lints` の対象外です。ルートの `include:` は手で直してください。diff-gen はルートの `include:` が古くても失敗しません。テンプレートから作ったプロジェクトで `samples/` を消したときは、対象のパッケージがなくなり、diff-gen はどの `include:` も検査せずに通ります。
 
-## キャッシュ
+## キャッシュ dl-534tb4
 
 mise と pub のキャッシュは [Setup Application Runtime]、build_runner のキャッシュは [wc-check-diff.yaml] で扱います。
 
