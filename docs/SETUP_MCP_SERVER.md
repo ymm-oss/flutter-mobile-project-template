@@ -116,7 +116,7 @@ mise exec -- flutter run \
 
 [前提条件](#前提条件)のとおり `.mcp.json` を用意し、`dart` を残してください。追加のインストールは不要です。
 
-[.mcp.sample.json] では、既定で有効なツールだけを使います。アプリは `flutter run` か IDE で起動し、AI アシスタントは DTD を経由して接続します（[実行中のアプリへの接続](#実行中のアプリへの接続)）。
+[.mcp.sample.json] では、既定で有効なツールから `pub` を外して使います。依存の変更は [AGENTS.md] のとおりルートの `pubspec.yaml` と `mise run bootstrap` で行うため、`dart pub add` などを実行する `pub` は `--disable pub` で無効にしています。pub.dev を検索する `pub_dev_search` は使えます。アプリは `flutter run` か IDE で起動し、AI アシスタントは DTD を経由して接続します（[実行中のアプリへの接続](#実行中のアプリへの接続)）。
 
 `launch_app` を使うスキル（`flutter-add-integration-test` など）を使うときは、`.mcp.json` の `dart` の `args` の末尾に `--enable` と `flutter_app_lifecycle` を足してください。`launch_app`、`stop_app`、`list_devices`、`get_app_logs`、`list_running_apps` が有効になります。
 
@@ -137,7 +137,7 @@ mise exec -- flutter run \
 `flutter_driver_command`（`tap`、`enter_text` など）を使うには、アプリで `enableFlutterDriverExtension()` を呼び出す必要があります。呼び出していないアプリでは、このツールはエラーになります。
 
 - `enableFlutterDriverExtension()` は Flutter Driver 用の Binding を初期化します。Flutter のアプリが持てる Binding は 1 つだけのため、`MarionetteBinding` を使う `main_marionette.dart` とは同時に使えません。
-- テンプレートには Flutter Driver 用の entrypoint がありません。使う場合は、`flutter_driver` を `dev_dependencies` に追加し、別の entrypoint を用意してください。
+- テンプレートには Flutter Driver 用の entrypoint がありません。使う場合は、`flutter_driver` を `dev_dependencies` に追加し、別の entrypoint を用意してください。`lib/` の下の entrypoint から `dev_dependencies` のパッケージを import すると `depend_on_referenced_packages` のエラーになるため、`main_marionette.dart` と同じく `// ignore_for_file: depend_on_referenced_packages` を付け、その直前の行に理由のコメントを書きます。理由のコメントがないと、`document_ignores` で解析が失敗します。
 
 ### Marionette MCP との使い分け
 
