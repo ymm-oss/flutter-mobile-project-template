@@ -3,14 +3,17 @@
 # Bootstrap this workspace (the clone or git worktree that contains this script) only
 # when it has not been bootstrapped yet. The mise task bootstrap:ensure runs it.
 #
-# A workspace counts as bootstrapped when it has .dart_tool/package_config.json.
-# Without that file, Dart looks for one in the parent directories. A git worktree
+# A workspace counts as bootstrapped when it has both .dart_tool/package_config.json
+# and tools/layer_lint/.dart_tool/package_config.json.
+# Without the root file, Dart looks for one in the parent directories. A git worktree
 # under .claude/worktrees/ then resolves packages from the main checkout, so
 # analysis and tests pass against the wrong sources instead of failing.
+# Without the tools/layer_lint file, analyzing tools/layer_lint fails because it is a
+# standalone package outside the pub workspace.
 #
-# Only the existence of the file is checked. This does not notice that
+# Only the existence of the files is checked. This does not notice that
 # pubspec.lock changed after the last bootstrap, or that a bootstrap failed
-# after it had created the file.
+# after it had created the files.
 #
 # This also fails when `mise run` was started inside a git work tree nested in this one,
 # such as a worktree under .claude/worktrees/. mise reads the mise.toml of the parent
@@ -49,13 +52,18 @@ if [ -n "$caller_dir" ] && [ -d "$caller_dir" ]; then
 fi
 
 package_config="$workspace_dir/.dart_tool/package_config.json"
+layer_lint_package_config="$workspace_dir/tools/layer_lint/.dart_tool/package_config.json"
 
-if [ -f "$package_config" ]; then
+missing=()
+[ -f "$package_config" ] || missing+=(".dart_tool/package_config.json")
+[ -f "$layer_lint_package_config" ] || missing+=("tools/layer_lint/.dart_tool/package_config.json")
+
+if [ "${#missing[@]}" -eq 0 ]; then
   exit 0
 fi
 
 echo "Not bootstrapped yet: $workspace_dir" >&2
-echo "Running bootstrap there first (no .dart_tool/package_config.json)." >&2
+echo "Running bootstrap there first (missing: ${missing[*]})." >&2
 
 # mise does not put itself on PATH for its tasks, so when it was started by its full
 # path, look in the usual places too.
@@ -80,7 +88,10 @@ fi
 (cd "$workspace_dir" && "$mise_bin" run bootstrap) >&2
 
 # bootstrap skips steps whose tools are missing and can still exit 0, so check the result.
-if [ ! -f "$package_config" ]; then
-  echo "bootstrap finished, but $package_config is still missing." >&2
+still_missing=()
+[ -f "$package_config" ] || still_missing+=("$package_config")
+[ -f "$layer_lint_package_config" ] || still_missing+=("$layer_lint_package_config")
+if [ "${#still_missing[@]}" -gt 0 ]; then
+  echo "bootstrap finished, but still missing: ${still_missing[*]}" >&2
   exit 1
 fi
