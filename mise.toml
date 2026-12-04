@@ -36,6 +36,7 @@ run = './tools/ensure-bootstrap.sh'
 description = "Clean this workspace."
 run = [
   'bun run clean',
+  'dart run build_runner clean --workspace',
   'dart run melos clean',
 ]
 
