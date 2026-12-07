@@ -18,6 +18,7 @@ zizmor
 jactionlint
 shellcheck
 slurpfile
+creds
 miserc
 pipx
 packslip
