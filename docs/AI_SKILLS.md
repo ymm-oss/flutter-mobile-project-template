@@ -29,8 +29,6 @@ Cursor は互換のため `.claude/skills/` も探索する。`.agents/skills/` 
 .agents/skills/flutter-*/         # 公式の Flutter スキル。skills パッケージが管理する
 .config/dart_skills/              # 公式スキルの設定ファイル。skills パッケージが管理する
 .claude/skills                    # ../.agents/skills への symlink
-.claude/settings.json             # Claude Code が mise のタスクを実行したときに、出力を短くする設定
-.codex/config.toml                # Codex が mise のタスクを実行したときに、出力を短くする設定
 .cursor/rules/*.mdc               # Cursor 固有の手順
 AGENTS.md                         # すべてのツールが常に読む規約
 ```
