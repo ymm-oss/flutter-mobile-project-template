@@ -1,6 +1,7 @@
-# The first mise release with the summary output style and the task.logs setting, which the tasks below rely on.
+# mise release that added `mise audit`, which CI runs. It is also newer than 2026.11.3, the first release
+# with the summary output style and the task.logs setting, which the tasks below rely on.
 # It also enforces mise.lock checksums for every backend.
-min_version = "2026.11.3"
+min_version = "2026.11.12"
 
 [tools]
 bun = "1.4.4"
