@@ -19,80 +19,7 @@ labels:
 
 この手順は multi_device_preview 1.3.3 以上を前提にしています（GlobalKey が共有されたときのログや、`init` が `ProviderScope`・`TranslationProvider` の中からルート Widget を見つける動作は 1.3.0 から、ホットリロードで `appBuilder` が呼び直されない動作は 1.3.2 からです。1.3.2 は `appBuilder` を編集したときの説明に誤りがあり、1.3.3 で直しています）。
 
-## 1. アプリ側の GlobalKey を直す
-
-全端末が 1 つのプロセスで動くため、グローバル変数や static フィールドに置いた `GlobalKey` は全端末で共有されてしまいます。テンプレートには該当するキーが 2 つあるので、先に直してください（背景は [ymm-oss/flutter-mobile-project-template#725](https://github.com/ymm-oss/flutter-mobile-project-template/issues/725)）。直さないと、起動直後から `Multiple widgets used the same GlobalKey` と `ProviderScope was rebuilt with a different ProviderScope ancestor` が出続けます。
-
-どちらの変更も、通常のアプリとしての動作は変わりません。
-
-### `rootNavigatorKey` を削除する
-
-debug ルート（`/debug` 配下）はトップレベルのルートなので、`$parentNavigatorKey` がなくてもルートの Navigator に積まれます。`GoRouter` はキーを渡さなければ自前で作ります。
-
-- `apps/app/lib/router/router.dart`: `rootNavigatorKey` の定義と `navigatorKey: rootNavigatorKey` を削除する
-- `apps/app/lib/debug/routes/debug_page_route.dart`: 3 つの `static final GlobalKey<NavigatorState> $parentNavigatorKey = rootNavigatorKey;` を削除する
-
-コードの生成は、次の `SnackBarManager` の変更のあとにまとめて行います。
-
-shell の中のルートを全画面で出したいなどで、ルートの Navigator のキーが必要になったときは、グローバル変数ではなく `routerProvider` の中で作ってください。
-
-### `SnackBarManager` のキーを ProviderScope ごとにする
-
-`SnackBarManager.rootScaffoldMessengerKey` は static なので、キーを Provider で持つ形に変えます。`ProviderScope` ごとに 1 つ作られるので、端末ごとに別のキーになります。
-
-`apps/app/lib/presentation/providers/scaffold_messenger_key_provider.dart` を追加します。
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-part 'scaffold_messenger_key_provider.g.dart';
-
-/// `MaterialApp` の `ScaffoldMessenger` のキー。
-///
-/// `ProviderScope` ごとに 1 つ作られるため、アプリのインスタンスを同時に複数動かしても
-/// キーが共有されない。
-@Riverpod(keepAlive: true)
-GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey(Ref ref) =>
-    GlobalKey<ScaffoldMessengerState>();
-```
-
-`apps/app/lib/main.dart` で、このキーを使います。`SnackBarManager` の import は不要になります。
-
-```dart
-import 'package:flutter_app/presentation/providers/scaffold_messenger_key_provider.dart';
-
-// 強制アップデートの通知
-ref.read(scaffoldMessengerKeyProvider).currentState
-  ?..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(message)));
-
-// MaterialApp.router
-scaffoldMessengerKey: ref.watch(scaffoldMessengerKeyProvider),
-```
-
-`packages/debug/lib/src/ui/debug_page.dart` は `MaterialApp` の下にあるので、`ScaffoldMessenger.of(context)` で出せます。`import 'package:internal_util_ui/snack_bar_manager.dart';` は削除します。
-
-```dart
-ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(
-    SnackBar(content: Text('An error occurred: ${value.error}')),
-  );
-```
-
-ほかに呼び出し元がなければ、`packages/util_ui/lib/snack_bar_manager.dart` は削除して構いません。`scaffoldMessengerKey` の指定を外すだけだと SnackBar が出なくなるので注意してください。
-
-### コードを生成し直す
-
-2 つの変更を入れたら、コードを生成します。`scaffold_messenger_key_provider.g.dart` が作られ、go_router の `*.g.dart` から `parentNavigatorKey` の指定が消えます。生成するまでは `scaffoldMessengerKeyProvider` が無いため、コンパイルできません（`mise run bootstrap` では生成されません）。
-
-```sh
-cd apps/app
-dart run build_runner build
-```
-
-## 2. ホストアプリを作る
+## 1. ホストアプリを作る
 
 パッケージが推奨する「別ホストアプリ」の方式で導入します。`apps/app` には `macos/` を追加せず、`apps/app_preview` に macOS 専用のホストアプリを作ります。
 
@@ -113,9 +40,9 @@ dart run multi_device_preview:init --host ../app_preview
 - `lib/main.dart` にエントリポイントの雛形を書く
 - macOS の entitlements を設定する（sandbox 無効・ネットワーク・JIT）
 
-手順 3 で workspace に追加するまで、`apps/app_preview` で `flutter pub get` は通りません。`resolution: workspace` が付いているのに、まだ workspace のメンバーではないためです。
+手順 2 で workspace に追加するまで、`apps/app_preview` で `flutter pub get` は通りません。`resolution: workspace` が付いているのに、まだ workspace のメンバーではないためです。
 
-## 3. workspace に追加する
+## 2. workspace に追加する
 
 ルートの `pubspec.yaml` の `workspace:` に `apps/app_preview` を追加し、bootstrap します。
 
@@ -138,9 +65,8 @@ mise run bootstrap
 - `apps/app_preview/`
 - `apps/app/pubspec.yaml`（`multi_device_preview` の dev 依存）
 - ルートの `pubspec.yaml` と `pubspec.lock`（CI は `flutter pub get --enforce-lockfile` で依存を解決するため、ロックファイルがコミットされていないと失敗します）
-- `.github/labeler.yml` と `.github/labels.yml`（bootstrap で `@apps/app_preview` が追加されます。PR のラベル付けに使います）
 
-## 4. エントリポイントを仕上げる
+## 3. エントリポイントを仕上げる
 
 `init` は `apps/app/lib/main.dart` の `runApp` から雛形を作ります。ただし `main()` で行っている初期化は、エントリポイント側でも同じように行う必要があります。`apps/app_preview/lib/main.dart` を次のように仕上げてください。
 
@@ -211,7 +137,7 @@ flutter pub add 'internal_design_ui:{"path":"../../packages/design_ui"}'
 
 `apps/app/lib/main.dart` で override や初期化を増やしたときは、このエントリポイントにも同じ変更を入れてください（入れないと、override が前提のプロバイダが `UnimplementedError` を投げます）。
 
-## 5. 起動する
+## 4. 起動する
 
 `BuildConfig` は flavor を `--dart-define` から読むため、`apps/app` と同じく flavor ファイルを渡します。
 
@@ -222,7 +148,7 @@ flutter run -d macos --dart-define-from-file=../app/flavor/dev.json
 
 ツールバーからは、端末の追加・変更、文字サイズの変更、同期のオン/オフ、全端末の再起動、スクリーンショットの保存ができます。デバッグメニュー（Shift+D）は 1 台目で開きます。
 
-## 6. （任意）AI エージェントから操作できるようにする
+## 5. （任意）AI エージェントから操作できるようにする
 
 [multi_device_preview_marionette](https://pub.dev/packages/multi_device_preview_marionette) を追加すると、Marionette MCP からプレビューを操作できます。
 
@@ -255,7 +181,7 @@ Future<void> main() async {
 
 全端末が 1 つのプロセスで動くため、次の制約があります（詳しくは [Requirements for your app](https://pub.dev/packages/multi_device_preview#requirements-for-your-app)）。
 
-- **グローバル変数や static フィールドに置いた `GlobalKey` は使えない**: 全端末で共有されてしまい、`Multiple widgets used the same GlobalKey` が出ます。どのキーが原因かと対処法はログに表示されます。手順 1 のあとにキーを追加するときも、アプリのインスタンスごと（Provider や `routerProvider` の中など）に作ってください
+- **グローバル変数や static フィールドに置いた `GlobalKey` は使えない**: 全端末で共有されてしまい、`Multiple widgets used the same GlobalKey` が出ます。どのキーが原因かと対処法はログに表示されます。テンプレートにはこうしたキーがなく、`apps/app/test/main_app_multi_instance_test.dart` で `MainApp` を 2 つ同時に動かして確かめています。キーを追加するときは、アプリのインスタンスごと（`State` の中など）に作ってください。SnackBar は `ScaffoldMessenger.of(context)` で出せます
 - **永続化した状態は全端末で共有される**: SharedPreferences・Keychain・ファイル（テーマ設定・ログイン状態など）
 - **macOS 実装がないプラグインは呼び出しに失敗する**: 計測・クラッシュ収集・プッシュ通知などの SDK を追加したら、エントリポイントでは初期化しないか、`MissingPluginException` を握りつぶしてください
 
@@ -269,6 +195,4 @@ Future<void> main() async {
 
 - `apps/app_preview/` を削除する
 - `apps/app/pubspec.yaml` の `dev_dependencies` から `multi_device_preview` を削除する
-- ルートの `pubspec.yaml` の `workspace:` から `apps/app_preview` を削除し、`mise run bootstrap` を実行する（`pubspec.lock` と、`.github/labeler.yml`・`.github/labels.yml` の `@apps/app_preview` が更新されます）
-
-手順 1 の GlobalKey の変更は戻さなくて構いません。`rootNavigatorKey` の削除は冗長な指定の整理で、SnackBar のキーを Provider に置く形も単体で問題なく動きます。
+- ルートの `pubspec.yaml` の `workspace:` から `apps/app_preview` を削除し、`mise run bootstrap` を実行する（`pubspec.lock` が更新されます）

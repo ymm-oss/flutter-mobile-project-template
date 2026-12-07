@@ -10,7 +10,6 @@
 | [merge-queue.yaml]              | merge queue での検査                          |
 | [create-cache.yaml]             | 既定ブランチの mise と pub のキャッシュの作成 |
 | [auto-assign.yaml]              | レビュアーと担当者の設定                      |
-| [labeler.yml]                   | 変更したパッケージのラベルの付与              |
 | [labels.yml]                    | リポジトリのラベルの同期（PR では dry-run）   |
 | [pr-rebase-detector.yaml]       | rebase や force push の検知                   |
 | [github-pages-pull-request.yml] | catalog の GitHub Pages へのデプロイ          |
@@ -22,7 +21,7 @@
 
 ## 実行するジョブを決める条件
 
-check-pr と merge-queue は、最初に [wc-changes.yml] で変更したファイルを調べ、関係するジョブだけを実行します。changes の後にほかのジョブを並列に実行し、最後に status-check を実行します。check-pr の check-secrets は changes を待たずに始まります。
+check-pr と merge-queue は、最初に [wc-changes.yml] で変更したファイルを調べ、関係するジョブだけを実行します。changes の後にほかのジョブを並列に実行し、最後に status-check を実行します。check-pr と merge-queue の check-secrets は changes を待たずに始まります。
 
 | フィルタ          | 使うジョブ                            |
 | ----------------- | ------------------------------------- |
@@ -49,8 +48,13 @@ merge queue は、最新の `main` に PR をマージした状態で検査し�
 ### merge queue で実行しないジョブ
 
 - skip-comment、check-dependencies: PR にコメントするジョブで、merge queue には PR がないため実行しません。
-- check-secrets: PR のベースから先端までのコミットを検査するジョブで、PR で検査済みのコミットだけが merge queue に入るため実行しません。
 - check-style-dprint、check-code-spell: check-pr でだけ検査します。
+
+### check-secrets の範囲
+
+check-secrets は、check-pr と merge queue の両方で実行します。check-pr では PR の base から先端まで（`pull_request.base.sha..pull_request.head.sha`）、merge queue ではマージグループの base から先端まで（`merge_group.base_sha..merge_group.head_sha`）のコミットを検査します。マージグループの base は、キューの先頭のエントリでは `main` の先端、2 番目以降では直前のエントリのマージ結果です。
+
+PR で検査したあとに `main` が進むと、検査する範囲と、設定と除外を読む base が変わります。そのため、merge queue でも検査し直します。どちらも、PR が足した `.gitleaks.toml` と `.gitleaksignore` は使いません（[コミットメッセージ規約の自動検証](./COMMIT_CONVENTION.md#自動検証)）。
 
 ### diff-gen の対象
 
@@ -58,16 +62,13 @@ check-pr の diff-gen は、既定ブランチとの差分があるパッケー�
 
 melos の `diff` フィルタは、ファイルが変わったパッケージだけを選びます。たとえば、ルートの `pubspec.lock` だけが変わる生成器の更新では、どのパッケージも選ばれず、古い生成コードのまま check-pr を通ります。merge queue で全パッケージを生成して、こうした漏れを止めます。
 
-## melos bootstrap を省くジョブ
+## melos bootstrap と yumemi_lints
 
-analyze、check、test は、[Setup Application Runtime] の `bootstrap-workspace: false` で `melos bootstrap` を省きます。bootstrap が生成し直すファイル（`pubspec.yaml` の共通の依存、`analysis_options.yaml` の `include:`）が最新であることは、bootstrap を実行する diff-gen が確かめます。
+[Setup Application Runtime] は、すべてのジョブで `melos bootstrap` を実行します。bootstrap の post フックは使っていないため、増える時間はわずかです。時間のかかる処理を post フックに足さないでください。
 
-この分担を保つため、次の点を守ってください。
+`analysis_options.yaml` の `include:` は bootstrap では更新しません。diff-gen が bootstrap の後に `melos run update:yumemi_lints` を実行し、差分が出たら失敗します。`update:yumemi_lints` が更新するのは、yumemi_lints を `pubspec.yaml` の依存に直接書いたパッケージ（今は `samples/webview`）の `analysis_options.yaml` だけです。yumemi_lints はそのパッケージの `pubspec.yaml` の `environment` と、yumemi_lints のバージョンから `include:` を決めます。どちらも diff-gen の `gen` フィルタ（`**.yaml`、`**/pubspec.lock`）に含まれます。
 
-- bootstrap の入力（`pubspec.yaml`、`pubspec.lock`、`analysis_options.yaml`、`tools/` の Dart ファイル）は、diff-gen の `gen` フィルタに含めてください。含めないと、古いファイルが diff-gen をすり抜け、analyze が古い設定のまま通ります。
-- コミットしない生成物で、analyze、check、test が使うものを bootstrap の post フックに足すときは、それらのジョブでも bootstrap を実行してください。
-
-create-cache も `bootstrap-workspace: false` で `melos bootstrap` を省きます。キャッシュに入れる Flutter tool と pub のパッケージは、bootstrap の前の `flutter pub get` までにそろうためです。
+ほかのパッケージが使うルートの `analysis_options.yaml` は、`update:yumemi_lints` の対象外です。ルートの `include:` は手で直してください。diff-gen はルートの `include:` が古くても失敗しません。テンプレートから作ったプロジェクトで `samples/` を消したときは、対象のパッケージがなくなり、diff-gen はどの `include:` も検査せずに通ります。
 
 ## キャッシュ
 
@@ -77,6 +78,35 @@ GitHub Actions のキャッシュは、PR で保存したものはその PR か�
 
 mise のキャッシュのキーは 30 日ごとに変わるため、create-cache.yaml は毎日の schedule でも動きます。mise と pub のキャッシュのキーに使うファイルは、create-cache.yaml の `paths` に含めてください。含めないと、そのファイルが変わっても次の schedule まで既定ブランチのキャッシュが作り直されず、PR と merge queue がキャッシュに当たらなくなります。
 
+## PR のコードを実行するジョブ
+
+check-pr と merge-queue のジョブは、PR のコードを実行します。テストのコードだけでなく、PR の `mise.toml` も実行の対象です。mise-action の `mise install` や `mise audit` のような mise のコマンドは、`[env]` の `_.source` や `exec()`、`[hooks]` に書いたコマンドを実行します。CI では `CI=true` が設定されているので、mise は `mise trust` なしで設定を信頼します。
+
+今の設定でこれが問題にならないのは、次の条件がそろっているためです。
+
+- `pull_request` と `merge_group` のイベントで動き、`pull_request_target` を使っていない
+- トークンの権限は読み取りだけで、フォークからの PR にはシークレットが渡らない
+- GitHub が用意するランナーで動き、ランナーはジョブごとに作り直される
+
+次のように変えると、PR を出した人が CI の中でシークレットや書き込みの権限を使えるようになります。変える前に、PR のコードをその環境で実行してよいかを確かめてください。
+
+- `pull_request_target` のイベントで PR のコードを checkout し、mise-action やテストを実行する
+- PR のコードを実行するジョブに、シークレットや書き込みの権限（`permissions` の `write`）を渡す
+- self-hosted runner で実行する。PR のコードがランナーに残したものが、同じランナーで動くあとのジョブに影響する
+
+check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込みません。また、mise が `mise.toml` を読まないとき（`.miserc.toml` の `ignored_config_paths` など）と、`mise.toml` 以外の mise の設定ファイルを読むときは失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
+
+### mise audit が調べられないツール
+
+check-vulnerabilities は、`mise.toml` のツールの脆弱性を `mise audit` で調べます。`mise audit` が調べられないツール（`unchecked`）があれば失敗します。ただし、ベースブランチでも調べられないツール（今は flutter）は除きます。backend を変えるだけで検査から外せないようにするためです。
+
+`mise audit --help` によると、`mise audit` が調べられるのは次のツールです。
+
+- npm、pipx、cargo、gem、go、dotnet、github、aqua、packslip の backend で入れたツール
+- core のツールのうち、go、node、python、deno、bun、erlang
+
+この検査で失敗したときは、上の backend でツールを入れられないかを確かめてください。たとえば `ubi:` の代わりに `github:` か `aqua:` を使います。調べられる backend がないツール（core の ruby や java など）を足すときは、そのツールの脆弱性をどう追うかをレビューで決めてください。受け入れると決めたら、同じ PR で [wc-check-vulnerabilities.yaml] の「Report new vulnerabilities」の判定を変え、そのツールを除いてください。マージしたあとは、そのツールもベースブランチで調べられないツールになるため、判定を変えなくても除かれます。
+
 [auto-assign.yaml]: ../.github/workflows/auto-assign.yaml
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
 [create-cache.yaml]: ../.github/workflows/create-cache.yaml
@@ -84,7 +114,6 @@ mise のキャッシュのキーは 30 日ごとに変わるため、create-cach
 [initialization.yaml]: https://github.com/ymm-oss/flutter-mobile-project-template/blob/main/.github/workflows/initialization.yaml
 [issue-dependabot.yml]: ../.github/workflows/issue-dependabot.yml
 [issue-vulnerabilities.yaml]: ../.github/workflows/issue-vulnerabilities.yaml
-[labeler.yml]: ../.github/workflows/labeler.yml
 [labels.yml]: ../.github/workflows/labels.yml
 [merge-queue.yaml]: ../.github/workflows/merge-queue.yaml
 [pr-rebase-detector.yaml]: ../.github/workflows/pr-rebase-detector.yaml
@@ -92,3 +121,4 @@ mise のキャッシュのキーは 30 日ごとに変わるため、create-cach
 [Setup Application Runtime]: ../.github/actions/setup-application-runtime/action.yaml
 [wc-changes.yml]: ../.github/workflows/wc-changes.yml
 [wc-check-diff.yaml]: ../.github/workflows/wc-check-diff.yaml
+[wc-check-vulnerabilities.yaml]: ../.github/workflows/wc-check-vulnerabilities.yaml

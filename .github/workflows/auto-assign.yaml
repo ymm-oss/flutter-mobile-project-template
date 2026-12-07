@@ -4,12 +4,16 @@ on:
   pull_request:
     types: [opened, ready_for_review]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions: {}
 
 jobs:
   count-reviewers:
     if: github.event.pull_request.draft == false
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     permissions: {}
     timeout-minutes: 5
     outputs:
@@ -27,7 +31,7 @@ jobs:
     needs:
       - count-reviewers
     if: needs.count-reviewers.outputs.count == '0'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       pull-requests: write
@@ -50,6 +54,7 @@ jobs:
           TEAM_REVIEWERS: ${{ vars.TEAM_REVIEWERS }}
           APP_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
         run: |
           reviewers=$(jq -R 'split(",")' <<< "${REVIEWERS:-}" | jq 'map(select(length > 0))')
           team_reviewers=$(jq -R 'split(",")' <<< "${TEAM_REVIEWERS:-}" | jq 'map(select(length > 0))')
@@ -67,7 +72,7 @@ jobs:
       - count-reviewers
       - request-reviewers
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       pull-requests: write
