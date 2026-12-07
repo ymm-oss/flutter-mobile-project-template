@@ -25,6 +25,7 @@ workspace:
   - packages/utils/pagination
 
 dev_dependencies:
+  # marionette_flutter とパッチまで同じバージョンにする（docs/SETUP_MCP_SERVER.md を参照）
   marionette_mcp: ^0.7.0
   melos: ^8.10.0
   path: ^1.9.1
