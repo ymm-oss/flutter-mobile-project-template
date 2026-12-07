@@ -18,3 +18,6 @@ zizmor
 jactionlint
 shellcheck
 slurpfile
+miserc
+pipx
+packslip
