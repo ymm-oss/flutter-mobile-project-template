@@ -38,6 +38,9 @@ dependency_overrides:
   path: ^1.9.1
 
 melos:
+  # ルートの analysis_options.yaml も update:yumemi_lints の対象にするため、ルートも melos のパッケージとして扱う。
+  # clean など、ほかのコマンドへの影響は docs/CI.md を見る
+  useRootAsPackage: true
   ide:
     intellij:
       # Disabling IntelliJ's automatic configuration.
@@ -217,8 +220,9 @@ melos:
         command: dart pub upgrade --major-versions
         concurrency: 1
         orderDependents: true
+    # ルートでの実行は yumemi_lints の公式の対応外。動く理由と、正しく読めなくなったときの動きは docs/CI.md を見る
     update:yumemi_lints:
-      description: yumemi_lints の更新を実行します。
+      description: ルートと、yumemi_lints を依存に直接書いたパッケージの analysis_options.yaml の include を更新します。
       exec: dart run yumemi_lints update
       packageFilters:
         dependsOn: yumemi_lints
