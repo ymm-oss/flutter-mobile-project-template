@@ -20,6 +20,7 @@ shellcheck
 slurpfile
 oasdiff
 pipefail
+creds
 miserc
 pipx
 packslip
