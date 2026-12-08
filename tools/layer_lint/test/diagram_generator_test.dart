@@ -274,6 +274,27 @@ layers:
       expect(err.toString(), isEmpty);
     });
 
+    test('--check は、CRLF で書かれた最新の図でも終了コード 0', () {
+      expect(run([]), 0);
+      final crlfDoc = readDoc().replaceAll('\n', '\r\n');
+      File(path('ARCHITECTURE.md')).writeAsStringSync(crlfDoc);
+
+      expect(run(['--check']), 0);
+
+      expect(readDoc(), crlfDoc);
+      expect(err.toString(), isEmpty);
+    });
+
+    test('--check は、CRLF で書かれた古い図なら終了コード 1', () {
+      final crlfOutdated = _doc.replaceAll('\n', '\r\n');
+      File(path('ARCHITECTURE.md')).writeAsStringSync(crlfOutdated);
+
+      expect(run(['--check']), 1);
+
+      expect(readDoc(), crlfOutdated);
+      expect(err.toString(), contains('一致しません'));
+    });
+
     test('書き込みを繰り返しても結果は変わらない', () {
       expect(run([]), 0);
       final once = readDoc();

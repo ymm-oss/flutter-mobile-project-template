@@ -210,7 +210,10 @@ int runGenerateDiagram(
     return 1;
   }
 
-  if (current == updated) {
+  final normalizedCurrent = _normalizeLineEndings(current);
+  final normalizedUpdated = _normalizeLineEndings(updated);
+
+  if (normalizedCurrent == normalizedUpdated) {
     out.writeln('$outputPath のレイヤー図は $configPath と一致しています。');
     return 0;
   }
@@ -218,7 +221,7 @@ int runGenerateDiagram(
   if (check) {
     err
       ..writeln('$outputPath のレイヤー図が $configPath と一致しません。')
-      ..writeln(_firstDifference(current, updated))
+      ..writeln(_firstDifference(normalizedCurrent, normalizedUpdated))
       ..writeln('次のコマンドで更新してください:')
       ..writeln('  mise run gen');
     return 1;
@@ -228,6 +231,8 @@ int runGenerateDiagram(
   out.writeln('$outputPath のレイヤー図を更新しました。');
   return 0;
 }
+
+String _normalizeLineEndings(String text) => text.replaceAll('\r\n', '\n');
 
 /// 2 つの文字列が最初に違う行を、差分の案内として返す。
 String _firstDifference(String current, String updated) {
