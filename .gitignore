@@ -15,3 +15,9 @@
 
 # dependencies (bun install)
 node_modules
+
+# Per-developer MCP config (copy from .mcp.sample.json)
+/.mcp.json
+
+# Git worktrees that Claude Code creates for parallel sessions
+.claude/worktrees/
