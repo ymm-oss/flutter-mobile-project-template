@@ -36,13 +36,13 @@
 
 ## レイヤー・パッケージ構造
 
-この図は [`layers.yaml`](../layers.yaml) から `mise run gen` で自動生成しています。レイヤー間の依存方向は `tools/layer_lint` により `dart analyze` と CI で自動検査されます。
+この図は [`layers.yaml`](../layers.yaml) から `mise run gen` で自動生成しています。レイヤー間の依存方向は `tools/layer_lint` により `dart analyze` と CI で自動検査されます。`layers.yaml` を変更したあとは、IDE の診断結果を反映するため Dart の解析サーバーを再起動してください（VS Code では `Dart: Restart Analysis Server`）。
 
 > [!NOTE]
 > 図が複雑になるのを防ぐため、Shared / Util レイヤーへの矢印、Debug レイヤーからの矢印、および `layers.yaml` で `diagram: false` とした補助レイヤー（`router`、`app_entrypoint`、`catalog`、`mock_server` など）は省略しています。
 >
 > - Shared, Util レイヤーはどのレイヤーにも依存しておらず、Shared, Util 以外の全てのレイヤーから参照可能
-> - Debug レイヤーは全てのレイヤーに依存可能で、リリースビルドから除外するため `apps/app/lib/debug/debug_features_impl.dart`（および `apps/app/lib/debug/routes/`）からのみ参照する（詳細は [internal_debug package](../packages/debug/README.md) を参照）
+> - Debug レイヤーは全てのレイヤーに依存可能で、リリースビルドから除外するため `apps/app/lib/debug/debug_features_impl.dart` からのみ参照する（詳細は [internal_debug package](../packages/debug/README.md) を参照）
 
 <!-- BEGIN:LAYER_DIAGRAM -->
 

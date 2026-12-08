@@ -27,7 +27,7 @@
   - 成功したタスクの出力はログに残っている。実行し直さずに、`mise tasks log <タスク>` で読む。`<タスク>` には `check` ではなく、`[format] passed` のような行の `[ ]` の中の名前を渡す。
   - テストは失敗したものしか出力しないので、成功したテストはログにも残らない。成功したテストも見るときは、`MISE_TASK_OUTPUT=interleave mise run <タスク>` で実行し直す。
 - `debug` への参照を変えたときは、`mise run check:debug_tree_shaking` も通ることを確かめる。リリースビルドを作るため時間がかかり、`check` には含めていない。
-- `layers.yaml`、`docs/ARCHITECTURE.md` のレイヤー図、`tools/layer_lint`、または Flutter / Dart SDK を変えたときは、`mise run check:layer_lint` も通ることを確かめる。一時ファイルを作成してプラグインの実動作とレイヤー図の一致を検証するため、`check` には含めていない。
+- `layers.yaml`、`tools/layer_lint`、または Flutter / Dart SDK を変えたときは、`mise run check:layer_lint` も通ることを確かめる。一時ファイルを作成してプラグインの実動作とレイヤー図の一致を検証するため、`check` には含めていない。
 
 ## 生成されたファイル
 
