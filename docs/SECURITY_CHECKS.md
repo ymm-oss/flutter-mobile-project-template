@@ -19,14 +19,18 @@
 
 ## 他人の PR を手元で実行する前の手順
 
-`mise bs` やテスト、ビルドを動かすと、PR に含まれる依存やスクリプトがそのまま実行されます。そのため、AI は次の手順を守ります。
+`mise bs` やテスト、ビルドを動かすと、PR に含まれる依存やスクリプトがそのまま実行されます。そのため、AI が他人の PR を手元で実行するときは、あらかじめ次の手順を守ります。
 
-1. 他人の PR のコードを手元で実行すると、悪意のある処理もそのまま動いてしまうため、ユーザーから依頼されたときだけ実行します。`pr-review` スキルでレビューを頼まれたときも、実行の依頼に含めます。
-2. 検査に通っていない PR を誤って実行しないように、実行する前に `gh pr checks <PR 番号>` で `check-vulnerabilities`、`check-secrets`、`check-actions-security` の状態を確かめます。3 つとも `pass` か `skipping` であれば、手順 4 に進みます。なお、`skipping` は対象ファイルに変更がないことを示します。
-3. `fail` や `pending` がある、CI が動いていないなど、それ以外の状態では安全を確かめられないため、実行せずに、通っていない検査をユーザーに伝えます。
-4. CI の設定、依存、スクリプトが変わる PR は、検査に通っていても安全とは言い切れないため、変わったファイルを示したうえで、実行してよいかをユーザーに確かめます。対象のファイルは、[pr-review スキルの「手元で実行する前に」](../.agents/skills/pr-review/SKILL.md#1-対象を取得する)を見てください。
+1. 他人の PR のコードを手元で実行すると、悪意のある処理までそのまま動いてしまうため、ユーザーから依頼されたときだけ実行します。なお、`pr-review` スキルでレビューを頼まれたときも、実行の依頼に含めます。
+2. 検査に通っていない PR には、既知の脆弱性や秘密情報、危険なワークフローが含まれているおそれがあるため、`gh pr checks <PR 番号>` で `check-vulnerabilities`、`check-secrets`、`check-actions-security` の状態を確かめます。1 つでも `pass` と `skipping` 以外（`fail` や `pending` がある、CI が動いていないなど）であれば、実行せず、通っていない検査をユーザーに伝えます。なお、`skipping` は対象ファイルに変更がないことを示します。
+3. 次のファイルを書き換えると、手順 2 の検査結果を変えたり、手元で任意のコマンドを動かしたりできるため、これらが変わっている PR では、変わったファイルを示したうえで、実行してよいかユーザーに確かめます。断られたら実行しません。
+   - CI の設定: `.github/workflows/` と `.github/actions/` の下のファイル、ルートの `osv-scanner.toml`、ルートと `.github/` の `zizmor.yml` と `zizmor.yaml`
+   - 依存とツール: 階層を問わず `pubspec.yaml`、`pubspec.lock`、`package.json`、`bun.lock`、`mise.toml`、`mise.lock`
+   - スクリプトとフック: 階層を問わず `tools/`、`scripts/`、`hook/` の下のファイル、シェルスクリプト、`.husky/`、`build.yaml`
+   - ビルドの設定: `android/` と `ios/` の下のファイル
+4. 手順 2 の 3 つの検査に通っていて、手順 3 のファイルも変わっていなければ、実行も依頼に含まれているとみなせるため、ユーザーに確かめずに実行しても良いです。
 
-CI の設定が変わる PR でユーザーに確かめるのは、その PR では 3 つの検査の結果を信用できないためです。check-pr は `pull_request` イベントで動くため、PR に含まれるワークフローのファイルを使って実行されます。PR で `.github/workflows/`（検査を飛ばす条件を決める `wc-changes.yml` など）や `.github/actions/` を書き換えると、3 つの検査を常に `pass` や `skipping` にできてしまいます。検査の設定ファイルである `osv-scanner.toml` と `zizmor.yml` も PR に含まれるものが使われるため、同じように扱います。一方、gitleaks の設定と除外は PR のベースから読むため、PR で書き換えても `check-secrets` には効きません。
+手順 3 に CI の設定を入れているのは、設定が変わる PR では 3 つの検査結果を信用できないためです。check-pr は `pull_request` イベントで動くため、PR に含まれるワークフローのファイルを使って実行されます。PR で `.github/workflows/`（検査を飛ばす条件を決める `wc-changes.yml` など）や `.github/actions/` を書き換えると、3 つの検査を常に `pass` や `skipping` にできてしまいます。`osv-scanner.toml` と `zizmor.yml` も、CI では PR に含まれるものが使われるため、同じように扱います。一方、gitleaks の設定と除外は PR のベースから読む仕組みなので、PR で書き換えても `check-secrets` には効きません。
 
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
 [issue-vulnerabilities.yaml]: ../.github/workflows/issue-vulnerabilities.yaml
