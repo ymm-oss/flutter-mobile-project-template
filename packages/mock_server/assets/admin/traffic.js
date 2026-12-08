@@ -70,6 +70,8 @@ function stopTraffic() {
 // 1 秒ごとの読み込みと、行を選んだときの読み直しが重なると、同じ履歴を 2 回足す。
 // 読み込み中に呼ばれたら、新しく読まずに、その読み込みを待つ。
 let trafficPolling = null;
+// 一覧を消すたびに増やす。消す前に送った読み込みの応答を使わないために比べる。
+let trafficGeneration = 0;
 
 function pollTraffic() {
   trafficPolling ??= fetchTraffic().finally(() => {
@@ -79,7 +81,12 @@ function pollTraffic() {
 }
 
 async function fetchTraffic() {
+  const generation = trafficGeneration;
   const json = await request("GET", `${trafficApi}?after=${trafficLastId}`);
+  // 待っている間に一覧を消したら、消す前の応答は使わない。
+  if (generation !== trafficGeneration) {
+    return;
+  }
   // サーバーを起動し直すと、id は 1 から振り直される。
   if (trafficRunId !== null && json.runId !== trafficRunId) {
     trafficRunId = json.runId;
@@ -97,6 +104,7 @@ async function fetchTraffic() {
 }
 
 function resetTraffic() {
+  trafficGeneration += 1;
   trafficEntries = [];
   trafficLastId = 0;
   trafficSelectedId = null;
