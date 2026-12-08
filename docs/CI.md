@@ -66,9 +66,28 @@ melos の `diff` フィルタは、ファイルが変わったパッケージだ
 
 [Setup Application Runtime] は、すべてのジョブで `melos bootstrap` を実行します。bootstrap の post フックは使っていないため、増える時間はわずかです。時間のかかる処理を post フックに足さないでください。
 
-`analysis_options.yaml` の `include:` は bootstrap では更新しません。diff-gen が bootstrap の後に `melos run update:yumemi_lints` を実行し、差分が出たら失敗します。`update:yumemi_lints` が更新するのは、yumemi_lints を `pubspec.yaml` の依存に直接書いたパッケージ（今は `samples/webview`）の `analysis_options.yaml` だけです。yumemi_lints はそのパッケージの `pubspec.yaml` の `environment` と、yumemi_lints のバージョンから `include:` を決めます。どちらも diff-gen の `gen` フィルタ（`**.yaml`、`**/pubspec.lock`）に含まれます。
+`analysis_options.yaml` の `include:` は bootstrap では更新しません。diff-gen が bootstrap の後に `melos run update:yumemi_lints` を実行し、差分が出たら失敗します。`update:yumemi_lints` は次の `analysis_options.yaml` を更新します。
 
-ほかのパッケージが使うルートの `analysis_options.yaml` は、`update:yumemi_lints` の対象外です。ルートの `include:` は手で直してください。diff-gen はルートの `include:` が古くても失敗しません。テンプレートから作ったプロジェクトで `samples/` を消したときは、対象のパッケージがなくなり、diff-gen はどの `include:` も検査せずに通ります。
+- ルート: 自分の `analysis_options.yaml` を持たないパッケージは、この設定を使います。`include:` はルートの `pubspec.yaml` の `melos.command.bootstrap.environment` から決まります。
+- yumemi_lints を `pubspec.yaml` の依存に直接書いたパッケージ（今は `samples/webview`）: `include:` はそのパッケージの `pubspec.yaml` の `environment` から決まります。
+
+パッケージに自分の `analysis_options.yaml` を作るときは、そのパッケージの `pubspec.yaml` の `dev_dependencies` に yumemi_lints を書いてください。書かないと、そのパッケージの `include:` は検査されません。
+
+`include:` は yumemi_lints のバージョンによっても変わります。`include:` を決める `pubspec.yaml` と `pubspec.lock`、書き直す `analysis_options.yaml` は、どれも diff-gen の `gen` フィルタ（`**.yaml`、`**/pubspec.lock`）に含まれます。
+
+ルートでの実行は、yumemi_lints が公式に対応している使い方ではありません。yumemi_lints の簡易な YAML の読み取りは最後に出てくる `environment:` の `flutter` を読み、ルートの `pubspec.yaml` ではそれが `melos.command.bootstrap.environment` になります。また、`sdk: flutter` という行があると Flutter のプロジェクトと判定し、ルートでは melos の設定の `flutter_test` の下にこの行があります。ルートの `pubspec.yaml` の並びを変えて正しく読めなくなったときは、`update:yumemi_lints` が失敗するか、`include:` が書き換わって diff-gen が失敗します。
+
+### ルートも melos のパッケージにする
+
+`update:yumemi_lints` は、`packageFilters` の `dependsOn: yumemi_lints` で対象を選びます。ルートも選ばれるように、ルートの `pubspec.yaml` に `melos.useRootAsPackage: true` を書き、ルートも melos のパッケージとして扱います。ルートは `dev_dependencies` に yumemi_lints を書いているため、テンプレートから作ったプロジェクトで `samples/` を消しても、ルートの `include:` は検査されます。
+
+`useRootAsPackage` はワークスペース全体の設定なので、ほかの melos のコマンドでもルートがパッケージに入ります。
+
+- `melos clean` は、ルートの `.dart_tool` も消します。`mise run bootstrap` で元に戻ります。
+- `packageFilters` のない `exec` のスクリプト（今は `upgrade` と `upgrade:major`）は、ルートでも実行されます。
+- `melos list` と `melos bootstrap` が数えるパッケージに、ルート（`template_workspace`）が入ります。
+
+`exec` のスクリプトを足すときは、ルートで実行されてもよいかを確かめてください。ルートで実行したくないときは、`packageFilters` でルートを外します（例: `dirExists: lib`。ルートには `lib/` がありません）。
 
 ## キャッシュ
 
@@ -77,6 +96,35 @@ mise と pub のキャッシュは [Setup Application Runtime]、build_runner �
 GitHub Actions のキャッシュは、PR で保存したものはその PR からしか読めません。PR と merge queue の実行が共通して読めるのは、既定ブランチで保存したキャッシュです（[Restrictions for accessing a cache]）。そのため、mise と pub のキャッシュは [create-cache.yaml] から既定ブランチでだけ保存し、PR と merge queue はそれを復元します。保存するのは、Setup Application Runtime の `save-cache` が `true` で、既定ブランチで動いたときだけです。mise はジョブの終わりに保存し、最初の `flutter` で作られる Flutter tool もキャッシュに入れます。
 
 mise のキャッシュのキーは 30 日ごとに変わるため、create-cache.yaml は毎日の schedule でも動きます。mise と pub のキャッシュのキーに使うファイルは、create-cache.yaml の `paths` に含めてください。含めないと、そのファイルが変わっても次の schedule まで既定ブランチのキャッシュが作り直されず、PR と merge queue がキャッシュに当たらなくなります。
+
+## PR のコードを実行するジョブ
+
+check-pr と merge-queue のジョブは、PR のコードを実行します。テストのコードだけでなく、PR の `mise.toml` も実行の対象です。mise-action の `mise install` や `mise audit` のような mise のコマンドは、`[env]` の `_.source` や `exec()`、`[hooks]` に書いたコマンドを実行します。CI では `CI=true` が設定されているので、mise は `mise trust` なしで設定を信頼します。
+
+今の設定でこれが問題にならないのは、次の条件がそろっているためです。
+
+- `pull_request` と `merge_group` のイベントで動き、`pull_request_target` を使っていない
+- トークンの権限は読み取りだけで、フォークからの PR にはシークレットが渡らない
+- GitHub が用意するランナーで動き、ランナーはジョブごとに作り直される
+
+次のように変えると、PR を出した人が CI の中でシークレットや書き込みの権限を使えるようになります。変える前に、PR のコードをその環境で実行してよいかを確かめてください。
+
+- `pull_request_target` のイベントで PR のコードを checkout し、mise-action やテストを実行する
+- PR のコードを実行するジョブに、シークレットや書き込みの権限（`permissions` の `write`）を渡す
+- self-hosted runner で実行する。PR のコードがランナーに残したものが、同じランナーで動くあとのジョブに影響する
+
+check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込みません。また、mise が `mise.toml` を読まないとき（`.miserc.toml` の `ignored_config_paths` など）と、`mise.toml` 以外の mise の設定ファイルを読むときは失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
+
+### mise audit が調べられないツール
+
+check-vulnerabilities は、`mise.toml` のツールの脆弱性を `mise audit` で調べます。`mise audit` が調べられないツール（`unchecked`）があれば失敗します。ただし、ベースブランチでも調べられないツール（今は flutter）は除きます。backend を変えるだけで検査から外せないようにするためです。
+
+`mise audit --help` によると、`mise audit` が調べられるのは次のツールです。
+
+- npm、pipx、cargo、gem、go、dotnet、github、aqua、packslip の backend で入れたツール
+- core のツールのうち、go、node、python、deno、bun、erlang
+
+この検査で失敗したときは、上の backend でツールを入れられないかを確かめてください。たとえば `ubi:` の代わりに `github:` か `aqua:` を使います。調べられる backend がないツール（core の ruby や java など）を足すときは、そのツールの脆弱性をどう追うかをレビューで決めてください。受け入れると決めたら、同じ PR で [wc-check-vulnerabilities.yaml] の「Report new vulnerabilities」の判定を変え、そのツールを除いてください。マージしたあとは、そのツールもベースブランチで調べられないツールになるため、判定を変えなくても除かれます。
 
 [auto-assign.yaml]: ../.github/workflows/auto-assign.yaml
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
@@ -92,3 +140,4 @@ mise のキャッシュのキーは 30 日ごとに変わるため、create-cach
 [Setup Application Runtime]: ../.github/actions/setup-application-runtime/action.yaml
 [wc-changes.yml]: ../.github/workflows/wc-changes.yml
 [wc-check-diff.yaml]: ../.github/workflows/wc-check-diff.yaml
+[wc-check-vulnerabilities.yaml]: ../.github/workflows/wc-check-vulnerabilities.yaml
