@@ -28,6 +28,8 @@ check-pr と merge-queue は、最初に [wc-changes.yml] で変更したファ�
 | `actions`         | check-actions、check-actions-security |
 | `src`             | analyze、check、test                  |
 | `gen`             | diff-gen、check-dependencies          |
+| `openapi`         | check-openapi                         |
+| `openapi_diff`    | report-openapi-diff                   |
 | `dprint`          | check-style-dprint                    |
 | `spell`           | check-code-spell                      |
 | `ai_skills`       | check-ai-skills                       |
@@ -47,7 +49,7 @@ merge queue は、最新の `main` に PR をマージした状態で検査し�
 
 ### merge queue で実行しないジョブ
 
-- skip-comment、check-dependencies: PR にコメントするジョブで、merge queue には PR がないため実行しません。
+- skip-comment、check-dependencies、report-openapi-diff: PR にコメントするジョブで、merge queue には PR がないため実行しません。
 - check-style-dprint、check-code-spell: check-pr でだけ検査します。
 
 ### check-secrets の範囲

@@ -201,6 +201,14 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.openapi == 'true' }}
 
+  report-openapi-diff:
+    uses: $/.github/workflows/wc-report-openapi-diff.yaml
+    permissions:
+      contents: read
+      pull-requests: write
+    needs: changes
+    if: ${{ needs.changes.outputs.openapi_diff == 'true' }}
+
   check-dependencies:
     uses: $/.github/workflows/wc-check-dependencies.yml
     permissions:
@@ -252,6 +260,7 @@ jobs:
       - test
       - diff-gen
       - check-openapi
+      - report-openapi-diff
       - check-dependencies
       - check-style-dprint
       - check-code-spell
