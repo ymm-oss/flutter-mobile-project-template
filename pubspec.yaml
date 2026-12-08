@@ -180,12 +180,13 @@ melos:
         dependsOn: slang
         diff: origin/HEAD...HEAD
     # ローカル確認用
-    # - 未コミットの差分パッケージのみ[i18n]を処理し、[build_runner]はワークスペース全体で処理するスクリプト
+    # - 未コミットの差分パッケージのみ[i18n]を処理し、[build_runner]はワークスペース全体で処理、レイヤー図も生成するスクリプト
     gen:diff:head:
-      description: 未コミットの差分パッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行します。
+      description: 未コミットの差分パッケージのみ i18n を生成し、build_runner はワークスペース全体で実行、レイヤー図も生成します。
       steps:
         - gen:i18n:diff:head
         - gen:build
+        - gen:architecture
     gen:i18n:diff:head:
       description: 未コミットの差分パッケージのみ ローカライゼーションファイル を生成します。
       exec:
