@@ -19,7 +19,7 @@ melos:
 ```
 
 > [!NOTE]
-> `analysis_options.yaml`でyumemi_lintsのルールバージョンの更新が必要です。手順 8 の`dart run melos run update:yumemi_lints --no-select`で、ルートと、yumemi_lintsを依存に直接書いたパッケージ（今は`samples/webview`）の`analysis_options.yaml`が更新されます。更新を忘れると、CI の diff-gen が失敗します。
+> `analysis_options.yaml`でyumemi_lintsのルールバージョンの更新が必要です。手順 8 の`dart run melos run update:yumemi_lints --no-select`と`(cd tools/layer_lint && dart run yumemi_lints update)`で、ルート・`yumemi_lints`を依存に直接書いたパッケージ（今は`samples/webview`）・ワークスペース外の`tools/layer_lint`の`analysis_options.yaml`が更新されます。更新を忘れると、CI の diff-gen が失敗します。
 >
 > ```yaml
 > include: package:yumemi_lints/flutter/x.x.x/recommended.yaml
@@ -27,11 +27,10 @@ melos:
 >
 > ただしyumemi_lints自体のバージョンが古くて最新Flutterバージョンに対応していない場合があるので、その場合はyumemi_lintsを更新してください。対応していない場合も`update:yumemi_lints`はエラーにならず、対応している最新のバージョンを書きます。
 
-6. `tools/layer_lint/pubspec.yaml`（ワークスペース外の独立パッケージ）で完全なバージョン固定にしている `analysis_server_plugin`、`analyzer`、`analyzer_testing`（および `environment.sdk`）が、新しい Dart SDK に対応しているか確認し、必要に応じて更新する
+6. `tools/layer_lint/pubspec.yaml`（ワークスペース外の独立パッケージ）の `environment.sdk` と、完全なバージョン固定にしている `analysis_server_plugin`、`analyzer`、`analyzer_testing` が新しい Dart SDK に対応しているか確認し、必要に応じて更新する
    - analyzer plugin は `pubspec.lock` を無視して解決されるため、互換性のないバージョンのままだとプラグインが動作しなくなる
-   - あわせて `tools/layer_lint/analysis_options.yaml` の `include:` の Dart バージョンも新しい SDK に合わせて更新する
 7. `mise run bootstrap` を実行し、ルートと `tools/layer_lint` の `pubspec.lock` を更新して、両方をコミットする
-8. `dart run melos run update:yumemi_lints --no-select`コマンドを実行
+8. `dart run melos run update:yumemi_lints --no-select` と `(cd tools/layer_lint && dart run yumemi_lints update)` を実行する
    - 変わった `analysis_options.yaml` をコミットする
 9. `mise run check:layer_lint` を実行し、`layer_lint` プラグインが新しい SDK でも無効化されずに動作することを確認
 10. iOS でアプリが起動できることを確認
