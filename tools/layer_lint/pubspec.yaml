@@ -10,13 +10,13 @@ environment:
 dependencies:
   # analyzer plugin は plugin_manager が pubspec.lock を無視して解決するため、完全なバージョンで固定する。
   # Flutter / Dart SDK を更新するときは docs/UPGRADE_FLUTTER.md に沿って更新する。
-  analysis_server_plugin: 0.3.18
-  analyzer: 13.3.0
+  analysis_server_plugin: 0.3.26
+  analyzer: 14.7.0
   path: ^1.9.1
   yaml: ^3.1.4
 
 dev_dependencies:
-  analyzer_testing: 0.3.2
+  analyzer_testing: 0.4.5
   test: ^1.31.1
   test_reflective_loader: ^0.6.0
   yumemi_lints: ^4.5.1

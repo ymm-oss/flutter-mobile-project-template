@@ -1,3 +1,4 @@
+import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
 import 'package:layer_lint/src/layer_import_rule.dart';
 import 'package:test/test.dart';
@@ -627,7 +628,10 @@ part 'page.g.dart';
 @reflectiveTest
 class LayerImportRuleEnhancedPartsTest extends _LayerImportRuleTestBase {
   @override
-  List<String> get experiments => [...super.experiments, 'enhanced-parts'];
+  List<Feature> get experimentalFeatures => [
+    ...super.experimentalFeatures,
+    Feature.enhanced_parts,
+  ];
 
   static const _infrastructure = "'package:internal_infrastructure/a.dart'";
 
