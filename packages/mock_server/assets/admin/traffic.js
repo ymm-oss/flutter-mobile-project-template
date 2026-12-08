@@ -151,6 +151,10 @@ function bodyText(body, contentType, truncated) {
 }
 
 async function selectTraffic(id) {
+  // 選んでいる間に一覧の読み込みが起動し直しに気づくと、trafficRunId が新しくなり、一覧も読み直される。
+  // 応答も今の一覧も、選んだときと同じサーバーのものであるときだけ、その応答を使う。
+  const runIdAtSelect = trafficRunId;
+  const sameRun = (runId) => runId === runIdAtSelect && trafficRunId === runIdAtSelect;
   trafficSelectedId = id;
   renderTrafficList();
   let entry;
@@ -160,14 +164,14 @@ async function selectTraffic(id) {
     // 一時停止中などに起動し直すと、新しいサーバーにない id では見つからない。
     // 一時停止を崩さないよう、履歴は足さずに runId だけを確かめる。
     const { runId } = await request("GET", `${trafficApi}?after=${trafficLastId}`);
-    if (runId === trafficRunId) {
+    if (sameRun(runId)) {
       throw error;
     }
     await pollTraffic();
     return;
   }
   // 一時停止中などに起動し直すと、同じ id で別のリクエストの中身が返る。
-  if (entry.runId !== trafficRunId) {
+  if (!sameRun(entry.runId)) {
     await pollTraffic();
     return;
   }
