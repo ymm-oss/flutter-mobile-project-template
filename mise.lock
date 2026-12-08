@@ -72,6 +72,7 @@ url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/238584510"
 version = "3.47.9"
 backend = "http:flutter"
 specifiers = ["3.47.9"]
+unsupported_platforms = ["linux-arm64"]
 
 [tools.flutter."platforms.linux-x64"]
 checksum = "sha256:25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a"

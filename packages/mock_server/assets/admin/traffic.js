@@ -67,14 +67,25 @@ function stopTraffic() {
   trafficTimer = null;
 }
 
-async function pollTraffic() {
+// 1 秒ごとの読み込みと、行を選んだときの読み直しが重なると、同じ履歴を 2 回足す。
+// 読み込み中に呼ばれたら、新しく読まずに、その読み込みを待つ。
+let trafficPolling = null;
+
+function pollTraffic() {
+  trafficPolling ??= fetchTraffic().finally(() => {
+    trafficPolling = null;
+  });
+  return trafficPolling;
+}
+
+async function fetchTraffic() {
   const json = await request("GET", `${trafficApi}?after=${trafficLastId}`);
   // サーバーを起動し直すと、id は 1 から振り直される。
   if (trafficRunId !== null && json.runId !== trafficRunId) {
     trafficRunId = json.runId;
     resetTraffic();
     renderTrafficList();
-    return pollTraffic();
+    return fetchTraffic();
   }
   trafficRunId = json.runId;
   trafficLastId = json.lastId;
