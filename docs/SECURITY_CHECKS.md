@@ -21,11 +21,11 @@
 
 `mise bs` やテスト、ビルドを動かすと、PR に含まれる依存やスクリプトがそのまま実行されます。そのため、AI は次の手順を守ります。
 
-1. 他人の PR のコードは、ユーザーから依頼された場合にのみ手元で実行します。`pr-review` スキルによるレビュー依頼も、実行の依頼に含まれます。
+1. 他人の PR のコードは、ユーザーから依頼されたときだけ手元で実行します。`pr-review` スキルでレビューを頼まれても、実行の依頼とはみなしません。
 2. 実行の前に `gh pr checks <PR 番号>` で、`check-vulnerabilities`、`check-secrets`、`check-actions-security` の状態を確認します。3 つとも `pass` または `skipping` であれば実行できます（`skipping` は対象ファイルに変更がないことを意味します）。
 3. それ以外の状態（`fail` や `pending` がある、CI が動いていないなど）のときは実行しません。通っていない検査をユーザーに伝えます。
 
-PR レビュー時の決まりは、[pr-review スキルの「手元で実行する前に」](../.agents/skills/pr-review/SKILL.md#1-対象を取得する)を参照してください。依存やスクリプトが変わる PR では、実行してよいかユーザーに確認します。
+PR レビュー時の決まりは、[pr-review スキルの「手元で実行する前に」](../.agents/skills/pr-review/SKILL.md#1-対象を取得する)を参照してください。検査が通っていても、実行する前には毎回、実行してよいかユーザーに確かめます。
 
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
 [issue-vulnerabilities.yaml]: ../.github/workflows/issue-vulnerabilities.yaml
