@@ -11,8 +11,10 @@ runs:
   steps:
     - name: Run test
       run: |
-        dart run melos run report:test --no-select
-        (cd tools/layer_lint && dart test --file-reporter="json:test_report.log")
+        status=0
+        dart run melos run report:test --no-select || status=1
+        (cd tools/layer_lint && dart test --file-reporter="json:test_report.log") || status=1
+        exit "$status"
       shell: bash
 
     # https://github.com/andstor/file-existence-action
