@@ -19,15 +19,15 @@
 
 ## 他人の PR を手元で実行する前の手順
 
-`mise bs` やテスト、ビルドで他人の PR のコードを手元で動かすと、PR の依存やスクリプトがそのまま実行され、悪意のある処理まで動いてしまいます。そのため、AI は次の手順に従います。
+他人の PR とは、作成者（`author`）が `gh` のログインユーザー（`gh api user --jq .login`）以外の PR で、Dependabot などの bot の PR も含みます。`mise bs`、コード生成、テスト、ビルドなどで他人の PR のコードや依存を手元で動かすと、悪意のある処理も動いてしまいます。そのため、AI は次の手順に従います。
 
 1. ユーザーから依頼されたときだけ実行します。`pr-review` スキルでのレビュー依頼も、実行の依頼に含めます。
-2. `gh pr checks <PR 番号>` で `changes`、`check-vulnerabilities`、`check-secrets`、`check-actions-security` を確かめます。実行されたジョブは `changes / changes` や `check-secrets / check-secrets` のように表示されることがあります。`check-vulnerabilities` と `check-actions-security` は、対象ファイルに変更がないときだけでなく、`changes` が失敗したときも `skipping` になります。そのため、`changes` が `pass` で、残りの 3 つが `pass` か `skipping` のときだけ次へ進みます。`fail` や `pending` があるときや、CI が動いていないときは実行せず、通っていない検査をユーザーに伝えます。
-3. 次のファイルを書き換えると、手順 2 の検査結果を変えたり、手元で任意のコマンドを実行したりできます。そのため、これらに変更がある PR では、変わったファイルを示して、実行してよいかユーザーに確かめます。断られたら実行しません。
-   - CI の設定: `.github/` 以下のすべてのファイル、ルートの `osv-scanner.toml`、`zizmor.yml`、`zizmor.yaml`
-   - 依存とツール: 階層を問わず `pubspec.yaml`、`pubspec.lock`、`package.json`、`bun.lock`、`mise.toml`、`mise.lock`
-   - スクリプトとフック: 階層を問わず `tools/`、`scripts/`、`hook/` の下のファイル、シェルスクリプト、`.husky/`、`build.yaml`
-   - ビルドの設定: `android/` と `ios/` の下のファイル
+2. `gh pr checks <PR 番号>` で `changes`、`check-vulnerabilities`、`check-secrets`、`check-actions-security` を確かめます。実行されたジョブは `changes / changes` や `check-secrets / check-secrets` のように表示されることがあります。`check-vulnerabilities` と `check-actions-security` は、対象ファイルに変更がないときだけでなく、`changes` が失敗したときも `skipping` になります。そのため、`changes` が `pass` で、残りの 3 つが `pass` か `skipping` のときだけ次へ進みます。`fail` や `pending` があるか、4 つのどれかが一覧にないとき（CI が動いていない場合も含む）は実行せず、通っていない検査や一覧にない検査をユーザーに伝えます。
+3. 次のファイルを書き換えると、手順 2 の検査結果を変えたり、手元で任意のコマンドを実行したりできます。そのため、これらに変更がある PR では、変わったファイルを示して、実行してよいかユーザーに確かめます。断られたら実行しません。CI の設定以外は、どの階層にあっても対象です。
+   - CI の設定（ルートにあるものだけ）: `.github/` 以下のすべてのファイル、`osv-scanner.toml`、`zizmor.yml`、`zizmor.yaml`
+   - 依存とツール: `pubspec.yaml`、`pubspec.lock`、`package.json`、`bun.lock`、`mise.toml`、`mise.lock`
+   - スクリプトとフック: `tools/`、`scripts/`、`hook/`、`.husky/` の下のファイル、シェルスクリプト、`build.yaml`
+   - ビルドの設定: `android/` と `ios/` の下のファイル（`apps/app/android/` など）
 4. 手順 2 の条件を満たし、手順 3 のファイルに変更がなければ、ユーザーに確認せず実行してよいです。
 
 手順 3 の「CI の設定」の範囲は、次の理由で決めています。
