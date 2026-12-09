@@ -1,0 +1,137 @@
+{
+  "applied_hash": "05749a1f7ba7f00c06478ced0f67fa5434f7734bf4a02a68566b4d9b5a9b7f34",
+  "content_hash": "",
+  "doc_link_id": "dl-jc9nes",
+  "keywords": [],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/SETUP_MCP_SERVER.md",
+  "purpose": "",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "0b92c07d89e2e583595a3a72312458c0ab2965628c3ab05dc794b31189cabc2d",
+      "heading": "コミュニケーションのベストプラクティス",
+      "position": 6,
+      "section_id": "dl-h9ebhs"
+    },
+    {
+      "content_hash": "10f7ae426b04e84a50b22039e5d31a057b69898d6696c2c40fb61715008f6264",
+      "heading": "アプリの起動",
+      "position": 17,
+      "section_id": "dl-zqpwyx"
+    },
+    {
+      "content_hash": "1df41e5de465a94614853c63c0ce8ee883fd696b97ea9973535b676cdb26df73",
+      "heading": "git MCP Server 概要",
+      "position": 12,
+      "section_id": "dl-pmwpdj"
+    },
+    {
+      "content_hash": "1e11247e5842a3d074d85c6c818ee6ecd2c40daff27baee397d3351c170178a9",
+      "heading": "概要",
+      "position": 1,
+      "section_id": "dl-x4dwyg"
+    },
+    {
+      "content_hash": "23900c58e73ac14632d31ca6fb0e96124e8ebf526b66a4efe36df577f5b9c167",
+      "heading": "Model Context Protocol (MCP) Server",
+      "position": 0,
+      "section_id": "dl-05ejv3"
+    },
+    {
+      "content_hash": "27319d29b85553cadb7920b8e163c25a9e979be32fa975c4b93bafb8fb9831f0",
+      "heading": "Marionette MCP Server",
+      "position": 14,
+      "section_id": "dl-rgt9f8"
+    },
+    {
+      "content_hash": "2ae2b2ec947b8afb6fc01f09004d255eeb4797b1f76fd484224098b7b96e0409",
+      "heading": "前提条件",
+      "position": 2,
+      "section_id": "dl-twkp3c"
+    },
+    {
+      "content_hash": "335e5a4d4eb62bec50068eaf537addd00bed4768b317d3127dc46bcf8e28c611",
+      "heading": "git MCP Server 有効化",
+      "position": 13,
+      "section_id": "dl-21k6sk"
+    },
+    {
+      "content_hash": "3eae6420689ad86a5d5173d08ca3dd0eb6db016a9116a8e8ed3247135e48315e",
+      "heading": "Bindingの制約",
+      "position": 18,
+      "section_id": "dl-f6vytj"
+    },
+    {
+      "content_hash": "5b43b90d803d9be3604029379b0c22771a8d505b94477645ae5b7041aacffe4c",
+      "heading": "プライバシーとセキュリティ",
+      "position": 4,
+      "section_id": "dl-y8s3q7"
+    },
+    {
+      "content_hash": "70d0ae08924ecc6679320044d20390d71fdb8a1794c5e7ba262a378c75c56d11",
+      "heading": "利用上の注意点",
+      "position": 3,
+      "section_id": "dl-jhbfzh"
+    },
+    {
+      "content_hash": "774bd7c3abf6b29c0f34d870a271765bf4aeabbd343dc0605866e41c87752a76",
+      "heading": "git Model Context Protocol (MCP) Server",
+      "position": 11,
+      "section_id": "dl-1wf7zm"
+    },
+    {
+      "content_hash": "8575eec0087700eeaea8854173817ab09d7b57af2841664984d0c3c3f6beecfc",
+      "heading": "GitHub MCP Server 概要",
+      "position": 8,
+      "section_id": "dl-y03gw5"
+    },
+    {
+      "content_hash": "aa2d71c0e31cc0b9210cf433c14930d6e8bd329449856ce566d7f2c691b544cb",
+      "heading": "PR の作成",
+      "position": 10,
+      "section_id": "dl-84pkvd"
+    },
+    {
+      "content_hash": "b0f98816568b08c7f4570464712f261be3fb9bacb62b7fb6361eef4f09327943",
+      "heading": "GitHub MCP Server 有効化",
+      "position": 9,
+      "section_id": "dl-k1zvgb"
+    },
+    {
+      "content_hash": "c17492b043a9a6359ce7aa00adb1b2dca941d6974017edbe7ab6ecdf45f9ddc9",
+      "heading": "GitHub Model Context Protocol (MCP) Server",
+      "position": 7,
+      "section_id": "dl-wjfgmp"
+    },
+    {
+      "content_hash": "c19ccb5d8ef28dab0caf242b8a3b0ddfdf6c068615c40d8c85df9a4e5616d519",
+      "heading": "Marionette MCP Server 概要",
+      "position": 15,
+      "section_id": "dl-hkafkq"
+    },
+    {
+      "content_hash": "c665c9e48a33c1e59e98b6f5276d79a827c4796c968d4c4cabe7fda3bc94bcd3",
+      "heading": "参考",
+      "position": 19,
+      "section_id": "dl-6j065f"
+    },
+    {
+      "content_hash": "ca7d997ff60fde56f4130d8a4a65fc0bac833e7e8087cdd95a200b035295287d",
+      "heading": "セットアップ",
+      "position": 16,
+      "section_id": "dl-rwstwk"
+    },
+    {
+      "content_hash": "d966ad37c540b427523ae161717fb60d8ecca31facb64abf11727e3b038b639c",
+      "heading": "権限の制限",
+      "position": 5,
+      "section_id": "dl-e93pzh"
+    }
+  ],
+  "summary": [],
+  "tasks": [],
+  "title": "Model Context Protocol (MCP) Server"
+}

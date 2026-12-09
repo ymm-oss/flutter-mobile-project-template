@@ -1,0 +1,119 @@
+{
+  "applied_hash": "76af303033f53ead3f8396e1c6ec55c2ea3151c71d1070905aa00a4b358cca15",
+  "content_hash": "",
+  "doc_link_id": "dl-wkckzn",
+  "keywords": [],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/ARCHITECTURE.md",
+  "purpose": "",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "17a545cb74bb4a2a7eba414734954a66fd39556e9f8e6e472ac67bc5cf567a91",
+      "heading": "Design Layer",
+      "position": 16,
+      "section_id": "dl-j1j0t2"
+    },
+    {
+      "content_hash": "1dfd3d0233bd692f61a8f25d635c513f532a64e8121cbb788792a92b1ddb48fd",
+      "heading": "実装場所",
+      "position": 7,
+      "section_id": "dl-ff4jw3"
+    },
+    {
+      "content_hash": "27db85198fe652fe9414b5cb41e052546d4416e3bf56766e4b6a34a28fe933ba",
+      "heading": "レイヤー間の責務と実装パターン",
+      "position": 11,
+      "section_id": "dl-1vkjcm"
+    },
+    {
+      "content_hash": "3660fc324397762a4cbff72645e641f32d9929173967337396f96b9836d57615",
+      "heading": "エラーハンドリングの方針",
+      "position": 10,
+      "section_id": "dl-f2bchg"
+    },
+    {
+      "content_hash": "68e194806dfdb2e1a7ccf198539d51078e5cac74022e76ab02d74a9b8626e2bc",
+      "heading": "Domain Layer",
+      "position": 15,
+      "section_id": "dl-6yd6bk"
+    },
+    {
+      "content_hash": "8173f94df3ca44df66071ddef61259d72c24484e2e73803927f4aab440663373",
+      "heading": "Application Layer",
+      "position": 13,
+      "section_id": "dl-49xzs2"
+    },
+    {
+      "content_hash": "96636216f2be42287925a36300ae4ec203f683fd6fe5c2ffc749697bfcb03dbf",
+      "heading": "アーキテクチャの詳細",
+      "position": 3,
+      "section_id": "dl-9jdt7z"
+    },
+    {
+      "content_hash": "b4d12dd08907c64ebdfa85f5623e5302d7f1c65f427222dc51d2b2b7226049e5",
+      "heading": "レイヤー・パッケージ構造",
+      "position": 2,
+      "section_id": "dl-x88gm0"
+    },
+    {
+      "content_hash": "b6f38596d04303ef1d54b4c37ef006b06bd0107e90c73704edef6f67547aafd0",
+      "heading": "実装例",
+      "position": 8,
+      "section_id": "dl-1jf72r"
+    },
+    {
+      "content_hash": "c97922883fd8cb28e5951bb3ce14f6f70033792bc1569a18b50eea92cb516522",
+      "heading": "アーキテクチャ",
+      "position": 0,
+      "section_id": "dl-z36ztw"
+    },
+    {
+      "content_hash": "cb117535c0dfddd5a90a834549f166d66b526149d05aa392adb4439a9aa05546",
+      "heading": "設計思想",
+      "position": 4,
+      "section_id": "dl-bx6gq1"
+    },
+    {
+      "content_hash": "d40512b37f2dbef2eaab5d4a177c82572473b228f2e9a7a85357c4bce8c040cc",
+      "heading": "実装コンポーネント図",
+      "position": 9,
+      "section_id": "dl-8k8bvv"
+    },
+    {
+      "content_hash": "ddc1ac8942b667332da81a379707340da820c4790bef96fa6feda2c5700f20d2",
+      "heading": "Infrastructure Layer",
+      "position": 14,
+      "section_id": "dl-3v2cgm"
+    },
+    {
+      "content_hash": "df558f17e7605c7df5a9e7c6af70390b660ae184ecdc5182c068e0bde2371392",
+      "heading": "Presentation Layer",
+      "position": 12,
+      "section_id": "dl-pcvk7x"
+    },
+    {
+      "content_hash": "ea10349eea8ba5f6db95e73d766d00ae71cb40438ad9751c21d2a0893dd9f6cb",
+      "heading": "Composition Root パターン",
+      "position": 6,
+      "section_id": "dl-9fdxmy"
+    },
+    {
+      "content_hash": "f840131124a506fce8a13aea193b804c912d2a4172c2db0179522f69eb146710",
+      "heading": "Clean Architecture の原則",
+      "position": 5,
+      "section_id": "dl-b40c88"
+    },
+    {
+      "content_hash": "f8795fe754f147febe8c5fcdd835e4c743d4134d1d60637f2a8913cfc147b1f2",
+      "heading": "ディレクトリ構造",
+      "position": 1,
+      "section_id": "dl-rpp2ep"
+    }
+  ],
+  "summary": [],
+  "tasks": [],
+  "title": "アーキテクチャ"
+}

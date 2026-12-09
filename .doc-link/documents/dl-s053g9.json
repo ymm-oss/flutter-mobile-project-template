@@ -1,0 +1,89 @@
+{
+  "applied_hash": "00c0b9209f78686cecd0d7c6ec5eefe41e8cd32be4558a0cf0c5f03668a7e04d",
+  "content_hash": "",
+  "doc_link_id": "dl-s053g9",
+  "keywords": [],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/GET_STARTED.md",
+  "purpose": "",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "02897c0d33a9f749006b2d6d33eb5670ba24254fa76de58b4dd53a8d86e236bc",
+      "heading": "開発環境のセットアップ",
+      "position": 5,
+      "section_id": "dl-ag96e9"
+    },
+    {
+      "content_hash": "1d95931819bb4027c9aed0e507f7d5ccb10f64254380fffe82873a6e91747cfe",
+      "heading": "はじめに",
+      "position": 0,
+      "section_id": "dl-gf6767"
+    },
+    {
+      "content_hash": "231c83e65fa19ee72590e86f65dce493803b7da0c0416a6dc38d368f2e4f8ead",
+      "heading": "IDE バージョン",
+      "position": 1,
+      "section_id": "dl-g4e7d8"
+    },
+    {
+      "content_hash": "3a8cdfab7c3cd325fddfae9c66f77e09f00cdf9364ff1ea4c7ab7873cbaf5942",
+      "heading": "エディターの設定",
+      "position": 4,
+      "section_id": "dl-ty5092"
+    },
+    {
+      "content_hash": "695ccc8313918acc5b18214d78440dbc3a8d925dc343f5cdd925b790f1864207",
+      "heading": "AI コーディングツール",
+      "position": 8,
+      "section_id": "dl-1b0vxe"
+    },
+    {
+      "content_hash": "725d7c1bf5a1fc9410dcba519ae0d2ff7558d3b1151bba2f7772c6e68da44f9d",
+      "heading": "アプリの実行",
+      "position": 6,
+      "section_id": "dl-s7jzzc"
+    },
+    {
+      "content_hash": "8f274bd20c17515d7203e5fe25219f3b74f172b0e08ff7d4b4c6f01ee4ba2332",
+      "heading": "事前準備",
+      "position": 2,
+      "section_id": "dl-x6r47v"
+    },
+    {
+      "content_hash": "9cd7186b92501ff6779952d48ed3a363419ed8898e12f085686f184b4e3566bd",
+      "heading": "ワークスペースの読み込み",
+      "position": 11,
+      "section_id": "dl-s2tng4"
+    },
+    {
+      "content_hash": "9e15e6bfb647ecd6f3e69c4253402c4291926e556ac67381d80a11679f0f53cf",
+      "heading": "Mise を使用するように IDE を設定",
+      "position": 3,
+      "section_id": "dl-beb79a"
+    },
+    {
+      "content_hash": "e49197c69673100cdbbacebae66223f8e4d229dfd29da2bb651c810ca96f4190",
+      "heading": "`<workspace-name>.code-workspace` ファイルの作成",
+      "position": 10,
+      "section_id": "dl-psq8gr"
+    },
+    {
+      "content_hash": "e5fad4eb72d5e20d9d231ae791edfec1cda28e32708bbbd132dc2707ebe088c3",
+      "heading": "ワークスペースの設定",
+      "position": 9,
+      "section_id": "dl-0yjm2r"
+    },
+    {
+      "content_hash": "efe99b603634704d2e41945426be10e8b61774dac8ff7dd12e1efaa45fc1048b",
+      "heading": "モックサーバーの起動",
+      "position": 7,
+      "section_id": "dl-08v137"
+    }
+  ],
+  "summary": [],
+  "tasks": [],
+  "title": "はじめに"
+}

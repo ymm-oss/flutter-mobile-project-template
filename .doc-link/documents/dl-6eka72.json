@@ -1,0 +1,47 @@
+{
+  "applied_hash": "d803d23731fc01eb4f656cd9a0c3d68c3dbeb8bda26f047f3e8b956b792390e6",
+  "content_hash": "",
+  "doc_link_id": "dl-6eka72",
+  "keywords": [],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/MOCK_SERVER.md",
+  "purpose": "",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "4f6d780331279ab1ed09b0779423adaed384bc29306ab84d736b8d80d9e1102a",
+      "heading": "応答",
+      "position": 3,
+      "section_id": "dl-6cpfhf"
+    },
+    {
+      "content_hash": "5b7a7dd2b71d9357746be81b48ff7d446a52fb260330786bbeecfc5ef2f8d2d1",
+      "heading": "アプリからの接続",
+      "position": 2,
+      "section_id": "dl-0mt5yx"
+    },
+    {
+      "content_hash": "7ccba84b76419266816ac893eed4ad069ac5566259158de070f323e03571ce0e",
+      "heading": "起動",
+      "position": 1,
+      "section_id": "dl-kdq24s"
+    },
+    {
+      "content_hash": "7ffcea31c63bccf3622b8b394c6cf22165fd3f6e1afbd51a0abaa6b79f5ad994",
+      "heading": "管理画面",
+      "position": 4,
+      "section_id": "dl-7y4562"
+    },
+    {
+      "content_hash": "ff71c48eb1f000cca7f7cc8508db378fbc719d868e32625d4d4ee34bbfdb997a",
+      "heading": "モックサーバー",
+      "position": 0,
+      "section_id": "dl-9zvya9"
+    }
+  ],
+  "summary": [],
+  "tasks": [],
+  "title": "モックサーバー"
+}

@@ -1,0 +1,71 @@
+{
+  "applied_hash": "003a74a6d29db50c83a34c93be5ec98e2800e36164764489df53be7fcf6f652f",
+  "content_hash": "",
+  "doc_link_id": "dl-467q09",
+  "keywords": [],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/CI.md",
+  "purpose": "",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "0d2f2c7250b4eca92c3bc7f3d1ced1f56d8de8c0f004a31f6d6d5ba80692a447",
+      "heading": "check-secrets の範囲",
+      "position": 5,
+      "section_id": "dl-hzmmgc"
+    },
+    {
+      "content_hash": "57b02e7be88a00624630887479bcc8e5d75e002b05fc4a59df095effcf3fa010",
+      "heading": "check-pr と merge queue の違い",
+      "position": 3,
+      "section_id": "dl-enx2vr"
+    },
+    {
+      "content_hash": "787b9a83df04cda4d3a20e3c03f9341a3e813338705aed1a879576bc01c2de4d",
+      "heading": "キャッシュ",
+      "position": 8,
+      "section_id": "dl-534tb4"
+    },
+    {
+      "content_hash": "8d4ba0caec485e6a1a4f036ddbf2122b21e98ccd1d1e58688a7339ff5a156ff4",
+      "heading": "CI",
+      "position": 0,
+      "section_id": "dl-mqa1f3"
+    },
+    {
+      "content_hash": "975777d6f4e16761058927770d548d362c6e822c119328f78b9d5255e49163c0",
+      "heading": "ワークフロー",
+      "position": 1,
+      "section_id": "dl-1pm33a"
+    },
+    {
+      "content_hash": "9dd2d5eda9a90646d5a9e62f29b5c37d865d019af6af7b77aa0ce7494eb176a5",
+      "heading": "melos bootstrap と yumemi_lints",
+      "position": 7,
+      "section_id": "dl-3gy7pm"
+    },
+    {
+      "content_hash": "ca61074c30c7155a83190fd727d2c77dbfaca29b24c52d26d52c3acb82fbadf3",
+      "heading": "diff-gen の対象",
+      "position": 6,
+      "section_id": "dl-p661mc"
+    },
+    {
+      "content_hash": "faabcf67352cb5fd581f9cbb060888b2bd49fcf17e2572545c2af4098a1c8e8c",
+      "heading": "merge queue で実行しないジョブ",
+      "position": 4,
+      "section_id": "dl-0mdezz"
+    },
+    {
+      "content_hash": "fded677a5bc122394b8605d732dac92e586a6df276bda5559f22d228f84ed3ff",
+      "heading": "実行するジョブを決める条件",
+      "position": 2,
+      "section_id": "dl-nnsrwh"
+    }
+  ],
+  "summary": [],
+  "tasks": [],
+  "title": "CI"
+}

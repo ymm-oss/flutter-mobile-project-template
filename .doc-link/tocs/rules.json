@@ -1,0 +1,33 @@
+{
+  "documents": [
+    "dl-2pe6zw",
+    "dl-467q09",
+    "dl-6eka72",
+    "dl-79gra9",
+    "dl-9myrpc",
+    "dl-j03r85",
+    "dl-jc9nes",
+    "dl-s053g9",
+    "dl-s3q1a9",
+    "dl-sfa7sn",
+    "dl-vwrat6",
+    "dl-w8v1vp",
+    "dl-wkckzn",
+    "dl-zme6v7"
+  ],
+  "reverse_references": [],
+  "target_spec": {
+    "dirs": [
+      "docs"
+    ],
+    "exclude": [
+      "docs/reference",
+      "docs/specs"
+    ],
+    "key": "rules",
+    "mode": "targets",
+    "paths": []
+  },
+  "toc_key": "rules",
+  "version": 1
+}

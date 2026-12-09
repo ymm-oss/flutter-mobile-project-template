@@ -1,0 +1,71 @@
+{
+  "applied_hash": "3479eaa97b2736855a90fb67abdbeb7a4947def3021006dbd44cabb9f22576ae",
+  "content_hash": "",
+  "doc_link_id": "dl-sfa7sn",
+  "keywords": [],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/MODELING.md",
+  "purpose": "",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "0413073a397725ada725c04a610565590f23a78fbb8775bea05b4b5baf1501e5",
+      "heading": "運用設定 (OperationalSettings)",
+      "position": 7,
+      "section_id": "dl-kyj4zf"
+    },
+    {
+      "content_hash": "410905980f85026b778849d79094faf6e024453571c628a5a863bb9bbf93f88d",
+      "heading": "参考例：ユーザー (User)",
+      "position": 8,
+      "section_id": "dl-n0jz5n"
+    },
+    {
+      "content_hash": "64d133e9d9ddd4a144eacb1f6d5be1957b72f747231d44cd7230bf8278c948e8",
+      "heading": "ドメインロジックの内包（リッチドメインモデル）",
+      "position": 5,
+      "section_id": "dl-1za7my"
+    },
+    {
+      "content_hash": "8e1b57a9a8b9899b233b854b457305bdcd04a5d8b69b2be5a1d5b2c12a011cd6",
+      "heading": "各領域（集約）ごとのクラス設計",
+      "position": 6,
+      "section_id": "dl-3srmp2"
+    },
+    {
+      "content_hash": "9df219964b5eb73cb1c81a5dbed4cc2d2104274168c29bf383b65f7bd0a6eef8",
+      "heading": "モデリング",
+      "position": 0,
+      "section_id": "dl-cd5dtk"
+    },
+    {
+      "content_hash": "b2b72b36233cf8c2258ed03771243acf371dd608515d5b5b273219c84293a998",
+      "heading": "値オブジェクトと集約ルート/エンティティの区別",
+      "position": 4,
+      "section_id": "dl-24q5hw"
+    },
+    {
+      "content_hash": "cd1aa9bc2d5d14711937e87affdf3eb5d2b3883ad9c8244d3deb68d93f094506",
+      "heading": "ドメインモデル設計方針",
+      "position": 1,
+      "section_id": "dl-qpxkt5"
+    },
+    {
+      "content_hash": "dfb934af877e7a482ba584a8cf975b31694d6abacebbaa90dae979af9e6f0660",
+      "heading": "イミュータブル（不変）設計",
+      "position": 3,
+      "section_id": "dl-tfzdya"
+    },
+    {
+      "content_hash": "ef2c4acb7aa553ed7046a9462795fe3337fb8e232c9a6e28450f09e0fbf0cbc1",
+      "heading": "レイヤードアーキテクチャの遵守",
+      "position": 2,
+      "section_id": "dl-xc7kem"
+    }
+  ],
+  "summary": [],
+  "tasks": [],
+  "title": "モデリング"
+}
