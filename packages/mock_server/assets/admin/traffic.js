@@ -1,6 +1,6 @@
 // 通信タブ。モックサーバーが受けたリクエストと返した応答を、新しいものから一覧にする。
 // 一覧は 1 秒ごとに差分だけを読み、中身は 1 件を選んだときに読む。
-// admin.js の request、showStatus、formatBody、openOperation を使う。
+// admin.js の elements、request、showStatus、formatBody、openOperation を使う。
 
 const trafficApi = "api/traffic";
 
@@ -38,6 +38,8 @@ let trafficSelectedId = null;
 let trafficPaused = false;
 let trafficTimer = null;
 let trafficOperationKey = null;
+// 一覧の読み込みに失敗して出した文言。読み込めたら、ほかの操作の文言は残して、これだけを消す。
+let trafficPollError = null;
 
 function startTraffic() {
   stopTraffic();
@@ -46,7 +48,12 @@ function startTraffic() {
     if (!trafficPaused) {
       try {
         await pollTraffic();
+        if (elements.status.textContent === trafficPollError) {
+          showStatus("");
+        }
+        trafficPollError = null;
       } catch (error) {
+        trafficPollError = error.message;
         showStatus(error.message, { error: true });
       }
     }
@@ -60,14 +67,32 @@ function stopTraffic() {
   trafficTimer = null;
 }
 
-async function pollTraffic() {
+// 1 秒ごとの読み込みと、行を選んだときの読み直しが重なると、同じ履歴を 2 回足す。
+// 読み込み中に呼ばれたら、新しく読まずに、その読み込みを待つ。
+let trafficPolling = null;
+// 一覧を消すたびに増やす。消す前に送った読み込みの応答を使わないために比べる。
+let trafficGeneration = 0;
+
+function pollTraffic() {
+  trafficPolling ??= fetchTraffic().finally(() => {
+    trafficPolling = null;
+  });
+  return trafficPolling;
+}
+
+async function fetchTraffic() {
+  const generation = trafficGeneration;
   const json = await request("GET", `${trafficApi}?after=${trafficLastId}`);
+  // 待っている間に一覧を消したら、消す前の応答は使わない。
+  if (generation !== trafficGeneration) {
+    return;
+  }
   // サーバーを起動し直すと、id は 1 から振り直される。
   if (trafficRunId !== null && json.runId !== trafficRunId) {
     trafficRunId = json.runId;
     resetTraffic();
     renderTrafficList();
-    return pollTraffic();
+    return fetchTraffic();
   }
   trafficRunId = json.runId;
   trafficLastId = json.lastId;
@@ -79,6 +104,7 @@ async function pollTraffic() {
 }
 
 function resetTraffic() {
+  trafficGeneration += 1;
   trafficEntries = [];
   trafficLastId = 0;
   trafficSelectedId = null;
@@ -133,11 +159,27 @@ function bodyText(body, contentType, truncated) {
 }
 
 async function selectTraffic(id) {
+  // 選んでいる間に一覧の読み込みが起動し直しに気づくと、trafficRunId が新しくなり、一覧も読み直される。
+  // 応答も今の一覧も、選んだときと同じサーバーのものであるときだけ、その応答を使う。
+  const runIdAtSelect = trafficRunId;
+  const sameRun = (runId) => runId === runIdAtSelect && trafficRunId === runIdAtSelect;
   trafficSelectedId = id;
   renderTrafficList();
-  const entry = await request("GET", `${trafficApi}/${id}`);
+  let entry;
+  try {
+    entry = await request("GET", `${trafficApi}/${id}`);
+  } catch (error) {
+    // 一時停止中などに起動し直すと、新しいサーバーにない id では見つからない。
+    // 一時停止を崩さないよう、履歴は足さずに runId だけを確かめる。
+    const { runId } = await request("GET", `${trafficApi}?after=${trafficLastId}`);
+    if (sameRun(runId)) {
+      throw error;
+    }
+    await pollTraffic();
+    return;
+  }
   // 一時停止中などに起動し直すと、同じ id で別のリクエストの中身が返る。
-  if (entry.runId !== trafficRunId) {
+  if (!sameRun(entry.runId)) {
     await pollTraffic();
     return;
   }

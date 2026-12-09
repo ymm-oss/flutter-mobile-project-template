@@ -4,4 +4,6 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   image_path: "assets/launcher_icon/icon_stg.png"
   adaptive_icon_foreground: "assets/launcher_icon/icon_adaptive_stg.png"
+  # 前景の画像の中で余白を取っているため、inset は付けない。この行を消すと既定値の 16% が付く
+  adaptive_icon_foreground_inset: 0
   adaptive_icon_background: "#ffffff"

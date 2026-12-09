@@ -31,6 +31,35 @@ checksum_source = "mise-versions"
 url = "https://github.com/OpenAPITools/openapi-generator/releases/download/v7.27.0/openapi-generator-cli-7.27.0.jar"
 url_api = "https://api.github.com/repos/OpenAPITools/openapi-generator/releases/assets/700622699"
 
+[[tools."github:oasdiff/oasdiff"]]
+version = "1.41.0"
+backend = "github:oasdiff/oasdiff"
+specifiers = ["1.41.0"]
+
+[tools."github:oasdiff/oasdiff"."platforms.linux-arm64"]
+checksum = "sha256:8d4b8ddd467440885675db918e229ab8db330111c6428eb864e7eb766a7f4071"
+checksum_source = "mise-versions"
+url = "https://github.com/oasdiff/oasdiff/releases/download/v1.41.0/oasdiff_1.41.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/oasdiff/oasdiff/releases/assets/792292247"
+
+[tools."github:oasdiff/oasdiff"."platforms.linux-x64"]
+checksum = "sha256:96365453163118e6503eb71742643d9ee67f91aedbaadd1a1ce9c6213e3b71c7"
+checksum_source = "mise-versions"
+url = "https://github.com/oasdiff/oasdiff/releases/download/v1.41.0/oasdiff_1.41.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/oasdiff/oasdiff/releases/assets/792292246"
+
+[tools."github:oasdiff/oasdiff"."platforms.macos-arm64"]
+checksum = "sha256:0452671a98a290ab7c5e49b274fdc77b34c5cdb595b4305cfdb64ae011f7f1ee"
+checksum_source = "mise-versions"
+url = "https://github.com/oasdiff/oasdiff/releases/download/v1.41.0/oasdiff_1.41.0_darwin_all.tar.gz"
+url_api = "https://api.github.com/repos/oasdiff/oasdiff/releases/assets/792292325"
+
+[tools."github:oasdiff/oasdiff"."platforms.macos-x64"]
+checksum = "sha256:0452671a98a290ab7c5e49b274fdc77b34c5cdb595b4305cfdb64ae011f7f1ee"
+checksum_source = "mise-versions"
+url = "https://github.com/oasdiff/oasdiff/releases/download/v1.41.0/oasdiff_1.41.0_darwin_all.tar.gz"
+url_api = "https://api.github.com/repos/oasdiff/oasdiff/releases/assets/792292325"
+
 [[tools.java]]
 version = "temurin-25.0.5+8.0.LTS"
 backend = "core:java"

@@ -38,6 +38,9 @@ dependency_overrides:
   path: ^1.9.1
 
 melos:
+  # ルートの analysis_options.yaml も update:yumemi_lints の対象にするため、ルートも melos のパッケージとして扱う。
+  # clean など、ほかのコマンドへの影響は docs/CI.md を見る
+  useRootAsPackage: true
   ide:
     intellij:
       # Disabling IntelliJ's automatic configuration.
@@ -151,18 +154,14 @@ melos:
       description: アプリに組み込むモックサーバーが読む仕様書を、Dart の定数にして生成します。
       run: dart run internal_mock_server:generate_embedded_spec --output apps/app/lib/mock_server/embedded_mock_spec.g.dart
     gen:diff:default:
-      description: 既定ブランチと差分のあるパッケージのみ build_runner と i18n の生成コマンドを実行し、アプリに組み込むモックサーバーが読む仕様書を生成します。
+      description: 既定ブランチと差分のあるパッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行し、アプリに組み込むモックサーバーが読む仕様書を生成します。
       steps:
         - gen:i18n:diff:default
-        - gen:build:diff:default
+        - gen:build
         - gen:embedded_mock_spec
     gen:build:
-      description: build_runner を使用してコードを生成します。
-      exec:
-        command: dart run build_runner build
-        orderDependents: true
-      packageFilters:
-        dependsOn: build_runner
+      description: build_runner を使用して、ワークスペースのすべてのパッケージのコードを 1 回で生成します。
+      run: dart run build_runner build --workspace
     gen:i18n:
       description: 多言語対応のためのローカライゼーションファイルを生成します。
       exec:
@@ -170,14 +169,6 @@ melos:
         orderDependents: true
       packageFilters:
         dependsOn: slang
-    gen:build:diff:default:
-      description: 既定ブランチと差分のあるパッケージのみ build_runner を使用してコードを生成します。
-      exec:
-        command: dart run build_runner build
-        orderDependents: true
-      packageFilters:
-        dependsOn: build_runner
-        diff: origin/HEAD...HEAD
     gen:i18n:diff:default:
       description: 既定ブランチと差分のあるパッケージのみ 多言語対応のためのローカライゼーションファイルを生成します。
       exec:
@@ -187,21 +178,13 @@ melos:
         dependsOn: slang
         diff: origin/HEAD...HEAD
     # ローカル確認用
-    # - 未コミットの差分パッケージのみ[build_runner][i18n]を処理するスクリプト
+    # - 未コミットの差分パッケージのみ[i18n]を処理し、[build_runner]はワークスペース全体で処理するスクリプト
     gen:diff:head:
-      description: 未コミットの差分パッケージのみ build_runner と i18n の生成コマンドを実行し、アプリに組み込むモックサーバーが読む仕様書を生成します。
+      description: 未コミットの差分パッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行し、アプリに組み込むモックサーバーが読む仕様書を生成します。
       steps:
-        - gen:build:diff:head
         - gen:i18n:diff:head
+        - gen:build
         - gen:embedded_mock_spec
-    gen:build:diff:head:
-      description: 未コミットの差分パッケージのみ build_runner を使用してコードを生成します。
-      exec:
-        command: dart run build_runner build
-        orderDependents: true
-      packageFilters:
-        dependsOn: build_runner
-        diff: ""
     gen:i18n:diff:head:
       description: 未コミットの差分パッケージのみ ローカライゼーションファイル を生成します。
       exec:
@@ -223,8 +206,9 @@ melos:
         command: dart pub upgrade --major-versions
         concurrency: 1
         orderDependents: true
+    # ルートでの実行は yumemi_lints の公式の対応外。動く理由と、正しく読めなくなったときの動きは docs/CI.md を見る
     update:yumemi_lints:
-      description: yumemi_lints の更新を実行します。
+      description: ルートと、yumemi_lints を依存に直接書いたパッケージの analysis_options.yaml の include を更新します。
       exec: dart run yumemi_lints update
       packageFilters:
         dependsOn: yumemi_lints
@@ -237,9 +221,11 @@ melos:
         - test:flutter
         - test:dart
     test:flutter:
-      description: Flutter パッケージのテストを実行します。
+      description: |
+        Flutter パッケージのテストを実行します。
+        依存は bootstrap で取得済みのため、`--no-pub` で `pub get` を省いています。
       exec:
-        command: flutter test
+        command: flutter test --no-pub
         concurrency: 1
       packageFilters:
         dependsOn: flutter_test

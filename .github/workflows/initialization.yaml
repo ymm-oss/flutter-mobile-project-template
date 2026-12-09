@@ -13,7 +13,7 @@ permissions: {}
 
 jobs:
   condition:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     permissions: {}
     timeout-minutes: 5
     outputs:
@@ -50,7 +50,7 @@ jobs:
         uses: $/.github/actions/generate-issue-matrix-at-initialization
 
   create-issues:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     permissions:
       contents: read
       issues: write

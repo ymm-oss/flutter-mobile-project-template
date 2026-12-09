@@ -1,0 +1,6 @@
+# Project settings for Codex. Codex loads this file only in a project it trusts.
+
+# AI agents read every line a command prints. With this, a mise task that passes prints one line,
+# and a task that fails prints all of its output. See the tasks in mise.toml.
+[shell_environment_policy]
+set = { MISE_TASK_OUTPUT = "summary" }

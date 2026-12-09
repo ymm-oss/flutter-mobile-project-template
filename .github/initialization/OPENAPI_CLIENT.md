@@ -13,7 +13,7 @@ labels:
 
 ```text
 openapi/
-  mise.toml                      # OpenAPI Generator と Java のバージョン
+  mise.toml                      # OpenAPI Generator、Java、oasdiff のバージョン
   mise.lock
   <api_name>/
     configs/dart-dio.yaml        # ジェネレーターのオプション
@@ -78,10 +78,21 @@ OpenAPI Generator と、その実行に必要な Java のバージョンは [ope
 仕様書を更新したときは、生成スクリプト、`mise bs`、`mise run gen` を同じ順で実行してください。モックサーバーを起動しているときは、起動し直してください。
 `openapi` か `packages/api`、ルートの依存や解析の設定を変えた PR では、CI が生成し直した結果とコミット済みのものが一致するかを確かめます。
 
+`openapi` を変えた PR では、CI が [oasdiff] で仕様書をベースブランチの仕様書と比べ、変更の一覧を PR にコメントします。
+公開済みのアプリが API とやりとりできなくなる変更は「壊れる」と示します。壊れる変更があっても、CI は失敗しません。
+PR の仕様書を読めないときと、oasdiff がほかの理由で失敗したときは、比べるジョブが失敗します。ベースブランチの仕様書を読めないときは、比べられなかったことをコメントに出し、ジョブは成功します。
+`.oasdiff.yaml` などの oasdiff の設定ファイルは読みません。`fail-on` などの設定で、ジョブの結果が変わらないようにするためです。
+コメントは 1 つで、push のたびに書き換えます。
+仕様書の変更を取り消してベースブランチと同じに戻すと、比べるジョブが動かず、前のコメントが残ります。コメントに載せた「比べたコミット」で、いつの結果かを確かめてください。
+手元で比べるときは、`mise -C openapi install github:oasdiff/oasdiff` を実行し、ベースブランチと分かれたところの `openapi` をリポジトリと同じ形で展開してから、リポジトリのルートで `scripts/report-openapi-diff.sh <展開したディレクトリ> .` を実行します（例: `mkdir -p /tmp/base && git archive "$(git merge-base origin/main HEAD)" openapi | tar -x -C /tmp/base`）。
+
 OpenAPI を使わない場合は、次を削除してください。
 
 - [ ] `openapi` ディレクトリ
-- [ ] [.github/workflows/wc-check-openapi.yaml] と、[.github/workflows/check-pr.yaml]、[.github/workflows/merge-queue.yaml]、[.github/workflows/wc-changes.yml] の `openapi` の記述
+- [ ] [.github/workflows/wc-check-openapi.yaml]、[.github/workflows/wc-report-openapi-diff.yaml]、[scripts/report-openapi-diff.sh]
+- [ ] [.github/workflows/check-pr.yaml]、[.github/workflows/merge-queue.yaml]、[.github/workflows/wc-changes.yml] の `openapi` の記述
+- [ ] [.github/workflows/check-pr.yaml]、[.github/workflows/wc-changes.yml] の `openapi_diff` の記述
+- [ ] [docs/CI.md] のフィルタの表の `openapi` と `openapi_diff`、merge queue で実行しないジョブの report-openapi-diff
 - [ ] `packages/mock_server` ディレクトリと、ルートの [pubspec.yaml] の `workspace` の `packages/mock_server`
 - [ ] アプリへの組み込み
   - [ ] `apps/app/lib/mock_server` と `apps/app/test/mock_server` ディレクトリ
@@ -104,6 +115,7 @@ OpenAPI を使わない場合は、次を削除してください。
 <!-- Links -->
 
 [OpenAPI Generator]: https://openapi-generator.tech/docs/generators/dart-dio/
+[oasdiff]: https://github.com/oasdiff/oasdiff
 [openapi/sample]: ../tree/main/openapi/sample
 [openapi/mise.toml]: ../blob/main/openapi/mise.toml
 [pubspec.yaml]: ../blob/main/pubspec.yaml
@@ -119,6 +131,9 @@ OpenAPI を使わない場合は、次を削除してください。
 [.gitattributes]: ../blob/main/.gitattributes
 [.gitignore]: ../blob/main/.gitignore
 [.github/workflows/wc-check-openapi.yaml]: ../blob/main/.github/workflows/wc-check-openapi.yaml
+[.github/workflows/wc-report-openapi-diff.yaml]: ../blob/main/.github/workflows/wc-report-openapi-diff.yaml
+[scripts/report-openapi-diff.sh]: ../blob/main/scripts/report-openapi-diff.sh
+[docs/CI.md]: ../blob/main/docs/CI.md
 [.github/workflows/check-pr.yaml]: ../blob/main/.github/workflows/check-pr.yaml
 [.github/workflows/merge-queue.yaml]: ../blob/main/.github/workflows/merge-queue.yaml
 [.github/workflows/wc-changes.yml]: ../blob/main/.github/workflows/wc-changes.yml

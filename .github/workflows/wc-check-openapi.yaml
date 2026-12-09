@@ -24,7 +24,7 @@ jobs:
       # https://github.com/jdx/mise-action
       # キャッシュを使うと、前のステップで入れた Flutter も別のキーで保存されるため、使わない
       - name: Install OpenAPI Generator
-        uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           working_directory: openapi
           install_args: "java aqua:OpenAPITools/openapi-generator"
