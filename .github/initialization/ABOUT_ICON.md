@@ -32,15 +32,13 @@ labels: initialization
 
 ## アイコンの生成
 
-[flutter_launcher_icons]はワークスペースの依存に含めていません。アイコンを生成するときだけ、`dart pub global`でインストールして実行します。
+[flutter_launcher_icons]はワークスペースの依存に含めていません。ワークスペースの外にある`tools/launcher_icons/`から実行します。間接依存のバージョンも、`tools/launcher_icons/pubspec.lock`で固定しています。
 
 1. `apps/app/assets/launcher_icon/`にある環境ごとの画像を差し替えます。ファイル名を変えるときは、`apps/app/flutter_launcher_icons-*.yaml`の`image_path`と`adaptive_icon_foreground`も直します。
 2. リポジトリのルートで、次のコマンドを実行します。`apps/app/flutter_launcher_icons-*.yaml`ごとに、各環境のアイコンが生成されます。
 
    ```shell
-   mise exec -- dart pub global activate flutter_launcher_icons 0.14.4
-   cd apps/app
-   mise exec -- dart pub global run flutter_launcher_icons
+   mise run gen:launcher_icons
    ```
 
 3. 生成されたAndroidとiOSのファイルをコミットします。

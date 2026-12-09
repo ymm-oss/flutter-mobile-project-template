@@ -32,6 +32,14 @@ run = [
 description = "Start the mock server that returns examples from an OpenAPI spec."
 run = 'dart run internal_mock_server:server'
 
+[tasks."gen:launcher_icons"]
+description = "Generate the launcher icons of each flavor in apps/app with flutter_launcher_icons."
+dir = "{{config_root}}/apps/app"
+run = [
+  'dart pub get --directory ../../tools/launcher_icons',
+  'dart run ../../tools/launcher_icons/bin/generate.dart',
+]
+
 [tasks.cspell]
 description = "Run cspell to check spelling."
 run = [

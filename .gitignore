@@ -1,5 +1,6 @@
 # Flutter/Dart/Pub related
 /.dart_tool/*
+/tools/launcher_icons/.dart_tool/
 /.flutter-plugins
 /.flutter-plugins-dependencies
 /build/
