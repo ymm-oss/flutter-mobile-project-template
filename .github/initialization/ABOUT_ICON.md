@@ -41,7 +41,9 @@ labels: initialization
    mise run gen:launcher_icons
    ```
 
-3. 生成されたAndroidとiOSのファイルをコミットします。
+3. 生成された次のファイルをコミットします。`<環境>`は`dev`、`stg`、`prd`です。
+   - Android: `apps/app/android/app/src/<環境>/res/`
+   - iOS: `apps/app/ios/Runner/Assets.xcassets/AppIcon-<環境>.appiconset/`
 
 <!-- Links -->
 
