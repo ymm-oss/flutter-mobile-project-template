@@ -26,6 +26,7 @@ jobs:
           sparse-checkout: |
             pubspec.lock
             bun.lock
+            tools/launcher_icons/pubspec.lock
             osv-scanner.toml
           sparse-checkout-cone-mode: false
 
@@ -41,7 +42,12 @@ jobs:
         run: |
           scan() {
             status=0
-            osv-scanner scan source --format json -L "$1/pubspec.lock" -L "$1/bun.lock" > "$2" || status=$?
+            args=(-L "$1/pubspec.lock" -L "$1/bun.lock")
+            # osv-scanner は -L のファイルがないと止まるため、ベースにまだないファイルは渡さない。
+            if [ -f "$1/tools/launcher_icons/pubspec.lock" ]; then
+              args+=(-L "$1/tools/launcher_icons/pubspec.lock")
+            fi
+            osv-scanner scan source --format json "${args[@]}" > "$2" || status=$?
             if [ "$status" -gt 1 ]; then
               exit "$status"
             fi
