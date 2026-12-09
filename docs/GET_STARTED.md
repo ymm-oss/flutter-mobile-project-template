@@ -100,6 +100,8 @@ scripts/sync-ai-skills.sh
 
 AI が常に守る規約は、ルートの [AGENTS.md] に書いています。公式スキルとこのリポジトリの決まりが異なる場合は、[AGENTS.md] と [アーキテクチャ] を優先してください。
 
+Claude Code と Codex では、mise タスクの出力を短くするため、環境変数 `MISE_TASK_OUTPUT=summary` を設定しています。Claude Code は `.claude/settings.json` の `env.MISE_TASK_OUTPUT`、Codex は `.codex/config.toml` の `shell_environment_policy.set` で指定しています。これにより、成功したタスクの出力は 1 行になり、失敗したタスクの出力は表示されます。なお、Codex は信頼したプロジェクトでのみ `.codex/config.toml` を読み込みます。AI がこの出力をどう読むかは [AGENTS.md] を参照してください。
+
 ## ワークスペースの設定
 
 ### `<workspace-name>.code-workspace` ファイルの作成
