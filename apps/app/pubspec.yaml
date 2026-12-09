@@ -62,7 +62,3 @@ flutter:
 
   assets:
     - assets/yumemi_logo.png
-
-flutter_launcher_icons:
-  android: true
-  ios: true
