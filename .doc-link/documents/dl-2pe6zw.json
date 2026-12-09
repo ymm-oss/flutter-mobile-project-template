@@ -1,13 +1,19 @@
 {
   "applied_hash": "36f4bc554917edcc075973491a58bd95344b75153000d877387ad9f02f53215c",
-  "content_hash": "",
+  "content_hash": "36f4bc554917edcc075973491a58bd95344b75153000d877387ad9f02f53215c",
   "doc_link_id": "dl-2pe6zw",
-  "keywords": [],
+  "keywords": [
+    "GitHub Copilot",
+    "生成 AI",
+    "リスク",
+    "コーディング支援",
+    "スキル"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/COPILOT.md",
-  "purpose": "",
+  "purpose": "GitHub Copilot の利用",
   "references": [],
   "sections": [
     {
@@ -83,7 +89,15 @@
       "section_id": "dl-98fyyr"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "生成 AI のリスク",
+    "Copilot 固有のリスク",
+    "Copilot の使い方",
+    "プロジェクト内スキル",
+    "参考資料"
+  ],
+  "tasks": [
+    "GitHub Copilot の利用"
+  ],
   "title": "GitHub Copilot"
 }

@@ -1,20 +1,38 @@
 {
-  "applied_hash": "d803d23731fc01eb4f656cd9a0c3d68c3dbeb8bda26f047f3e8b956b792390e6",
-  "content_hash": "",
+  "applied_hash": "d3ee553d1952a7f85e1b20435ccee92853008a9e56b28e8a50a9b72670133d2b",
+  "content_hash": "d3ee553d1952a7f85e1b20435ccee92853008a9e56b28e8a50a9b72670133d2b",
   "doc_link_id": "dl-6eka72",
-  "keywords": [],
+  "keywords": [
+    "モックサーバー",
+    "OpenAPI",
+    "応答",
+    "管理画面",
+    "プロファイル"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/MOCK_SERVER.md",
-  "purpose": "",
+  "purpose": "モックサーバーの利用",
   "references": [],
   "sections": [
+    {
+      "content_hash": "41345da19662d2f4c0e24a1964673f70bf82f8996ec6d7315debd9b7fe3017f3",
+      "heading": "管理画面",
+      "position": 4,
+      "section_id": "dl-7y4562"
+    },
     {
       "content_hash": "4f6d780331279ab1ed09b0779423adaed384bc29306ab84d736b8d80d9e1102a",
       "heading": "応答",
       "position": 3,
       "section_id": "dl-6cpfhf"
+    },
+    {
+      "content_hash": "51be319b28d1a7e27b8c37010d5315e180f7ac290a4a30d3a2b6bd6fde37f497",
+      "heading": "operation タブ",
+      "position": 5,
+      "section_id": "dl-fh2zss"
     },
     {
       "content_hash": "5b7a7dd2b71d9357746be81b48ff7d446a52fb260330786bbeecfc5ef2f8d2d1",
@@ -23,25 +41,51 @@
       "section_id": "dl-0mt5yx"
     },
     {
+      "content_hash": "5ebc1d42659b5c2c771a09c712610560e40fc1a2f3cbddf662858fc416572c2b",
+      "heading": "モックサーバー",
+      "position": 0,
+      "section_id": "dl-9zvya9"
+    },
+    {
+      "content_hash": "6c5b413a9f7436df1f77239192f8fee805c6c57799226ed22daf277129d6de0b",
+      "heading": "アプリへの組み込み",
+      "position": 9,
+      "section_id": "dl-acnpsc"
+    },
+    {
       "content_hash": "7ccba84b76419266816ac893eed4ad069ac5566259158de070f323e03571ce0e",
       "heading": "起動",
       "position": 1,
       "section_id": "dl-kdq24s"
     },
     {
-      "content_hash": "7ffcea31c63bccf3622b8b394c6cf22165fd3f6e1afbd51a0abaa6b79f5ad994",
-      "heading": "管理画面",
-      "position": 4,
-      "section_id": "dl-7y4562"
+      "content_hash": "c7af5b5df8580d082ed68e0d4045ebda41df20e53eb99cf5244d83b768efc4c0",
+      "heading": "管理画面とパスが重なったとき",
+      "position": 8,
+      "section_id": "dl-4a2pr4"
     },
     {
-      "content_hash": "ff71c48eb1f000cca7f7cc8508db378fbc719d868e32625d4d4ee34bbfdb997a",
-      "heading": "モックサーバー",
-      "position": 0,
-      "section_id": "dl-9zvya9"
+      "content_hash": "d8028f7a25241034e04bd1fbc95e17a7b51b405fe5799f051d79c408dd1c4575",
+      "heading": "通信タブ",
+      "position": 7,
+      "section_id": "dl-k1abza"
+    },
+    {
+      "content_hash": "fb4a7a14fb66595bde310c5fa6dd2b8949a71863e301b3db64de6e60d5b63009",
+      "heading": "プロファイル",
+      "position": 6,
+      "section_id": "dl-q8j58z"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "モックサーバーの起動",
+    "アプリからの接続",
+    "応答の設定",
+    "管理画面",
+    "アプリへの組み込み"
+  ],
+  "tasks": [
+    "モックサーバーの利用"
+  ],
   "title": "モックサーバー"
 }

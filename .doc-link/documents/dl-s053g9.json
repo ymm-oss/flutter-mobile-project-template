@@ -1,13 +1,19 @@
 {
-  "applied_hash": "00c0b9209f78686cecd0d7c6ec5eefe41e8cd32be4558a0cf0c5f03668a7e04d",
-  "content_hash": "",
+  "applied_hash": "10d9e921c62f1e1e23ea2a515d833383a69f912ecbe6544b019a24eeb09928d2",
+  "content_hash": "10d9e921c62f1e1e23ea2a515d833383a69f912ecbe6544b019a24eeb09928d2",
   "doc_link_id": "dl-s053g9",
-  "keywords": [],
+  "keywords": [
+    "Flutter",
+    "IDE",
+    "mise",
+    "SDK",
+    "ワークスペース"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/GET_STARTED.md",
-  "purpose": "",
+  "purpose": "開発環境の初期設定",
   "references": [],
   "sections": [
     {
@@ -17,16 +23,16 @@
       "section_id": "dl-ag96e9"
     },
     {
-      "content_hash": "1d95931819bb4027c9aed0e507f7d5ccb10f64254380fffe82873a6e91747cfe",
-      "heading": "はじめに",
-      "position": 0,
-      "section_id": "dl-gf6767"
-    },
-    {
       "content_hash": "231c83e65fa19ee72590e86f65dce493803b7da0c0416a6dc38d368f2e4f8ead",
       "heading": "IDE バージョン",
       "position": 1,
       "section_id": "dl-g4e7d8"
+    },
+    {
+      "content_hash": "2e6daecc1c44304d9fee06aa93bc327507b74c9a62f39bd6a99e5df77cd1b81f",
+      "heading": "AI コーディングツール",
+      "position": 8,
+      "section_id": "dl-1b0vxe"
     },
     {
       "content_hash": "3a8cdfab7c3cd325fddfae9c66f77e09f00cdf9364ff1ea4c7ab7873cbaf5942",
@@ -35,10 +41,10 @@
       "section_id": "dl-ty5092"
     },
     {
-      "content_hash": "695ccc8313918acc5b18214d78440dbc3a8d925dc343f5cdd925b790f1864207",
-      "heading": "AI コーディングツール",
-      "position": 8,
-      "section_id": "dl-1b0vxe"
+      "content_hash": "4411728abf9af24ada0b397065b187b9aef216a1d1a7e20061bf715bf72aba53",
+      "heading": "はじめに",
+      "position": 0,
+      "section_id": "dl-gf6767"
     },
     {
       "content_hash": "725d7c1bf5a1fc9410dcba519ae0d2ff7558d3b1151bba2f7772c6e68da44f9d",
@@ -83,7 +89,15 @@
       "section_id": "dl-08v137"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "IDE のバージョン",
+    "開発前の準備",
+    "mise 管理 SDK の設定",
+    "AI コーディングツール",
+    "ワークスペースの設定"
+  ],
+  "tasks": [
+    "開発環境の初期設定"
+  ],
   "title": "はじめに"
 }

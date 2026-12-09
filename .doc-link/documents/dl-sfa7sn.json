@@ -1,13 +1,19 @@
 {
   "applied_hash": "3479eaa97b2736855a90fb67abdbeb7a4947def3021006dbd44cabb9f22576ae",
-  "content_hash": "",
+  "content_hash": "3479eaa97b2736855a90fb67abdbeb7a4947def3021006dbd44cabb9f22576ae",
   "doc_link_id": "dl-sfa7sn",
-  "keywords": [],
+  "keywords": [
+    "ドメインモデル",
+    "集約",
+    "クラス",
+    "モデリング",
+    "設計方針"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/MODELING.md",
-  "purpose": "",
+  "purpose": "ドメインモデルの設計",
   "references": [],
   "sections": [
     {
@@ -65,7 +71,15 @@
       "section_id": "dl-xc7kem"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "ドメインモデルの設計方針",
+    "集約ごとの設計",
+    "クラス設計",
+    "領域ごとの構成",
+    "モデルの責務"
+  ],
+  "tasks": [
+    "ドメインモデルの設計"
+  ],
   "title": "モデリング"
 }

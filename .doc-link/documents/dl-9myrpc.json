@@ -1,13 +1,19 @@
 {
   "applied_hash": "e477502e5d543ff668fa37ae9b54360d4baddc8d05432bd19b40b28ba4cb41dc",
-  "content_hash": "",
+  "content_hash": "e477502e5d543ff668fa37ae9b54360d4baddc8d05432bd19b40b28ba4cb41dc",
   "doc_link_id": "dl-9myrpc",
-  "keywords": [],
+  "keywords": [
+    "Git",
+    "ブランチ",
+    "命名規則",
+    "リリース",
+    "保護設定"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/BRANCH.md",
-  "purpose": "",
+  "purpose": "ブランチ運用の確認",
   "references": [],
   "sections": [
     {
@@ -65,7 +71,15 @@
       "section_id": "dl-hsh9vy"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "運用の原則",
+    "ブランチ命名",
+    "リリース戦略",
+    "例外事項",
+    "ブランチ保護"
+  ],
+  "tasks": [
+    "ブランチ運用の確認"
+  ],
   "title": "ブランチ運用ルール"
 }

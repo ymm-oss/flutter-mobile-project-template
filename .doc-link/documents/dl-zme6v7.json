@@ -1,13 +1,19 @@
 {
   "applied_hash": "38e0e063556f9fb8a003ab65156c6ab967a3297e5529d06a195f889f57ea7922",
-  "content_hash": "",
+  "content_hash": "38e0e063556f9fb8a003ab65156c6ab967a3297e5529d06a195f889f57ea7922",
   "doc_link_id": "dl-zme6v7",
-  "keywords": [],
+  "keywords": [
+    "Conventional Commits",
+    "commitlint",
+    "husky",
+    "フック",
+    "gitleaks"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/COMMIT_CONVENTION.md",
-  "purpose": "",
+  "purpose": "コミットの書式と検査の確認",
   "references": [],
   "sections": [
     {
@@ -65,7 +71,15 @@
       "section_id": "dl-x13x4j"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "コミットメッセージの書式",
+    "記述例",
+    "コミットフック",
+    "スペル検査",
+    "秘密情報の検査"
+  ],
+  "tasks": [
+    "コミットの書式と検査の確認"
+  ],
   "title": "コミットメッセージ規約"
 }

@@ -1,68 +1,86 @@
 {
-  "applied_hash": "05749a1f7ba7f00c06478ced0f67fa5434f7734bf4a02a68566b4d9b5a9b7f34",
-  "content_hash": "",
+  "applied_hash": "c808c17c8b7f5dd8a2a7439f2bdae0855d83de054970cbb55cb8171cbbd2b2fe",
+  "content_hash": "c808c17c8b7f5dd8a2a7439f2bdae0855d83de054970cbb55cb8171cbbd2b2fe",
   "doc_link_id": "dl-jc9nes",
-  "keywords": [],
+  "keywords": [
+    "Marionette",
+    "Dart MCP",
+    "DTD",
+    "Flutter Driver",
+    "MCP"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/SETUP_MCP_SERVER.md",
-  "purpose": "",
+  "purpose": "MCP Server のセットアップ",
   "references": [],
   "sections": [
     {
-      "content_hash": "0b92c07d89e2e583595a3a72312458c0ab2965628c3ab05dc794b31189cabc2d",
-      "heading": "コミュニケーションのベストプラクティス",
-      "position": 6,
-      "section_id": "dl-h9ebhs"
-    },
-    {
-      "content_hash": "10f7ae426b04e84a50b22039e5d31a057b69898d6696c2c40fb61715008f6264",
-      "heading": "アプリの起動",
-      "position": 17,
-      "section_id": "dl-zqpwyx"
-    },
-    {
-      "content_hash": "1df41e5de465a94614853c63c0ce8ee883fd696b97ea9973535b676cdb26df73",
-      "heading": "git MCP Server 概要",
-      "position": 12,
-      "section_id": "dl-pmwpdj"
-    },
-    {
-      "content_hash": "1e11247e5842a3d074d85c6c818ee6ecd2c40daff27baee397d3351c170178a9",
+      "content_hash": "0af8353155d2fa9ebce5ce50200c4bc125bd8de02813db43fbac5a465394d618",
       "heading": "概要",
       "position": 1,
       "section_id": "dl-x4dwyg"
     },
     {
-      "content_hash": "23900c58e73ac14632d31ca6fb0e96124e8ebf526b66a4efe36df577f5b9c167",
-      "heading": "Model Context Protocol (MCP) Server",
-      "position": 0,
-      "section_id": "dl-05ejv3"
+      "content_hash": "0b92c07d89e2e583595a3a72312458c0ab2965628c3ab05dc794b31189cabc2d",
+      "heading": "コミュニケーションのベストプラクティス",
+      "position": 5,
+      "section_id": "dl-h9ebhs"
     },
     {
-      "content_hash": "27319d29b85553cadb7920b8e163c25a9e979be32fa975c4b93bafb8fb9831f0",
+      "content_hash": "10f7ae426b04e84a50b22039e5d31a057b69898d6696c2c40fb61715008f6264",
+      "heading": "アプリの起動",
+      "position": 9,
+      "section_id": "dl-zqpwyx"
+    },
+    {
+      "content_hash": "1196dece24b2b405f9f376f017d258538d49373723cb90c685e2b56d4fe5b012",
+      "heading": "利用上の注意点",
+      "position": 3,
+      "section_id": "dl-jhbfzh"
+    },
+    {
+      "content_hash": "260e5402285d3cc7e55913676fcaac047fd0b85472c559d96ec51285b9da4d09",
+      "heading": "Dart and Flutter MCP Server 概要",
+      "position": 12,
+      "section_id": "dl-nh7hm0"
+    },
+    {
+      "content_hash": "32c3954b02bbc93d59e7337fafa4501124dac2e6f5e2570ec34381ad4c480f42",
       "heading": "Marionette MCP Server",
-      "position": 14,
+      "position": 6,
       "section_id": "dl-rgt9f8"
     },
     {
-      "content_hash": "2ae2b2ec947b8afb6fc01f09004d255eeb4797b1f76fd484224098b7b96e0409",
-      "heading": "前提条件",
-      "position": 2,
-      "section_id": "dl-twkp3c"
-    },
-    {
-      "content_hash": "335e5a4d4eb62bec50068eaf537addd00bed4768b317d3127dc46bcf8e28c611",
-      "heading": "git MCP Server 有効化",
-      "position": 13,
-      "section_id": "dl-21k6sk"
+      "content_hash": "35c390c834c16b0e10041316995a2c6912d08346ea9035a022f960d01199269c",
+      "heading": "Marionette MCP との使い分け",
+      "position": 16,
+      "section_id": "dl-vs5dgq"
     },
     {
       "content_hash": "3eae6420689ad86a5d5173d08ca3dd0eb6db016a9116a8e8ed3247135e48315e",
       "heading": "Bindingの制約",
-      "position": 18,
+      "position": 10,
       "section_id": "dl-f6vytj"
+    },
+    {
+      "content_hash": "4398d4f7770753377f19be4a7f0b2aaa9584ed7e9a6c407ce2326d242301b6f3",
+      "heading": "Dart and Flutter MCP Server",
+      "position": 11,
+      "section_id": "dl-h19rgb"
+    },
+    {
+      "content_hash": "4e1f8a5eb1cabfa2c1c10adc5907749f40fee326e7c1525773dcf3028a1af1ee",
+      "heading": "参考",
+      "position": 17,
+      "section_id": "dl-6j065f"
+    },
+    {
+      "content_hash": "57c48aee222a436f0c362b9a09c473acd9c741c5ee6c7a9ebaaf04dd7df5c9b6",
+      "heading": "実行中のアプリへの接続",
+      "position": 14,
+      "section_id": "dl-k1s1wh"
     },
     {
       "content_hash": "5b43b90d803d9be3604029379b0c22771a8d505b94477645ae5b7041aacffe4c",
@@ -71,67 +89,51 @@
       "section_id": "dl-y8s3q7"
     },
     {
-      "content_hash": "70d0ae08924ecc6679320044d20390d71fdb8a1794c5e7ba262a378c75c56d11",
-      "heading": "利用上の注意点",
-      "position": 3,
-      "section_id": "dl-jhbfzh"
+      "content_hash": "6dd93e42baa95a33f87d0fefbf81e5e478610a277d653980cdeff8267a6d8001",
+      "heading": "Model Context Protocol (MCP) Server",
+      "position": 0,
+      "section_id": "dl-05ejv3"
     },
     {
-      "content_hash": "774bd7c3abf6b29c0f34d870a271765bf4aeabbd343dc0605866e41c87752a76",
-      "heading": "git Model Context Protocol (MCP) Server",
-      "position": 11,
-      "section_id": "dl-1wf7zm"
-    },
-    {
-      "content_hash": "8575eec0087700eeaea8854173817ab09d7b57af2841664984d0c3c3f6beecfc",
-      "heading": "GitHub MCP Server 概要",
-      "position": 8,
-      "section_id": "dl-y03gw5"
-    },
-    {
-      "content_hash": "aa2d71c0e31cc0b9210cf433c14930d6e8bd329449856ce566d7f2c691b544cb",
-      "heading": "PR の作成",
-      "position": 10,
-      "section_id": "dl-84pkvd"
-    },
-    {
-      "content_hash": "b0f98816568b08c7f4570464712f261be3fb9bacb62b7fb6361eef4f09327943",
-      "heading": "GitHub MCP Server 有効化",
-      "position": 9,
-      "section_id": "dl-k1zvgb"
-    },
-    {
-      "content_hash": "c17492b043a9a6359ce7aa00adb1b2dca941d6974017edbe7ab6ecdf45f9ddc9",
-      "heading": "GitHub Model Context Protocol (MCP) Server",
-      "position": 7,
-      "section_id": "dl-wjfgmp"
-    },
-    {
-      "content_hash": "c19ccb5d8ef28dab0caf242b8a3b0ddfdf6c068615c40d8c85df9a4e5616d519",
+      "content_hash": "8a5f09b422b3cfa29724cb1087b770a2e5416cf504e708a8b1cdc4691452342f",
       "heading": "Marionette MCP Server 概要",
-      "position": 15,
+      "position": 7,
       "section_id": "dl-hkafkq"
     },
     {
-      "content_hash": "c665c9e48a33c1e59e98b6f5276d79a827c4796c968d4c4cabe7fda3bc94bcd3",
-      "heading": "参考",
-      "position": 19,
-      "section_id": "dl-6j065f"
+      "content_hash": "9ab7cfdc4805a8ca48e36ebb01faaeb1dd517b2158a4fd25d3c6cad33c431992",
+      "heading": "Dart and Flutter MCP Server 有効化",
+      "position": 13,
+      "section_id": "dl-yctn52"
     },
     {
-      "content_hash": "ca7d997ff60fde56f4130d8a4a65fc0bac833e7e8087cdd95a200b035295287d",
+      "content_hash": "c176467fd050068c0d175fa71df505020710b7aa05e176480e1367275a502e9c",
       "heading": "セットアップ",
-      "position": 16,
+      "position": 8,
       "section_id": "dl-rwstwk"
     },
     {
-      "content_hash": "d966ad37c540b427523ae161717fb60d8ecca31facb64abf11727e3b038b639c",
-      "heading": "権限の制限",
-      "position": 5,
-      "section_id": "dl-e93pzh"
+      "content_hash": "dd2f5674ddcc2d0f46df85e05b480654b0b10a1408accb05aea48e6c819e68ff",
+      "heading": "前提条件",
+      "position": 2,
+      "section_id": "dl-twkp3c"
+    },
+    {
+      "content_hash": "f6e127cd5e8b6379ea7dc29c5913eaaf61084d2a09437aaa9a65dbe7a1881de9",
+      "heading": "Flutter Driver の制約",
+      "position": 15,
+      "section_id": "dl-kwbb82"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "クライアントの設定と前提条件",
+    "Marionette MCP の利用",
+    "Dart and Flutter MCP Server の利用",
+    "実行中のアプリへの接続",
+    "Flutter Driver の制約"
+  ],
+  "tasks": [
+    "MCP Server のセットアップ"
+  ],
   "title": "Model Context Protocol (MCP) Server"
 }

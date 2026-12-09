@@ -1,13 +1,19 @@
 {
   "applied_hash": "373bc90b3c8eb195146ee751e5ee5cc5b873e9ead8951657a865309af808d7c4",
-  "content_hash": "",
+  "content_hash": "373bc90b3c8eb195146ee751e5ee5cc5b873e9ead8951657a865309af808d7c4",
   "doc_link_id": "dl-j03r85",
-  "keywords": [],
+  "keywords": [
+    "PR",
+    "プルリクエスト",
+    "リベース",
+    "レビュー",
+    "運用方針"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/PR_GUIDELINES.md",
-  "purpose": "",
+  "purpose": "プルリクエストの運用",
   "references": [],
   "sections": [
     {
@@ -83,7 +89,15 @@
       "section_id": "dl-mwpgmz"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "運用の背景",
+    "運用の目的",
+    "基本方針",
+    "運用例",
+    "リベース検出の自動化"
+  ],
+  "tasks": [
+    "プルリクエストの運用"
+  ],
   "title": "プルリクエストの運用方針について"
 }

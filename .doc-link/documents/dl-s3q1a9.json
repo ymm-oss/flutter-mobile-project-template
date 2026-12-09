@@ -1,13 +1,19 @@
 {
   "applied_hash": "1d40940c8d4b6d31479ad4c98d0ce49283c6b02abecf059734cee365efb109a6",
-  "content_hash": "",
+  "content_hash": "1d40940c8d4b6d31479ad4c98d0ce49283c6b02abecf059734cee365efb109a6",
   "doc_link_id": "dl-s3q1a9",
-  "keywords": [],
+  "keywords": [
+    "docs-query",
+    "docs-build-index",
+    "doc-db",
+    "ToC",
+    "DLID"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/DOC_TOOLS.md",
-  "purpose": "",
+  "purpose": "文書の検索と索引構築",
   "references": [],
   "sections": [
     {
@@ -35,7 +41,15 @@
       "section_id": "dl-vhnhqe"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "Python のセットアップ",
+    "検索と構築の操作",
+    "ToC と doc-db の選択",
+    "DLID と参照リンクの管理",
+    "更新時の検証"
+  ],
+  "tasks": [
+    "文書の検索と索引構築"
+  ],
   "title": "文書検索と索引構築"
 }

@@ -1,13 +1,19 @@
 {
   "applied_hash": "b4b73a3d811b2f42f8392d1234047528e9613e02a1c7af4346bd74f63b7be405",
-  "content_hash": "",
+  "content_hash": "b4b73a3d811b2f42f8392d1234047528e9613e02a1c7af4346bd74f63b7be405",
   "doc_link_id": "dl-w8v1vp",
-  "keywords": [],
+  "keywords": [
+    "CSpell",
+    "スペルチェック",
+    "辞書",
+    "CI",
+    "VS Code"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/SPELL_CHECK.md",
-  "purpose": "",
+  "purpose": "スペルチェックの運用",
   "references": [],
   "sections": [
     {
@@ -47,7 +53,15 @@
       "section_id": "dl-1t263c"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "CSpell の設定",
+    "カスタム辞書",
+    "CI での検査",
+    "手元での検査",
+    "VS Code 拡張機能"
+  ],
+  "tasks": [
+    "スペルチェックの運用"
+  ],
   "title": "スペルチェック運用ルール"
 }

@@ -1,13 +1,19 @@
 {
-  "applied_hash": "76af303033f53ead3f8396e1c6ec55c2ea3151c71d1070905aa00a4b358cca15",
-  "content_hash": "",
+  "applied_hash": "5e713fe134806609c916e58e5fd5008d09a53fda2cc711d60591aeab677a3572",
+  "content_hash": "5e713fe134806609c916e58e5fd5008d09a53fda2cc711d60591aeab677a3572",
   "doc_link_id": "dl-wkckzn",
-  "keywords": [],
+  "keywords": [
+    "Flutter",
+    "依存方向",
+    "レイヤー",
+    "Composition Root",
+    "ドメイン"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/ARCHITECTURE.md",
-  "purpose": "",
+  "purpose": "アプリ構造と依存方向の把握",
   "references": [],
   "sections": [
     {
@@ -35,6 +41,12 @@
       "section_id": "dl-f2bchg"
     },
     {
+      "content_hash": "5a812e7ff4b1226e827f4bfe8b73eb546f12b4878af857f7144ea7a82d424466",
+      "heading": "レイヤー・パッケージ構造",
+      "position": 2,
+      "section_id": "dl-x88gm0"
+    },
+    {
       "content_hash": "68e194806dfdb2e1a7ccf198539d51078e5cac74022e76ab02d74a9b8626e2bc",
       "heading": "Domain Layer",
       "position": 15,
@@ -53,19 +65,13 @@
       "section_id": "dl-9jdt7z"
     },
     {
-      "content_hash": "b4d12dd08907c64ebdfa85f5623e5302d7f1c65f427222dc51d2b2b7226049e5",
-      "heading": "レイヤー・パッケージ構造",
-      "position": 2,
-      "section_id": "dl-x88gm0"
-    },
-    {
       "content_hash": "b6f38596d04303ef1d54b4c37ef006b06bd0107e90c73704edef6f67547aafd0",
       "heading": "実装例",
       "position": 8,
       "section_id": "dl-1jf72r"
     },
     {
-      "content_hash": "c97922883fd8cb28e5951bb3ce14f6f70033792bc1569a18b50eea92cb516522",
+      "content_hash": "c01cfc3a9911a344d32d2e348b7c52e10a1f3a75db5a7f21b2a99bd7f6a86ef0",
       "heading": "アーキテクチャ",
       "position": 0,
       "section_id": "dl-z36ztw"
@@ -113,7 +119,15 @@
       "section_id": "dl-rpp2ep"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "ディレクトリ構成",
+    "レイヤーの境界",
+    "依存方向",
+    "Composition Root",
+    "例外処理"
+  ],
+  "tasks": [
+    "アプリ構造と依存方向の把握"
+  ],
   "title": "アーキテクチャ"
 }

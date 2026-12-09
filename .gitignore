@@ -16,9 +16,15 @@
 # dependencies (bun install)
 node_modules
 
-# Documentation tool runtime (venv, doc-db and work files).
+# Documentation tool runtime (venv and work files).
 /.doc-link/local/
 /.doc-link/scripts/**/__pycache__/
+
+# Profiles of the mock server saved from its admin page (docs/MOCK_SERVER.md).
+/openapi/*/mock_profiles/local/
+
+# Per-developer MCP config (copy from .mcp.sample.json)
+ /.mcp.json
 
 # Git worktrees that Claude Code creates for parallel sessions
 .claude/worktrees/

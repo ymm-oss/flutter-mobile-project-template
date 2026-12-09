@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "marionette": {
+      "command": "mise",
+      "args": [
+        "exec",
+        "--",
+        "dart",
+        "run",
+        "marionette_mcp"
+      ]
+    },
+    "dart": {
+      "command": "mise",
+      "args": [
+        "exec",
+        "--",
+        "dart",
+        "mcp-server",
+        "--disable",
+        "pub"
+      ]
+    }
+  }
+}
