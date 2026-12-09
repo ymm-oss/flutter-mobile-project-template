@@ -19,7 +19,7 @@
 
 ## 他人の PR を手元で実行する前の手順
 
-他人の PR とは、作成者（`author`）が `gh` のログインユーザー（`gh api user --jq .login`）以外の PR で、Dependabot などの bot の PR も含みます。`mise bs`、コード生成、テスト、ビルドなどで他人の PR のコードや依存を手元で動かすと、悪意のある処理も動いてしまいます。そのため、AI は次の手順に従います。
+他人の PR とは、作成者（`author`）が `gh` のログインユーザー（`gh api user --jq .login`）以外の PR で、Dependabot などの bot の PR も含みます。依存の取得（`mise bs` など）、コード生成、解析、フォーマット、テスト、ビルドなどでは、他人の PR の依存、スクリプト、`mise.toml` が手元で実行され、悪意のある処理も動いてしまいます。そのため、AI は次の手順に従います。
 
 1. ユーザーから依頼されたときだけ実行します。`pr-review` スキルでのレビュー依頼も、実行の依頼に含めます。
 2. `gh pr checks <PR 番号>` で `changes`、`check-vulnerabilities`、`check-secrets`、`check-actions-security` を確かめます。実行されたジョブは `changes / changes` や `check-secrets / check-secrets` のように表示されることがあります。`check-vulnerabilities` と `check-actions-security` は、対象ファイルに変更がないときだけでなく、`changes` が失敗したときも `skipping` になります。そのため、`changes` が `pass` で、残りの 3 つが `pass` か `skipping` のときだけ次へ進みます。`fail` や `pending` があるか、4 つのどれかが一覧にないとき（CI が動いていない場合も含む）は実行せず、通っていない検査や一覧にない検査をユーザーに伝えます。
