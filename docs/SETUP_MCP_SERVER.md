@@ -22,10 +22,11 @@ MCPサーバーは、特定のドメインやサービス（Flutterアプリの�
 > [!Note]
 > Claude Code で使用されることを想定しています。
 
-1. プロジェクトの要件に応じ、有効化する MCP Server を選定し、以後の作業を実施する
-2. [.mcp.sample.json] をリポジトリのルートに `.mcp.json` としてコピーし、使わない MCP Server を消す。`.mcp.json` は gitignore しているため、各自の設定はコミットされない
-3. 後述する各種 MCP Server のセットアップを実施する
-4. Claude Code を起動し直す。`.mcp.json` の MCP Server を使ってよいか確認されたら承認する。接続の状態は `/mcp` で確かめられる
+1. `mise bs` を実行する。先に MCP Server を起動すると `.dart_tool/package_config.json` が作られるため、`mise run check` などで bootstrap が飛ばされ、husky のフックなど一部の依存が入らないままになる
+2. プロジェクトの要件に応じ、有効化する MCP Server を選定し、以後の作業を実施する
+3. [.mcp.sample.json] をリポジトリのルートに `.mcp.json` としてコピーし、使わない MCP Server を消す。`.mcp.json` は gitignore しているため、各自の設定はコミットされない
+4. 後述する各種 MCP Server のセットアップを実施する
+5. Claude Code を起動し直す。`.mcp.json` の MCP Server を使ってよいか確認されたら承認する。接続の状態は `/mcp` で確かめられる
 
 Cursor を使う場合は、`.mcp.json` と同じ内容を `.cursor/mcp.json` に書いてください。
 
@@ -57,13 +58,11 @@ Releaseビルドや自動回帰テストの代替には使用しません。再�
 
 ### セットアップ
 
-1. MCP Serverをインストールする。
+[前提条件](#前提条件)のとおり `.mcp.json` を用意し、`marionette` を残してください。
 
-   ```shell
-   mise exec -- dart pub global activate marionette_mcp 0.7.0
-   ```
+MCP Server の `marionette_mcp` は、ルートの `pubspec.yaml` の `dev_dependencies` にあります。`mise run bootstrap` で入るため、追加のインストールは不要です。`.mcp.json` の `dart run marionette_mcp` は、リポジトリの外で実行すると `marionette_mcp` を見つけられません。
 
-2. [前提条件](#前提条件)のとおり`.mcp.json`を用意し、`marionette`を残す。
+`marionette_mcp` と `marionette_flutter`（`apps/app` と `apps/catalog`）は、パッチまで同じバージョンにしてください。`connect` のときにバージョンが完全に一致するかを確かめ、違うと接続できません。片方のバージョンを変えるときは、ルートの `pubspec.yaml` とアプリの `pubspec.yaml` の両方を変え、`pubspec.lock` でも 2 つが同じバージョンになっていることを確かめてください。
 
 ### アプリの起動
 
