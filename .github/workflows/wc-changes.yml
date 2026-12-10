@@ -134,6 +134,7 @@ jobs:
             vulnerabilities:
               - "pubspec.lock"
               - "bun.lock"
+              - "tools/launcher_icons/pubspec.lock"
               - "osv-scanner.toml"
               - ".github/workflows/wc-check-vulnerabilities.yaml"
               - "mise.toml"
