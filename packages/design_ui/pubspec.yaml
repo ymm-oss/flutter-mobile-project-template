@@ -12,10 +12,10 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  flutter_gen_runner: ^5.15.0
+  flutter_gen_runner: ^5.15.1
   internal_design_theme:
     path: ../design_theme
-  slang: ^4.19.2
+  slang: ^4.19.3
   slang_flutter: ^4.19.0
 
 dev_dependencies:
