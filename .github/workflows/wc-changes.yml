@@ -15,6 +15,8 @@ on:
         value: ${{ jobs.changes.outputs.markdown }}
       openapi:
         value: ${{ jobs.changes.outputs.openapi }}
+      openapi_diff:
+        value: ${{ jobs.changes.outputs.openapi_diff }}
       src:
         value: ${{ jobs.changes.outputs.src }}
       spell:
@@ -38,6 +40,7 @@ jobs:
       gen: ${{ steps.filter.outputs.gen }}
       markdown: ${{ steps.filter.outputs.markdown }}
       openapi: ${{ steps.filter.outputs.openapi }}
+      openapi_diff: ${{ steps.filter.outputs.openapi_diff }}
       src: ${{ steps.filter.outputs.src }}
       spell: ${{ steps.filter.outputs.spell }}
       ai_skills: ${{ steps.filter.outputs.ai_skills }}
@@ -99,6 +102,11 @@ jobs:
               - "layers.yaml"
               - "tools/layer_lint/**"
               - ".github/actions/setup-application-runtime/**"
+            # 仕様書の変更を PR にコメントする。仕様書から別のファイルを $ref で参照していても拾えるよう、openapi の下を広く見る
+            openapi_diff:
+              - "openapi/**"
+              - "scripts/report-openapi-diff.sh"
+              - ".github/workflows/wc-report-openapi-diff.yaml"
             src:
               - "**.dart"
               - "**.yaml"
@@ -132,6 +140,7 @@ jobs:
               - "pubspec.lock"
               - "tools/layer_lint/pubspec.lock"
               - "bun.lock"
+              - "tools/launcher_icons/pubspec.lock"
               - "osv-scanner.toml"
               - ".github/workflows/wc-check-vulnerabilities.yaml"
               - "mise.toml"

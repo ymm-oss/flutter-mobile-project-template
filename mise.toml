@@ -53,6 +53,14 @@ description = "Start the mock server that returns examples from an OpenAPI spec.
 raw = true
 run = 'dart run internal_mock_server:server'
 
+[tasks."gen:launcher_icons"]
+description = "Generate the launcher icons of each flavor in apps/app with flutter_launcher_icons."
+dir = "{{config_root}}/apps/app"
+run = [
+  'dart pub get --directory ../../tools/launcher_icons',
+  'dart run ../../tools/launcher_icons/bin/generate.dart',
+]
+
 [tasks.cspell]
 description = "Run cspell to check spelling."
 run = [
@@ -77,7 +85,7 @@ depends = ["bootstrap:ensure"]
 run = 'dart run melos run format --no-select'
 
 [tasks.gen]
-description = "Generate code with build_runner and slang, and update the architecture diagram."
+description = "Generate code with build_runner and slang, the spec for the embedded mock server, and the architecture diagram."
 depends = ["bootstrap:ensure"]
 run = 'dart run melos run gen --no-select'
 
@@ -115,7 +123,7 @@ depends = ["bootstrap:ensure"]
 run = 'dart run melos list --cycles'
 
 [tasks."check:debug_tree_shaking"]
-description = "Check that the release build excludes the debug features. Builds a release snapshot."
+description = "Check that the release build excludes the debug features and the embedded mock server. Builds a release snapshot."
 depends = ["bootstrap:ensure"]
 run = 'dart run melos run check:debug_tree_shaking'
 

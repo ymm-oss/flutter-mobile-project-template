@@ -123,6 +123,14 @@ layers:
     kind: directory
     diagram: false
     allow: []
+  - id: app_mock_server
+    match:
+      - "package:flutter_app/mock_server/"
+    group: app_source
+    kind: directory
+    diagram: false
+    allow:
+      - mock_server
   - id: app_entrypoint
     match:
       - "package:flutter_app/main.dart"
@@ -137,6 +145,7 @@ layers:
       - router
       - debug_impl
       - app_configuration
+      - app_mock_server
       - design_theme
       - design_ui
       - domain_model

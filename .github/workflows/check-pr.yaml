@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Mise dependencies
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "jactionlint shellcheck"
 
@@ -74,7 +74,7 @@ jobs:
 
       # https://github.com/jdx/mise-action
       - name: Install Mise dependencies
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: "zizmor"
 
@@ -160,7 +160,7 @@ jobs:
       - name: Check layer_lint and architecture diagram
         run: ./scripts/check-layer-lint.sh
 
-      - name: Check debug features are excluded from release build
+      - name: Check debug features and embedded mock server are excluded from release build
         run: dart run melos run check:debug_tree_shaking
 
   test:
@@ -203,6 +203,14 @@ jobs:
       contents: read
     needs: changes
     if: ${{ needs.changes.outputs.openapi == 'true' }}
+
+  report-openapi-diff:
+    uses: $/.github/workflows/wc-report-openapi-diff.yaml
+    permissions:
+      contents: read
+      pull-requests: write
+    needs: changes
+    if: ${{ needs.changes.outputs.openapi_diff == 'true' }}
 
   check-dependencies:
     uses: $/.github/workflows/wc-check-dependencies.yml
@@ -255,6 +263,7 @@ jobs:
       - test
       - diff-gen
       - check-openapi
+      - report-openapi-diff
       - check-dependencies
       - check-style-dprint
       - check-code-spell

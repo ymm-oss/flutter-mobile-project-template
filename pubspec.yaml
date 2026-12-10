@@ -25,17 +25,12 @@ workspace:
   - packages/utils/pagination
 
 dev_dependencies:
+  # marionette_flutter とパッチまで同じバージョンにする（docs/SETUP_MCP_SERVER.md を参照）
+  marionette_mcp: ^0.7.0
   melos: ^8.10.0
   path: ^1.9.1
   yaml: ^3.1.4
   yumemi_lints: ^4.5.1
-
-dependency_overrides:
-  # flutter_launcher_icons が cli_util ^0.4.1 に依存しており melos 8 と解決できないため上書きする
-  # https://github.com/fluttercommunity/flutter_launcher_icons/issues/675
-  cli_util: ^0.6.0
-  file: ^7.0.1
-  path: ^1.9.1
 
 melos:
   # ルートの analysis_options.yaml も update:yumemi_lints の対象にするため、ルートも melos のパッケージとして扱う。
@@ -70,7 +65,6 @@ melos:
         visibility_detector: ^0.4.0+2
       dev_dependencies:
         build_runner: ^2.16.1
-        flutter_launcher_icons: ^0.14.4
         flutter_test:
           sdk: flutter
         freezed: ^4.0.1
@@ -85,7 +79,7 @@ melos:
   scripts:
     check:debug_tree_shaking:
       description: |
-        リリースビルドにデバッグ機能が含まれていないこと（tree shaking されていること）を確認します。
+        リリースビルドにデバッグ機能と、アプリに組み込むモックサーバーが含まれていないこと（tree shaking されていること）を確認します。
         `flutter build apk --analyze-size` と同じ AOT スナップショットを生成して検査します。
       run: bash "$MELOS_ROOT_PATH/scripts/check-debug-tree-shaking.sh"
 
@@ -145,16 +139,21 @@ melos:
       run: dart format --output=none --set-exit-if-changed scripts tools
 
     gen:
-      description: build_runner、i18n、およびレイヤー図の生成コマンドを実行します。
+      description: build_runner と i18n の生成コマンドと、アプリに組み込むモックサーバーが読む仕様書とレイヤー図の生成を実行します。
       steps:
         - gen:i18n
         - gen:build
+        - gen:embedded_mock_spec
         - gen:architecture
+    gen:embedded_mock_spec:
+      description: アプリに組み込むモックサーバーが読む仕様書を、Dart の定数にして生成します。
+      run: dart run internal_mock_server:generate_embedded_spec --output apps/app/lib/mock_server/embedded_mock_spec.g.dart
     gen:diff:default:
-      description: 既定ブランチと差分のあるパッケージのみ i18n を生成し、build_runner はワークスペース全体で実行、レイヤー図も生成します。
+      description: 既定ブランチと差分のあるパッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行し、アプリに組み込むモックサーバーが読む仕様書とレイヤー図を生成します。
       steps:
         - gen:i18n:diff:default
         - gen:build
+        - gen:embedded_mock_spec
         - gen:architecture
     gen:architecture:
       description: layers.yaml から docs/ARCHITECTURE.md のレイヤー図を生成します。
@@ -182,10 +181,11 @@ melos:
     # ローカル確認用
     # - 未コミットの差分パッケージのみ[i18n]を処理し、[build_runner]はワークスペース全体で処理、レイヤー図も生成するスクリプト
     gen:diff:head:
-      description: 未コミットの差分パッケージのみ i18n を生成し、build_runner はワークスペース全体で実行、レイヤー図も生成します。
+      description: 未コミットの差分パッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行し、アプリに組み込むモックサーバーが読む仕様書とレイヤー図を生成します。
       steps:
         - gen:i18n:diff:head
         - gen:build
+        - gen:embedded_mock_spec
         - gen:architecture
     gen:i18n:diff:head:
       description: 未コミットの差分パッケージのみ ローカライゼーションファイル を生成します。

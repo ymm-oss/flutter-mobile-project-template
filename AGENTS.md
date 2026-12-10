@@ -26,7 +26,7 @@
 - `MISE_TASK_OUTPUT=summary` が渡っているとき（Claude Code と Codex はリポジトリの設定で渡している）、成功したタスクの出力は `[test] passed` のような 1 行になり、失敗したタスクの出力は表示される。出力が 64 KiB を超えると末尾しか表示されないので、`output truncated` と出たら `mise tasks log <タスク>` で全体を読む。
   - 成功したタスクの出力はログに残っている。実行し直さずに、`mise tasks log <タスク>` で読む。`<タスク>` には `check` ではなく、`[format] passed` のような行の `[ ]` の中の名前を渡す。
   - テストは失敗したものしか出力しないので、成功したテストはログにも残らない。成功したテストも見るときは、`MISE_TASK_OUTPUT=interleave mise run <タスク>` で実行し直す。
-- `debug` への参照を変えたときは、`mise run check:debug_tree_shaking` も通ることを確かめる。リリースビルドを作るため時間がかかり、`check` には含めていない。
+- `debug`、`internal_mock_server`、`embedMockServer` への参照を変えたときは、`mise run check:debug_tree_shaking` も通ることを確かめる。リリースビルドを作るため時間がかかり、`check` には含めていない。
 - `layers.yaml`、`tools/layer_lint`、または Flutter / Dart SDK を変えたときは、`mise run check:layer_lint` も通ることを確かめる。一時ファイルを作成してプラグインの実動作とレイヤー図の一致を検証するため、`check` には含めていない。
 
 ## 生成されたファイル
@@ -38,10 +38,12 @@
   - i18n の定義（`*.i18n.json`）
   - `pubspec.yaml` の `flutter.assets` に載っている画像などのファイル（追加、削除、名前の変更）
   - `layers.yaml`（`docs/ARCHITECTURE.md` のレイヤー図を再生成する）
+  - `openapi/<api_name>/openapi.yaml`（アプリに組み込むモックサーバーが読む）
 
 ## レイヤーと置き場所
 
 - ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。依存性の注入は `apps/app/lib/composition_root` で行う。
+- `internal_mock_server` は `apps/app/lib/mock_server/embedded_mock_server.dart` から、生成した仕様書の定数（`embedded_mock_spec.g.dart`）は `apps/app/lib/mock_server/` からだけ参照する。組み込みを有効にしないビルドから外すため。定数は `check:debug_tree_shaking` で検出できない。
 - レイヤー間の依存方向は [`layers.yaml`](layers.yaml) で定義し、`tools/layer_lint` で `dart analyze` と CI のときに検査している。
 - `layer_import` のエラーが出たら、依存の向きを見直す。`layers.yaml` の `allow` は、人と合意せずに足さない。
 - パッケージを足したら、`layers.yaml` の `layers` に登録し、`mise run gen` で [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図を作り直す。図は直接直さない。
