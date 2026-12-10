@@ -59,7 +59,9 @@ jobs:
       - name: Update yumemi_lints
         run: |
           dart run melos run update:yumemi_lints --no-select
-          (cd tools/layer_lint && dart run yumemi_lints update)
+          if [ -f tools/layer_lint/pubspec.yaml ]; then
+            (cd tools/layer_lint && dart run yumemi_lints update)
+          fi
 
       - name: Check difference
         run: |

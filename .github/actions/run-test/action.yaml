@@ -13,7 +13,9 @@ runs:
       run: |
         status=0
         dart run melos run report:test --no-select || status=1
-        (cd tools/layer_lint && dart test --file-reporter="json:test_report.log") || status=1
+        if [ -f tools/layer_lint/pubspec.yaml ]; then
+          (cd tools/layer_lint && dart test --file-reporter="json:test_report.log") || status=1
+        fi
         exit "$status"
       shell: bash
 

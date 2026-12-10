@@ -59,6 +59,9 @@ runs:
 
     - name: Get layer_lint dependencies
       run: |
+        if [ ! -f tools/layer_lint/pubspec.yaml ]; then
+          exit 0
+        fi
         cd tools/layer_lint
         if [[ "$ENFORCE_LOCKFILE" == "true" ]]; then
           dart pub get --enforce-lockfile
