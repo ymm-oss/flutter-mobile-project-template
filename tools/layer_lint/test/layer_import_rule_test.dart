@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer_testing/analysis_rule/analysis_rule.dart';
+import 'package:analyzer_testing/utilities/utilities.dart';
 import 'package:layer_lint/src/layer_import_rule.dart';
 import 'package:test/test.dart';
 import 'package:test_reflective_loader/test_reflective_loader.dart';
@@ -555,13 +556,92 @@ import '../lib/presentation/page.dart';
     );
   }
 
-  Future<void> test_noLayersYaml_reportsNothing() async {
+  void _deleteLayersYaml() {
     resourceProvider
         .getFile(convertPath('$testPackageRootPath/layers.yaml'))
         .delete();
+  }
+
+  Future<void> test_noLayersYaml_isReportedOncePerFile() async {
+    _deleteLayersYaml();
     await _assertLints(
       '$_lib/presentation/page.dart',
-      "import 'package:internal_infrastructure/a.dart';",
+      '''
+import 'package:internal_domain_model/a.dart';
+import 'package:internal_infrastructure/a.dart';
+''',
+      [
+        (
+          "'package:internal_domain_model/a.dart'",
+          ['layers.yaml が見つからない'],
+        ),
+      ],
+    );
+  }
+
+  Future<void> test_noLayersYaml_correctionSuggestsRemovingPlugin() async {
+    _deleteLayersYaml();
+    const literal = "'package:internal_domain_model/a.dart'";
+    const content = '$_header\nimport $literal;';
+    final path = '$_lib/presentation/page.dart';
+    newFile(path, content);
+    await assertDiagnosticsInFile(path, [
+      lint(
+        _offsetOf(content, literal),
+        literal.length,
+        correctionContains: 'plugins から layer_lint も削除',
+      ),
+    ]);
+  }
+
+  Future<void> test_noLayersYaml_isReportedForSourceWithoutPackageUri() async {
+    _deleteLayersYaml();
+    await _assertLints(
+      '$testPackageRootPath/bin/tool.dart',
+      "import 'package:internal_domain_model/a.dart';",
+      [
+        (
+          "'package:internal_domain_model/a.dart'",
+          ['layers.yaml が見つからない'],
+        ),
+      ],
+    );
+  }
+
+  Future<void> test_noLayersYaml_withoutDirectives_reportsNothing() async {
+    _deleteLayersYaml();
+    await _assertLints('$_lib/presentation/page.dart', 'class A {}');
+  }
+
+  Future<void> test_noLayersYaml_fileOutsidePackage_reportsNothing() async {
+    // pubspec.yaml を持つパッケージに属さないファイルは、探すべき設定を決められない。
+    _deleteLayersYaml();
+    final directory = '$workspaceRootPath/loose';
+    newAnalysisOptionsYamlFile(
+      directory,
+      analysisOptionsContent(rules: [rule.name]),
+    );
+    await _assertLints('$directory/a.dart', "import 'dart:async';");
+  }
+
+  Future<void> test_nearestLayersYaml_takesPrecedence() async {
+    // scripts/check-layer-lint.sh のスモーク検証は、この挙動を前提にしている。
+    newFile('$_lib/presentation/nested/layers.yaml', '''
+layers:
+  - id: other
+    match: ["package:other/"]
+    kind: package
+    diagram: false
+''');
+    await _assertLints(
+      '$_lib/presentation/nested/page.dart',
+      "import 'package:external_pkg/a.dart';",
+      [
+        (
+          "'package:external_pkg/a.dart'",
+          ['package:test/presentation/nested/page.dart', '登録されていません'],
+        ),
+      ],
     );
   }
 

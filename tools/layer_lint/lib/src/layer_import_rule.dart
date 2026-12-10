@@ -102,7 +102,15 @@ _FileState? _resolveFileState(
   final provider = file.provider;
   final environment = loader.findEnvironment(provider, file.path);
   if (environment == null) {
-    return null;
+    // plugin が有効なこと自体を検査する意思とみなす。ただし、パッケージに属さないファイルは
+    // どのワークスペースの設定を探すべきか決められないため、何もしない。
+    if (_resolveSource(loader, context, provider, file) == null) {
+      return null;
+    }
+    return _FileProblem(
+      problem: _missingConfigMessage,
+      correction: _createConfigMessage,
+    );
   }
 
   final config = environment.config;
@@ -354,6 +362,13 @@ String _unregisteredMessage(String subject, Uri uri) =>
 
 String _registerMessage(Uri uri) =>
     'layers.yaml の layers に、$uri を含む match を追加してください。';
+
+const _missingConfigMessage = 'layers.yaml が見つからないため、依存方向を検査できません。';
+
+const _createConfigMessage =
+    'ワークスペースのルートに layers.yaml '
+    'を作成してください。レイヤーの検査を外す場合は、analysis_options.yaml の plugins '
+    'から layer_lint も削除してください。';
 
 String _configErrorMessage(LayerEnvironment environment) =>
     'layers.yaml の読み込みに失敗したため、依存方向を検査できません: '
