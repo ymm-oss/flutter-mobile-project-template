@@ -28,9 +28,9 @@ jobs:
       - name: Install Mise dependencies
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          # mise audit の JSON の形と標準エラーの出し方に頼るため、確かめたバージョンに固定する。
+          # mise audit の JSON の形（ツールを書いた設定ファイルを表す source を含む）と標準エラーの出し方に頼るため、確かめたバージョンに固定する。
           # Dependabot では上がらない。上げるときは wc-check-vulnerabilities.yaml もそろえ、mise.toml の min_version 以上にする。
-          version: "2026.11.14"
+          version: "2026.12.3"
           install_args: "osv-scanner"
 
       # https://google.github.io/osv-scanner/output/#return-codes
@@ -53,6 +53,7 @@ jobs:
       # 脆弱性が見つかっても設定を読めなくても終了コード 1 になるため、JSON を読めるかで見分ける。
       # バージョンを解決できないツールがあると、JSON を出したあとに標準エラーに ERROR を出すため、それも失敗にする。
       # 失敗しても OSV-Scanner の結果を Issue に載せるため、ここでは止めずに理由を本文に書き、最後のステップで失敗にする。
+      # openapi で実行すると親のフォルダにあるルートの mise.toml も読むため、1 回でルートと openapi/ の mise.toml を調べられる。
       - name: Run mise audit
         id: audit
         env:
@@ -61,7 +62,7 @@ jobs:
           json="$RUNNER_TEMP/mise-audit.json"
           log="$RUNNER_TEMP/mise-audit.log"
           path="$RUNNER_TEMP/mise-audit.md"
-          mise audit --json > "$json" 2> "$log" || true
+          mise audit --json -C openapi > "$json" 2> "$log" || true
           cat "$log" >&2
 
           if ! jq -e '.vulnerabilities | type == "array"' "$json" > /dev/null || grep -q ERROR "$log"; then
@@ -80,8 +81,9 @@ jobs:
             exit 0
           fi
 
-          rows=$(jq -r '.vulnerabilities | sort_by(.tool, .id)[]
-            | "| \(.tool) | \(.version) | [\(.id)](https://osv.dev/vulnerability/\(.id)) | \(.fixed | join(", ")) |"' "$json")
+          # どちらの mise.toml のツールかが分かるよう、リポジトリのルートから見たパスを添える。
+          rows=$(jq -r --arg root "$PWD/" '.vulnerabilities | sort_by(.tool, .id)[]
+            | "| \(.tool) | \(.version) | [\(.id)](https://osv.dev/vulnerability/\(.id)) | \(.fixed | join(", ")) | \(.source.path // "-" | ltrimstr($root)) |"' "$json")
           if [ -z "$rows" ]; then
             exit 0
           fi
@@ -89,8 +91,8 @@ jobs:
           {
             echo "## mise audit"
             echo
-            echo "| Tool | Version | ID | Fixed |"
-            echo "| --- | --- | --- | --- |"
+            echo "| Tool | Version | ID | Fixed | Source |"
+            echo "| --- | --- | --- | --- | --- |"
             echo "$rows"
           } | tee "$path"
           echo "path=$path" >> "$GITHUB_OUTPUT"
