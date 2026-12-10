@@ -38,13 +38,16 @@
 
 この図は [`layers.yaml`](../layers.yaml) から `mise run gen` で自動生成しています。レイヤー間の依存方向は `tools/layer_lint` により `dart analyze` と CI で自動検査されます。`layers.yaml` を変更したあとは、IDE の診断結果を反映するため Dart の解析サーバーを再起動してください（VS Code では `Dart: Restart Analysis Server`）。
 
+この図と検査は、テンプレートの初期構成に合わせた既定のものです。アーキテクチャを変えたら `layers.yaml` を書き換え、書き換えるコストが見合わなければ外してかまいません（手順は初期セットアップの Issue「[初期セットアップ(任意)] アーキテクチャ設計」にあります）。
+
 > [!NOTE]
-> 図が複雑になるのを防ぐため、Shared / Util レイヤーへの矢印、Debug レイヤーからの矢印、および `layers.yaml` で `diagram: false` とした補助レイヤー（`router`、`app_entrypoint`、`catalog`、`mock_server` など）は省略しています。
+> 図が複雑になるのを防ぐため、Shared / Util レイヤーへの矢印、Debug レイヤーからの矢印、および `layers.yaml` で `diagram: false` としたレイヤーは省略しています。
 >
 > - Shared, Util レイヤーはどのレイヤーにも依存しておらず、Shared, Util 以外の全てのレイヤーから参照可能
 > - Debug レイヤーは全てのレイヤーに依存可能で、リリースビルドから除外するため `apps/app/lib/debug/debug_features_impl.dart` からのみ参照する（詳細は [internal_debug package](../packages/debug/README.md) を参照）
 > - モックサーバー（`mock_server`）は、組み込みを有効にしないビルドから除外するため、アプリからは `apps/app/lib/mock_server/embedded_mock_server.dart` からのみ参照する。生成した仕様書の定数（`embedded_mock_spec.g.dart`）も、`apps/app/lib/mock_server/` からのみ参照する（詳細は [MOCK_SERVER.md](./MOCK_SERVER.md#アプリへの組み込み) を参照）
 
+<!-- 次のマーカーの間は layers.yaml から mise run gen で生成します。手で直しても上書きされるため、layers.yaml を直してください。 -->
 <!-- BEGIN:LAYER_DIAGRAM -->
 
 ```mermaid
