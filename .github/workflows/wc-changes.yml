@@ -116,6 +116,8 @@ jobs:
               # check の check-layer-lint.sh が、レイヤー図と layers.yaml の一致を検査する
               - "docs/ARCHITECTURE.md"
               - ".reviewdog.yml"
+              # Flutter のバージョンを上げたときも、解析とテスト、check-layer-lint.sh のプラグインの動作を検証する
+              - "mise.toml"
             spell:
               - "**.md"
               - "**.yaml"
