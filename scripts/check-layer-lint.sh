@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # layers.yaml と docs/ARCHITECTURE.md のレイヤー図の一致、および
-# layer_lint と riverpod_lint の analyzer plugin が、ルートの analysis_options.yaml で
-# どちらも無効化されずに動作していることを確認する。
+# layer_lint の analyzer plugin が、ルートの analysis_options.yaml で無効化されずに動作していることを確認する。
+# analysis_options.yaml の plugins に riverpod_lint があるときは、riverpod_lint の動作も確認する。
 #
 # Usage: scripts/check-layer-lint.sh
 
@@ -10,26 +10,56 @@ set -euo pipefail
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-echo "Checking architecture diagram matches layers.yaml..."
+# パスはすべてリポジトリのルートからの相対パス。
+layers_config="layers.yaml"
+architecture_doc="docs/ARCHITECTURE.md"
+analysis_options="analysis_options.yaml"
+# スモーク検証の一時ファイルを置くパッケージ。flutter と、riverpod_lint を使うなら flutter_riverpod に依存していること。
+smoke_package_dir="apps/app"
+
+echo "Checking architecture diagram matches $layers_config..."
 (
   cd "$root_dir/tools/layer_lint"
-  dart run bin/generate_diagram.dart --check --config ../../layers.yaml --output ../../docs/ARCHITECTURE.md
+  dart run bin/generate_diagram.dart --check \
+    --config "../../$layers_config" \
+    --output "../../$architecture_doc"
 )
 
-# layers.yaml の allow 構成に依存しないよう、どのレイヤーにも登録されていない
-# 固定名の一時ファイルを 1 つ作り、未登録エラー（layer_import）と
-# riverpod_lint の missing_provider_scope の両方が出ることを検証する。
+# analysis_options.yaml の plugins に riverpod_lint があるか（コメントアウトされた行は数えない）。
+riverpod_lint_enabled() {
+  awk '
+    /^[^[:space:]#]/ { in_plugins = ($0 ~ /^plugins:[[:space:]]*(#.*)?$/); next }
+    in_plugins && /^[[:space:]]+riverpod_lint:/ { found = 1 }
+    END { exit !found }
+  ' "$root_dir/$analysis_options"
+}
+
+# layer_lint は解析するファイルから親ディレクトリをたどり、最も近い layers.yaml を使う。
+# そこで、検証専用の最小の layers.yaml を一時ディレクトリに置き、どのレイヤーにも登録されていない
+# 一時ファイルの未登録エラー（layer_import）を検証する。ルートの layers.yaml の内容には左右されない。
 # 固定名にすることで、異常終了で残った場合も次の実行で確実に検知できる。
-tmp_file="$root_dir/apps/app/lib/__layer_lint_smoke_check.dart"
-if [ -e "$tmp_file" ]; then
-  echo "error: temporary smoke check file already exists: $tmp_file" >&2
+tmp_dir="$root_dir/$smoke_package_dir/lib/__layer_lint_smoke_check"
+tmp_file="$tmp_dir/smoke_check.dart"
+if [ -e "$tmp_dir" ]; then
+  echo "error: temporary smoke check directory already exists: $tmp_dir" >&2
   exit 1
 fi
 
 cleanup() {
-  rm -f "$tmp_file"
+  rm -rf -- "$tmp_dir"
 }
 trap cleanup EXIT
+
+mkdir "$tmp_dir"
+
+# 解析するファイルのパッケージとは別のパッケージだけを登録し、一時ファイルを未登録にする。
+cat <<'EOF' >"$tmp_dir/layers.yaml"
+layers:
+  - id: layer_lint_smoke_check
+    match: ["package:layer_lint_smoke_check/"]
+    kind: package
+    diagram: false
+EOF
 
 cat <<'EOF' >"$tmp_file"
 import 'package:flutter/widgets.dart';
@@ -63,11 +93,16 @@ if ! grep -Eq 'error[[:space:]]+-.*-[[:space:]]+layer_import([[:space:]]|$)' <<<
   exit 1
 fi
 
-if ! grep -Eq -- '-[[:space:]]+missing_provider_scope([[:space:]]|$)' <<<"$analyze_output"; then
-  echo "error: expected riverpod_lint missing_provider_scope was not reported by dart analyze:" >&2
-  echo "riverpod_lint と layer_lint の依存が衝突し、riverpod_lint が無効化されている可能性があります。" >&2
-  echo "$analyze_output" >&2
-  exit 1
+if riverpod_lint_enabled; then
+  echo "Checking riverpod_lint analyzer plugin is active..."
+  if ! grep -Eq -- '-[[:space:]]+missing_provider_scope([[:space:]]|$)' <<<"$analyze_output"; then
+    echo "error: expected riverpod_lint missing_provider_scope was not reported by dart analyze:" >&2
+    echo "riverpod_lint と layer_lint の依存が衝突し、riverpod_lint が無効化されている可能性があります。" >&2
+    echo "$analyze_output" >&2
+    exit 1
+  fi
+  echo "OK: architecture diagram is up to date and layer_lint / riverpod_lint plugins are active."
+else
+  echo "Skipped riverpod_lint check: riverpod_lint is not in the plugins of $analysis_options."
+  echo "OK: architecture diagram is up to date and layer_lint plugin is active."
 fi
-
-echo "OK: architecture diagram is up to date and layer_lint / riverpod_lint plugins are active."
