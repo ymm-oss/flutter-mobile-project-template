@@ -33,7 +33,9 @@ if [ $# -eq 0 ]; then
     # ${array[@]+...} keeps bash 3.2 (macOS) from failing on an empty array under set -u.
     dart run melos run "$script" --no-select ${runner_args[@]+-- "${runner_args[@]}"} || status=1
   done
-  (cd tools/layer_lint && dart test ${runner_args[@]+"${runner_args[@]}"}) || status=1
+  if [ -f tools/layer_lint/pubspec.yaml ]; then
+    (cd tools/layer_lint && dart test ${runner_args[@]+"${runner_args[@]}"}) || status=1
+  fi
   exit "$status"
 fi
 

@@ -3,13 +3,14 @@
 # Bootstrap this workspace (the clone or git worktree that contains this script) only
 # when it has not been bootstrapped yet. The mise task bootstrap:ensure runs it.
 #
-# A workspace counts as bootstrapped when it has both .dart_tool/package_config.json
-# and tools/layer_lint/.dart_tool/package_config.json.
+# A workspace counts as bootstrapped when it has .dart_tool/package_config.json and,
+# when tools/layer_lint/pubspec.yaml exists, tools/layer_lint/.dart_tool/package_config.json.
 # Without the root file, Dart looks for one in the parent directories. A git worktree
 # under .claude/worktrees/ then resolves packages from the main checkout, so
 # analysis and tests pass against the wrong sources instead of failing.
 # Without the tools/layer_lint file, analyzing tools/layer_lint fails because it is a
-# standalone package outside the pub workspace.
+# standalone package outside the pub workspace. A project may remove tools/layer_lint,
+# and bootstrap then skips it.
 #
 # Only the existence of the files is checked. This does not notice that
 # pubspec.lock changed after the last bootstrap, or that a bootstrap failed
@@ -53,10 +54,14 @@ fi
 
 package_config="$workspace_dir/.dart_tool/package_config.json"
 layer_lint_package_config="$workspace_dir/tools/layer_lint/.dart_tool/package_config.json"
+has_layer_lint=false
+[ -f "$workspace_dir/tools/layer_lint/pubspec.yaml" ] && has_layer_lint=true
 
 missing=()
 [ -f "$package_config" ] || missing+=(".dart_tool/package_config.json")
-[ -f "$layer_lint_package_config" ] || missing+=("tools/layer_lint/.dart_tool/package_config.json")
+if [ "$has_layer_lint" = true ] && [ ! -f "$layer_lint_package_config" ]; then
+  missing+=("tools/layer_lint/.dart_tool/package_config.json")
+fi
 
 if [ "${#missing[@]}" -eq 0 ]; then
   exit 0
@@ -90,7 +95,9 @@ fi
 # bootstrap skips steps whose tools are missing and can still exit 0, so check the result.
 still_missing=()
 [ -f "$package_config" ] || still_missing+=("$package_config")
-[ -f "$layer_lint_package_config" ] || still_missing+=("$layer_lint_package_config")
+if [ "$has_layer_lint" = true ] && [ ! -f "$layer_lint_package_config" ]; then
+  still_missing+=("$layer_lint_package_config")
+fi
 if [ "${#still_missing[@]}" -gt 0 ]; then
   echo "bootstrap finished, but still missing: ${still_missing[*]}" >&2
   exit 1
