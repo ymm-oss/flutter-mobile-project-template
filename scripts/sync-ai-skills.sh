@@ -41,6 +41,7 @@ claude_link="$root_dir/.claude/skills"
 claude_path=".claude/skills"
 expected_target="../.agents/skills"
 copy_marker=".ai-skills-copy"
+repo_skill_prefix="repo-"
 skills_config="$root_dir/.config/dart_skills/skills_config.json"
 # skills パッケージで導入した公式スキルの「名前<TAB>contentHash」の一覧。load_official_skills で読む。
 official_skills=""
@@ -221,6 +222,9 @@ validate_skill() {
       fail "$dir が skills パッケージで取り込んだ内容と一致しません。公式スキルは手で編集せず、dart run skills@1.0.4 get で更新してください。"
     fi
     return 0
+  fi
+  if [[ "$name" != "$repo_skill_prefix"* ]]; then
+    fail "$dir の名前は $repo_skill_prefix で始めてください。公式スキル以外の、このリポジトリで書くスキルには $repo_skill_prefix プレフィックスを付けます。"
   fi
   value="$(frontmatter_value "$skill_file" description)" || value=""
   if [[ -z "$value" ]]; then
