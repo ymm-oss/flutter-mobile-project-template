@@ -345,7 +345,7 @@ String _violationMessage(String source, String target, Uri uri) =>
     '許可されていません（$uri）。';
 
 String _fixViolationMessage(String source, String target) =>
-    '依存の向きを見直してください。どうしても必要なら、合意したうえで layers.yaml '
+    '依存の向きを見直してください。設計として許可する場合は、合意したうえで layers.yaml '
     'の「$source」の allow に「$target」を追加してください。';
 
 String _unregisteredMessage(String subject, Uri uri) =>
