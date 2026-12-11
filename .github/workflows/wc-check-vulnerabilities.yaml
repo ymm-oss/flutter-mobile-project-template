@@ -26,6 +26,7 @@ jobs:
           sparse-checkout: |
             pubspec.lock
             bun.lock
+            tools/launcher_icons/pubspec.lock
             osv-scanner.toml
             mise.toml
             mise.lock
@@ -33,7 +34,7 @@ jobs:
 
       # https://github.com/jdx/mise-action
       - name: Install Mise dependencies
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           # mise audit の JSON の形と標準エラーの出し方に頼るため、確かめたバージョンに固定する。
           # Dependabot では上がらない。上げるときは issue-vulnerabilities.yaml もそろえ、mise.toml の min_version 以上にする。
@@ -50,7 +51,12 @@ jobs:
         run: |
           scan() {
             status=0
-            osv-scanner scan source --format json -L "$1/pubspec.lock" -L "$1/bun.lock" > "$2" || status=$?
+            args=(-L "$1/pubspec.lock" -L "$1/bun.lock")
+            # osv-scanner は -L のファイルがないと止まるため、ベースにまだないファイルは渡さない。
+            if [ -f "$1/tools/launcher_icons/pubspec.lock" ]; then
+              args+=(-L "$1/tools/launcher_icons/pubspec.lock")
+            fi
+            osv-scanner scan source --format json "${args[@]}" > "$2" || status=$?
             if [ "$status" -gt 1 ]; then
               exit "$status"
             fi
