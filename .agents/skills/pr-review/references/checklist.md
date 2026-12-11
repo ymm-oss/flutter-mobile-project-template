@@ -1,61 +1,28 @@
-# このリポジトリで確かめること
+# このリポジトリで見落としやすいこと
 
-差分で変わったコードの場所に当てはまる節を読み、その観点で差分を見る。観点の根拠はリンク先の文書と既存の実装である。文書とこの一覧が食い違うときは、文書に従う。
+差分が項目の条件に当たるときに、その項目を確かめる。
 
-CI、husky のフック、linter（yumemi_lints、riverpod_lint）が検出するもの（format、lint、テスト、スペル、生成コードの差分、パッケージの循環参照など）は書かない。
+載せるのは、漏れても CI（analyze で動く yumemi_lints と riverpod_lint を含む）が検出しないものだけである。CI が検出するものと、`docs/` に書かれた設計の原則（レイヤーの責務、モデルの設計など）は載せない。設計の原則は SKILL.md の手順のとおり `docs/` を読んで確かめる。
 
-## Presentation（`apps/app/lib/presentation/`、`apps/app/lib/router/`）
+## 依存とビルドの設定
 
-- ビジネスロジックを Widget や Notifier に直接書いていないか。ドメインのルールは `domain_model` か `domain_logic` に、複数の Repository を組み合わせる処理は UseCase に置く（[docs/ARCHITECTURE.md の Presentation Layer](../../../../docs/ARCHITECTURE.md#presentation-layer)）。単純な CRUD を Repository から直接呼ぶのは、文書が認めているので指摘しない
-- UseCase と Repository を、`composition_root` の provider から取っているか。`application` や `infrastructure` のクラスを直接 import していないか（`AGENTS.md` の「レイヤーと置き場所」）
-- Notifier で `await` のあとに `state` を変える前に、`ref.mounted` を確かめているか（[docs/ARCHITECTURE.md の実装例](../../../../docs/ARCHITECTURE.md#presentation-layer)）
-- 画面の文言を直書きせず、`packages/design_ui/res/i18n/` の定義から取っているか。ja と en の両方に足したか
-- 画面を足したら、`apps/app/lib/router/routes/` の既存のルートと同じく `@TypedGoRoute` で定義しているか
+- デバッグ用や開発用のパッケージを `apps/app`、`packages/debug`、`packages/mock_server` の依存に足したら、`scripts/check-debug-tree-shaking.sh` の `forbidden_libraries` にも足したか。この検査は `forbidden_libraries` に書いたパッケージしか見ないので、書き忘れたパッケージが release ビルドに入っても CI は通る。
+- 生成した仕様書の定数（`embedded_mock_spec.g.dart`）を参照するコードを足したら、`apps/app/lib/mock_server/` の中に置いたか。定数は呼び出し側に埋め込まれるので、`check:debug_tree_shaking` では検出できない（[docs/MOCK_SERVER.md のアプリへの組み込み](../../../../docs/MOCK_SERVER.md#アプリへの組み込み)）。
+- `marionette_mcp` か `marionette_flutter` のバージョンを変えたら、[docs/SETUP_MCP_SERVER.md のセットアップ](../../../../docs/SETUP_MCP_SERVER.md#セットアップ)のとおり、パッチまで同じバージョンにしたか。違うと接続できないが、CI はバージョンの一致を確かめない。
+- `apps/app/flavor/` に値を足したら、dev、stg、prd の 3 つすべてに足したか。足し忘れても analyze とテストは通る。
 
-## Application（`packages/application/`）
+## CI
 
-- 1 つの UseCase が 1 つの操作だけを扱っているか（[docs/ARCHITECTURE.md の Application Layer](../../../../docs/ARCHITECTURE.md#application-layer)）
-- Repository の実装ではなく、`domain_logic` のインターフェースに依存しているか
-- 下の層から来た例外を、プロジェクトのエラーハンドリングの方針どおりに扱っているか（[docs/ARCHITECTURE.md のエラーハンドリングの方針](../../../../docs/ARCHITECTURE.md#エラーハンドリングの方針)）
+- ジョブを足したとき、またはジョブの結果に関わるファイルを新しい場所や種類で足したときは、[docs/CI.md の実行するジョブを決める条件](../../../../docs/CI.md#実行するジョブを決める条件)を満たしているか（`wc-changes.yml` のフィルタ、`status-check` の `needs`、`check-pr.yaml` と `merge-queue.yaml` の両方）。フィルタから漏れたファイルだけを変えた PR では、ジョブがスキップされて検査されないまま通る。アプリの PR でも、Dart と YAML 以外のファイル（`packages/mock_server/assets/` など）を足すと当てはまる。
+- ロックファイルを足したら、脆弱性の検査の 4 か所に足したか。`wc-check-vulnerabilities.yaml` のベースを取り出す `sparse-checkout` と `scan()` の `-L`（ベースにないうちは、あるときだけ渡す）、`issue-vulnerabilities.yaml` の `-L`、`wc-changes.yml` の `vulnerabilities` フィルタである。`sparse-checkout` だけに足すと、ヘッドのファイルが検査されないまま CI が通る。
+- `mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` を変えたり、実行ファイルを足したりしたら、コードの変更として確かめたか。CI はこれらを PR のコードとして実行し、検査を壊すつもりの変更は防げない（[docs/CI.md の PR のコードを実行するジョブ](../../../../docs/CI.md#pr-のコードを実行するジョブ)）。
 
-## Infrastructure（`packages/infrastructure/`）
+## テンプレートの設定
 
-- 外部の API、保存先、端末の機能から受け取った形式を、ドメインモデルに変換してから返しているか。外部の型を上の層に漏らしていないか（[docs/ARCHITECTURE.md の Infrastructure Layer](../../../../docs/ARCHITECTURE.md#infrastructure-layer)）
-- 外部の例外をエラーハンドリングの方針どおりに変換して投げているか
-- `openapi/` の仕様書を変えたら、アプリに組み込むモックサーバーの応答も意図どおりか（[docs/MOCK_SERVER.md](../../../../docs/MOCK_SERVER.md)）
-
-## Domain（`packages/domain_model/`、`packages/domain_logic/`）
-
-- エンティティと値オブジェクトをイミュータブルにしているか。状態の変更を、新しいインスタンスを返す形にしているか（[docs/MODELING.md のイミュータブル（不変）設計](../../../../docs/MODELING.md#イミュータブル不変設計)）
-- 識別子を持つべきものをエンティティに、属性だけで決まるものを値オブジェクトにしているか（[docs/MODELING.md の値オブジェクトと集約ルート/エンティティの区別](../../../../docs/MODELING.md#値オブジェクトと集約ルートエンティティの区別)）
-- そのモデルに関するルール（比較、判定、検証）を、モデルの外の UseCase や画面に書いていないか（[docs/MODELING.md のドメインロジックの内包](../../../../docs/MODELING.md#ドメインロジックの内包リッチドメインモデル)）
-- 集約を足したり変えたりしたら、[docs/MODELING.md](../../../../docs/MODELING.md) の「各領域（集約）ごとのクラス設計」も直したか
-
-## Design（`packages/design_theme/`、`packages/design_ui/`、`apps/catalog/`）
-
-- 色、文字の大きさ、余白を直書きせず、`design_theme` のテーマから取っているか
-- ほかの画面でも使う部品を、`apps/app` ではなく `design_ui` に置いているか（[docs/ARCHITECTURE.md の Design Layer](../../../../docs/ARCHITECTURE.md#design-layer)）
-- `design_ui` に部品を足したり見た目を変えたりしたら、`apps/catalog/lib/use_case/` にその状態を確かめられる UseCase があるか
-
-## 依存の構成と起動時の設定（`apps/app/lib/composition_root/`、`apps/app/lib/configuration/`、`apps/app/flavor/`）
-
-- 新しい Repository や UseCase の provider を `composition_root` に置き、実装の選択をそこだけで行っているか（[docs/ARCHITECTURE.md の Composition Root パターン](../../../../docs/ARCHITECTURE.md#composition-root-パターン)）
-- flavor ごとの値を足したら、`apps/app/flavor/` の dev、stg、prd の 3 つすべてに足し、`build_config.dart` で読んでいるか
-
-## パッケージの依存（各パッケージの `pubspec.yaml`）
-
-- 足した依存の向きが [docs/ARCHITECTURE.md](../../../../docs/ARCHITECTURE.md#レイヤーパッケージ構造) の図と合っているか
-- デバッグ用、開発用のパッケージをアプリの依存に足したら、`scripts/check-debug-tree-shaking.sh` の `forbidden_libraries` に足したか。書かれていないパッケージは、release ビルドに入っても CI が検出しない（#782）
-
-## CI とテンプレートの設定
-
-アプリのコード以外を変える PR では、次も確かめる。どれも、漏れても CI、husky のフック、linter は検出しない。
-
-- ジョブの結果に関わるファイルが、`.github/workflows/wc-changes.yml` のそのジョブのフィルタに入っているか。足したジョブが `status-check` の `needs` に入っているか。`check-pr.yaml` と `merge-queue.yaml` の両方を変えたか（[docs/CI.md](../../../../docs/CI.md)）
-- ロックファイルを足したら、脆弱性の検査の 3 か所（`wc-check-vulnerabilities.yaml`、`issue-vulnerabilities.yaml`、`wc-changes.yml` の `vulnerabilities`）に足したか
-- テンプレートから作ったリポジトリで消えるファイル（`removal_list_on_use_template.txt`）へ、残るファイルから相対リンクしていないか
+- 残るファイルから、テンプレートから作ったリポジトリで消えるファイル（`removal_list_on_use_template.txt`）へ相対リンクを足していないか。消えたあとに切れるリンクを、CI は検査しない。テンプレートから作ったリポジトリでは、この項目は当てはまらない。
 
 ## この一覧の直し方
 
 - 新しい種類の見落としを見つけた人が Issue にし、別の PR で足す。
-- 文書や仕組みを変える PR で、その観点も直す。CI、husky のフック、linter で検出できるようになった観点は消す。
+- 項目には、当てはまる条件、CI が検出しない理由、出典を書く。文書に書かれていることは、文書へのリンクにして書き写さない。
+- CI で検出できるようになった項目は消す。
