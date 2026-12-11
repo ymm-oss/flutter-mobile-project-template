@@ -89,6 +89,8 @@ jobs:
               - "**/*.i18n.json"
               # アセット。flutter_gen が読まない launcher_icon などにも当たる
               - "**/assets/**"
+              # レイヤー図の自動生成先。手編集やマージ崩れによる layers.yaml との乖離を diff-gen で検知する
+              - "docs/ARCHITECTURE.md"
             markdown:
               - "**.md"
             openapi:
@@ -113,8 +115,6 @@ jobs:
               - "**/pubspec.lock"
               - "scripts/**"
               - "tools/**"
-              # check の check-layer-lint.sh が、レイヤー図と layers.yaml の一致を検査する
-              - "docs/ARCHITECTURE.md"
               - ".reviewdog.yml"
               # Flutter のバージョンを上げたときも、解析とテスト、check-layer-lint.sh のプラグインの動作を検証する
               - "mise.toml"

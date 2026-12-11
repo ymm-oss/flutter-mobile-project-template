@@ -8,6 +8,10 @@
 
 set -euo pipefail
 
+# CDPATH が設定されていると、相対パスの cd が別のディレクトリへ移動したり
+# 移動先を標準出力に出したりして $(cd ... && pwd) が壊れる。
+unset CDPATH
+
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # パスはすべてリポジトリのルートからの相対パス。
@@ -18,12 +22,15 @@ analysis_options="analysis_options.yaml"
 smoke_package_dir="apps/app"
 
 echo "Checking architecture diagram matches $layers_config..."
-(
-  cd "$root_dir/tools/layer_lint"
-  dart run bin/generate_diagram.dart --check \
-    --config "../../$layers_config" \
-    --output "../../$architecture_doc"
-)
+if ! (
+  cd "$root_dir/tools/layer_lint" &&
+    dart run layer_lint:generate_diagram --check \
+      --config "../../$layers_config" \
+      --output "../../$architecture_doc"
+); then
+  echo "$architecture_doc のレイヤー図を再生成するには mise run gen を実行してください。" >&2
+  exit 1
+fi
 
 # analysis_options.yaml の plugins に riverpod_lint があるか（コメントアウトされた行は数えない）。
 riverpod_lint_enabled() {
@@ -40,8 +47,12 @@ riverpod_lint_enabled() {
 # 固定名にすることで、異常終了で残った場合も次の実行で確実に検知できる。
 tmp_dir="$root_dir/$smoke_package_dir/lib/__layer_lint_smoke_check"
 tmp_file="$tmp_dir/smoke_check.dart"
-if [ -e "$tmp_dir" ]; then
-  echo "error: temporary smoke check directory already exists: $tmp_dir" >&2
+if ! mkdir "$tmp_dir" 2>/dev/null; then
+  if [ -e "$tmp_dir" ] || [ -L "$tmp_dir" ]; then
+    echo "error: temporary smoke check directory already exists: $tmp_dir" >&2
+  else
+    echo "error: failed to create temporary smoke check directory: $tmp_dir" >&2
+  fi
   exit 1
 fi
 
@@ -49,8 +60,6 @@ cleanup() {
   rm -rf -- "$tmp_dir"
 }
 trap cleanup EXIT
-
-mkdir "$tmp_dir"
 
 # 解析するファイルのパッケージとは別のパッケージだけを登録し、一時ファイルを未登録にする。
 cat <<'EOF' >"$tmp_dir/layers.yaml"
@@ -87,8 +96,8 @@ if [ "$analyze_status" -eq 0 ]; then
   exit 1
 fi
 
-if ! grep -Eq 'error[[:space:]]+-.*-[[:space:]]+layer_import([[:space:]]|$)' <<<"$analyze_output"; then
-  echo "error: expected layer_import error was not reported by dart analyze:" >&2
+if ! grep -Eq 'error[[:space:]]+-.*登録されていません.*-[[:space:]]+layer_import([[:space:]]|$)' <<<"$analyze_output"; then
+  echo "error: expected unregistered layer_import error was not reported by dart analyze:" >&2
   echo "$analyze_output" >&2
   exit 1
 fi
