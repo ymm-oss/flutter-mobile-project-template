@@ -37,11 +37,11 @@ AGENTS.md                         # すべてのツールが常に読む規約
 
 次のプレフィックスは外から取り込むスキル用に空けておき、このリポジトリで書くスキルには使わない。
 
-| プレフィックス | 用途                                  |
-| -------------- | ------------------------------------- |
-| `dart-`        | 公式の Dart スキル                    |
-| `flutter-`     | 公式の Flutter スキル                 |
-| `fsl`          | Flutter Security Lints（FSL）のスキル |
+| プレフィックス | 用途                                        |
+| -------------- | ------------------------------------------- |
+| `dart-`        | 公式の Dart スキル                          |
+| `flutter-`     | 公式の Flutter スキル                       |
+| `fsl`          | 仕様の形式化ツール（`ymm-oss/fsl`）のスキル |
 
 `SKILL.md` の先頭には `name` と `description` を書く。`name` はディレクトリ名と一致させ、小文字・数字・ハイフンだけを使う。`description` は、どの依頼でそのスキルを使うかを 1 行で書く。`>` や `|` を使った複数行の書き方はしない。
 
@@ -170,7 +170,7 @@ dart run skills@1.0.4 get --agent generic --git <取り込み元の URL> --skill
 
 公式スキルは上流の書式のまま取り込む。そのため、次の検査からは外す。
 
-- `scripts/sync-ai-skills.sh --check` の `repo-` プレフィックスと `description` の書式。対象外となるのは `.config/dart_skills/skills_config.json` に導入済みとして記録されたスキルで、`name` とディレクトリ名の一致は検査する（未登録のまま予約プレフィックス `dart-` / `flutter-` / `fsl` を使ったスキルはエラーになる）
+- `scripts/sync-ai-skills.sh --check` の `repo-` プレフィックスと `description` の書式。対象外となるのは `.config/dart_skills/skills_config.json` に導入済みとして記録されたスキルで、`name` とディレクトリ名の一致は検査する（未登録の `dart-` / `flutter-` や、外部スキル用に予約された `fsl` を使ったスキルはエラーになる）
 - dprint（`.agents/skills/dart-*/`、`.agents/skills/flutter-*/`、`.config/dart_skills/`）
 - cspell（`.agents/skills/dart-*/`、`.agents/skills/flutter-*/`）
 
