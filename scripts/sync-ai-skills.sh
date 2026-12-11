@@ -227,16 +227,16 @@ validate_skill() {
   fi
   case "$name" in
     dart-* | flutter-*)
-      fail "$dir の名前は公式スキル用の予約プレフィックス（dart- / flutter-）に該当します。公式スキルは設定ファイル（${skills_config_path}）に導入済みとして記録されている必要があるため、外したスキルの残骸や手動作成ではないか確認してください。このリポジトリで書くスキルであれば、$repo_skill_prefix プレフィックスを付けてください。"
+      fail "$dir の名前は公式スキル用のプレフィックス（dart- / flutter-）ですが、${skills_config_path} に導入済みとして記録されていません。公式スキルは dart run skills@1.0.4 get で取り込み、このリポジトリで書くスキルには $repo_skill_prefix を付けてください。"
       return 0
       ;;
     fsl | fsl-*)
-      fail "$dir の名前は外部スキル（ymm-oss/fsl）用に予約されているプレフィックス（fsl）に該当するため、このリポジトリで書くスキルには使えません。自前スキルには $repo_skill_prefix プレフィックスを付けてください。"
+      fail "$dir の名前は ymm-oss/fsl のスキル用に予約したプレフィックス（fsl）です。このリポジトリで書くスキルには $repo_skill_prefix を付けてください。"
       return 0
       ;;
   esac
   if [[ "$name" != "$repo_skill_prefix"* ]]; then
-    fail "$dir の名前は $repo_skill_prefix で始めてください。設定ファイル（${skills_config_path}）に導入済みとして記録されたスキル以外の、このリポジトリで書くスキルには $repo_skill_prefix プレフィックスを付けます。"
+    fail "$dir の名前は $repo_skill_prefix で始めてください。"
   fi
   value="$(frontmatter_value "$skill_file" description)" || value=""
   if [[ -z "$value" ]]; then
