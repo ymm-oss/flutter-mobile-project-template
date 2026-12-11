@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:internal_design_theme/src/themes/app_bar_theme.dart';
 import 'package:internal_design_theme/src/themes/bottom_navigation_bar_theme.dart';
 import 'package:internal_design_theme/src/themes/color_schemes.dart';
 import 'package:internal_design_theme/theme_extensions.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Create a light theme.
 ThemeData lightTheme({ColorScheme? colorScheme}) => _createTheme(
