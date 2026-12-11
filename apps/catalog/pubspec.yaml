@@ -19,7 +19,8 @@ dependencies:
     path: ../../packages/design_theme
   internal_design_ui:
     path: ../../packages/design_ui
-  widgetbook: ^4.0.0-beta.16
+  # beta の間も破壊的変更が入るため、v4 の正式版までは固定する
+  widgetbook: 4.0.0-beta.16
 
 dev_dependencies:
   build_runner: ^2.16.1
