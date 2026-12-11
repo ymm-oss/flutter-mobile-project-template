@@ -1,0 +1,67 @@
+{
+  "applied_hash": "b4b73a3d811b2f42f8392d1234047528e9613e02a1c7af4346bd74f63b7be405",
+  "content_hash": "b4b73a3d811b2f42f8392d1234047528e9613e02a1c7af4346bd74f63b7be405",
+  "doc_link_id": "dl-w8v1vp",
+  "keywords": [
+    "CSpell",
+    "スペルチェック",
+    "辞書",
+    "CI",
+    "VS Code"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/SPELL_CHECK.md",
+  "purpose": "スペルチェックの運用",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "044725c227dcd2c176cb3d16b6b83f712e591aa5708fa096afdc087b9f998d52",
+      "heading": "CI でのスペルチェック",
+      "position": 3,
+      "section_id": "dl-q422ft"
+    },
+    {
+      "content_hash": "2579c992dce2068135742058781aa556609371cf660373f3da0492c03423ea96",
+      "heading": "カスタム辞書の運用",
+      "position": 2,
+      "section_id": "dl-jgck3m"
+    },
+    {
+      "content_hash": "4f1130a2aede2382ba2417ab8c1f22fb636733ed22070ac117b9fb499cb61c00",
+      "heading": "CSpell の設定",
+      "position": 1,
+      "section_id": "dl-g3fapy"
+    },
+    {
+      "content_hash": "785fb27cafbb959bbc1936d0e3be226d999d8e09cd6ebf782b26c5c56153baf8",
+      "heading": "手元でのスペルチェック",
+      "position": 4,
+      "section_id": "dl-2nqr6b"
+    },
+    {
+      "content_hash": "b24f63e37f1feceebab3c80cab0ae9896dee8337720567d95b711fb2faf8d34d",
+      "heading": "VS Code 拡張機能",
+      "position": 5,
+      "section_id": "dl-eh2jrj"
+    },
+    {
+      "content_hash": "c77760c0c89272e19aa48399a97245968fc22bedacdecba84cfe405f11d17b85",
+      "heading": "スペルチェック運用ルール",
+      "position": 0,
+      "section_id": "dl-1t263c"
+    }
+  ],
+  "summary": [
+    "CSpell の設定",
+    "カスタム辞書",
+    "CI での検査",
+    "手元での検査",
+    "VS Code 拡張機能"
+  ],
+  "tasks": [
+    "スペルチェックの運用"
+  ],
+  "title": "スペルチェック運用ルール"
+}

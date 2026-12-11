@@ -1,0 +1,103 @@
+{
+  "applied_hash": "1412aa4ca889b01d8b5c68a1b880c18dde7b5407194526e91b7564079a7609a8",
+  "content_hash": "1412aa4ca889b01d8b5c68a1b880c18dde7b5407194526e91b7564079a7609a8",
+  "doc_link_id": "dl-467q09",
+  "keywords": [
+    "CI",
+    "GitHub Actions",
+    "マージキュー",
+    "Melos",
+    "キャッシュ"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/CI.md",
+  "purpose": "CI の検査と条件の確認",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "0d2f2c7250b4eca92c3bc7f3d1ced1f56d8de8c0f004a31f6d6d5ba80692a447",
+      "heading": "check-secrets の範囲",
+      "position": 5,
+      "section_id": "dl-hzmmgc"
+    },
+    {
+      "content_hash": "1126dae6c217aef492eff5b462edd83da86e92f9e10324c45a7abcb9c2996145",
+      "heading": "ワークフロー",
+      "position": 1,
+      "section_id": "dl-1pm33a"
+    },
+    {
+      "content_hash": "14138b98af84de548105ccad8cc7787f49f8c88c1509cc4032d7b62fa5034c61",
+      "heading": "実行するジョブを決める条件",
+      "position": 2,
+      "section_id": "dl-nnsrwh"
+    },
+    {
+      "content_hash": "2ce907cef33a0404e361cc98105d836c83dbc254bb7f4cd3a399fb491296d404",
+      "heading": "merge queue で実行しないジョブ",
+      "position": 4,
+      "section_id": "dl-0mdezz"
+    },
+    {
+      "content_hash": "34d58e78b0c729cfc4d575937e4dd9dc23f363eb465ac0d45c52319a7f2ac3b3",
+      "heading": "PR のコードを実行するジョブ",
+      "position": 10,
+      "section_id": "dl-3nv54v"
+    },
+    {
+      "content_hash": "7ad4068dd7c089f8a4f5e079b295fd7d91b0a576ee8b7647f1d3f385edb12a41",
+      "heading": "CI",
+      "position": 0,
+      "section_id": "dl-mqa1f3"
+    },
+    {
+      "content_hash": "8a52640614e35ecb8326b381e77265fa387baa251aeaac4b27351d43e1cbfc9b",
+      "heading": "check-pr と merge queue の違い",
+      "position": 3,
+      "section_id": "dl-enx2vr"
+    },
+    {
+      "content_hash": "8f63823a2b982ae75420f61b79a1aab97457918a5385396bc0ad73278cba88da",
+      "heading": "キャッシュ",
+      "position": 9,
+      "section_id": "dl-534tb4"
+    },
+    {
+      "content_hash": "988d133efd86558b39e06791ed58eb4240db0049782e131e35d12a88cb7b8156",
+      "heading": "ルートも melos のパッケージにする",
+      "position": 8,
+      "section_id": "dl-tygy32"
+    },
+    {
+      "content_hash": "9ec58c86519f56e6b7a2eed4c0b6efb4a09641dc3a5bb71154119d016666cabc",
+      "heading": "melos bootstrap と yumemi_lints",
+      "position": 7,
+      "section_id": "dl-3gy7pm"
+    },
+    {
+      "content_hash": "b0cd0d05ceb92956257d81f9477ac5a0b9e1d0447ad534853bb8586edf494e3e",
+      "heading": "mise audit が調べられないツール",
+      "position": 11,
+      "section_id": "dl-5ehbnn"
+    },
+    {
+      "content_hash": "b79ea04ec43e1be0c5da0a77132a71506d2ff688f8c820f35317e38d11756259",
+      "heading": "diff-gen の対象",
+      "position": 6,
+      "section_id": "dl-p661mc"
+    }
+  ],
+  "summary": [
+    "ワークフロー構成",
+    "ジョブの選択条件",
+    "マージキューとの差",
+    "bootstrap と lint",
+    "キャッシュと PR 実行条件"
+  ],
+  "tasks": [
+    "CI の検査と条件の確認"
+  ],
+  "title": "CI"
+}

@@ -1,0 +1,103 @@
+{
+  "applied_hash": "373bc90b3c8eb195146ee751e5ee5cc5b873e9ead8951657a865309af808d7c4",
+  "content_hash": "373bc90b3c8eb195146ee751e5ee5cc5b873e9ead8951657a865309af808d7c4",
+  "doc_link_id": "dl-j03r85",
+  "keywords": [
+    "PR",
+    "プルリクエスト",
+    "リベース",
+    "レビュー",
+    "運用方針"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/PR_GUIDELINES.md",
+  "purpose": "プルリクエストの運用",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "0142eb3370b41a7df815893e410249e2188ced3fc856ff66e1f89f286789c634",
+      "heading": "補足",
+      "position": 11,
+      "section_id": "dl-e2nsfn"
+    },
+    {
+      "content_hash": "024b6e6426ee8b7708758f41dd8af8b5cb62ba226006189a270c266f01ae28ca",
+      "heading": "1. リベース & 強制 PUSH の禁止",
+      "position": 4,
+      "section_id": "dl-zpra93"
+    },
+    {
+      "content_hash": "0c84373867906928e19fc74ee435a47da7c8ccc590abf3a68c99206570ba86a9",
+      "heading": "背景",
+      "position": 1,
+      "section_id": "dl-9j3d58"
+    },
+    {
+      "content_hash": "33531327968c34cf4848fafee75a02da4a9d01c368487d5f155e42164db883ea",
+      "heading": "2. コミットの分割",
+      "position": 5,
+      "section_id": "dl-82cxeq"
+    },
+    {
+      "content_hash": "37219fc43f15a0ba0293f258bdb6f3f10ec48778ad3e482e7f0ef5eecb0a026e",
+      "heading": "リベース検出の自動化",
+      "position": 8,
+      "section_id": "dl-yfhx1v"
+    },
+    {
+      "content_hash": "5288b7c5215b8b7f3a15f46e7236ef1b3b6b22168be7a1f672aab65e3ec99ca5",
+      "heading": "警告が表示された場合の対応",
+      "position": 10,
+      "section_id": "dl-qckc4w"
+    },
+    {
+      "content_hash": "742fae394159b5c3eaf6e2c8e75e332f72caf0900382b03b6139817737a39ef5",
+      "heading": "目的",
+      "position": 2,
+      "section_id": "dl-31st8z"
+    },
+    {
+      "content_hash": "78fe62dbcb985d8e774c02d2281792fa5dd37dfbd924daa37bbb1432c1a96f76",
+      "heading": "プルリクエストの運用方針について",
+      "position": 0,
+      "section_id": "dl-9e2n4q"
+    },
+    {
+      "content_hash": "9b9cae7f87f62e98e2149656050825595e1294ee4cca2728cb44192f3fff4cc6",
+      "heading": "運用例",
+      "position": 6,
+      "section_id": "dl-kxm049"
+    },
+    {
+      "content_hash": "b13ebfdf427b22442e69bc87e6f68f0e057f6f100b6f3d9515a5a712eb7665d1",
+      "heading": "基本方針",
+      "position": 3,
+      "section_id": "dl-h6g4v5"
+    },
+    {
+      "content_hash": "e7c6ce8014f4a20348778958fe2ce57ba4e0c6a969cafc59c477f39dfe89d60b",
+      "heading": "検出の仕組み",
+      "position": 9,
+      "section_id": "dl-7pcbfn"
+    },
+    {
+      "content_hash": "f9220f33ec38ea0ab5b6da4e922c9693e61cdf7b411e66c0574d3236cd80c45f",
+      "heading": "想定フロー",
+      "position": 7,
+      "section_id": "dl-mwpgmz"
+    }
+  ],
+  "summary": [
+    "運用の背景",
+    "運用の目的",
+    "基本方針",
+    "運用例",
+    "リベース検出の自動化"
+  ],
+  "tasks": [
+    "プルリクエストの運用"
+  ],
+  "title": "プルリクエストの運用方針について"
+}

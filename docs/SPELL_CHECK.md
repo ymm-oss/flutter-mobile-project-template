@@ -1,8 +1,12 @@
-# スペルチェック運用ルール
+---
+doc_link_id: dl-w8v1vp
+---
+
+# スペルチェック運用ルール dl-1t263c
 
 本プロジェクトでは、開発者間での表記揺れやスペルミスによる混乱を防ぐため、[CSpell] を利用したスペルチェックを導入・運用しています。
 
-## CSpell の設定
+## CSpell の設定 dl-g3fapy
 
 設定は [cspell.jsonc] に記載しています。
 
@@ -57,7 +61,7 @@
 
 <https://cspell.org/docs/Configuration>
 
-## カスタム辞書の運用
+## カスタム辞書の運用 dl-jgck3m
 
 プロジェクトやツールなどで使う単語や略語、固有名詞などは、`.cspell/` ディレクトリ内の各種 `*-term.txt` ファイルにまとめています。もしスペルチェックで誤検知（プロジェクト独自の単語など）があった場合は、該当する辞書ファイルに単語を追加してください。追加した内容は Pull Request として提出し、レビューを受けてから反映します。
 
@@ -65,7 +69,7 @@
 
 <https://cspell.org/docs/dictionaries/custom-dictionaries>
 
-## CI でのスペルチェック
+## CI でのスペルチェック dl-q422ft
 
 Pull Request 作成時などに GitHub Actions によって自動的にスペルチェックが実行されます。
 
@@ -74,7 +78,7 @@ Pull Request 作成時などに GitHub Actions によって自動的にスペル
 - [.github/workflows/check-pr.yaml]
 - [.github/workflows/wc-check-code-spell.yaml]
 
-## 手元でのスペルチェック
+## 手元でのスペルチェック dl-2nqr6b
 
 まずは、プロジェクトで必要なツールやパッケージをインストールします。
 
@@ -92,7 +96,7 @@ bun install --frozen-lockfile --ignore-scripts
 mise run cspell
 ```
 
-## VS Code 拡張機能
+## VS Code 拡張機能 dl-eh2jrj
 
 CSpell の開発企業 [Street Side Software] から VS Code 拡張機能が提供されています。
 

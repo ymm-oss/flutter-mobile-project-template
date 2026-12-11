@@ -1,0 +1,85 @@
+{
+  "applied_hash": "e477502e5d543ff668fa37ae9b54360d4baddc8d05432bd19b40b28ba4cb41dc",
+  "content_hash": "e477502e5d543ff668fa37ae9b54360d4baddc8d05432bd19b40b28ba4cb41dc",
+  "doc_link_id": "dl-9myrpc",
+  "keywords": [
+    "Git",
+    "ブランチ",
+    "命名規則",
+    "リリース",
+    "保護設定"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/BRANCH.md",
+  "purpose": "ブランチ運用の確認",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "5d07d7d500af6f9773995cd11a6c4559f9cf6e1d4c62a6830d4ae2072726ef7e",
+      "heading": "ステータスチェック",
+      "position": 7,
+      "section_id": "dl-hwbkzq"
+    },
+    {
+      "content_hash": "8d366f5601625bda6ecc0a6fcb5980b6cf7feee0e0e474751c64eb48902f137c",
+      "heading": "リリース戦略",
+      "position": 4,
+      "section_id": "dl-hqf9jy"
+    },
+    {
+      "content_hash": "a3b0b2f96177ae4590e7ff2c5e451db0aa97a4fbf246cd0ca6fb934b8882fa5e",
+      "heading": "ブランチ運用ルール",
+      "position": 0,
+      "section_id": "dl-6agvsc"
+    },
+    {
+      "content_hash": "b6c94709462ae27a604a83cc8af5b40ce2fab3643a78ec3d95f4113e598d9ace",
+      "heading": "マージキュー",
+      "position": 8,
+      "section_id": "dl-68wwqd"
+    },
+    {
+      "content_hash": "bc9d4d61562d314cb33756236252b491f61bda4ddb21aa8e06f4069b404f3aaf",
+      "heading": "ブランチ保護ルール",
+      "position": 6,
+      "section_id": "dl-n2h4w8"
+    },
+    {
+      "content_hash": "c3571b9b35187b377c02f8318a76b55423bd243c43d0f9f32751ee069933e7e7",
+      "heading": "種別",
+      "position": 3,
+      "section_id": "dl-d9x820"
+    },
+    {
+      "content_hash": "de5f44da4207510637e4c88b42f53d8a4fb44b82571b646f4f0d871424a71b65",
+      "heading": "例外事項",
+      "position": 5,
+      "section_id": "dl-zsjetm"
+    },
+    {
+      "content_hash": "f9e0e1cc1f76a8c3db3fbc05639a42467ed164cb83cc722514ffc53683077109",
+      "heading": "ブランチ命名規則",
+      "position": 2,
+      "section_id": "dl-sjjhdz"
+    },
+    {
+      "content_hash": "fe953b322565a810a0e31633ecdff1cdfc4579476f80e86bfe3635730966e3b3",
+      "heading": "基本原則",
+      "position": 1,
+      "section_id": "dl-hsh9vy"
+    }
+  ],
+  "summary": [
+    "運用の原則",
+    "ブランチ命名",
+    "リリース戦略",
+    "例外事項",
+    "ブランチ保護"
+  ],
+  "tasks": [
+    "ブランチ運用の確認"
+  ],
+  "title": "ブランチ運用ルール"
+}

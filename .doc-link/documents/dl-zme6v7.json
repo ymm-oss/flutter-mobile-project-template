@@ -1,0 +1,85 @@
+{
+  "applied_hash": "38e0e063556f9fb8a003ab65156c6ab967a3297e5529d06a195f889f57ea7922",
+  "content_hash": "38e0e063556f9fb8a003ab65156c6ab967a3297e5529d06a195f889f57ea7922",
+  "doc_link_id": "dl-zme6v7",
+  "keywords": [
+    "Conventional Commits",
+    "commitlint",
+    "husky",
+    "フック",
+    "gitleaks"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/COMMIT_CONVENTION.md",
+  "purpose": "コミットの書式と検査の確認",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "02803d113c1a150eb8d1789a185c2aa5f8b9f34238039c28627f555061e7b22a",
+      "heading": "フォーマット",
+      "position": 1,
+      "section_id": "dl-2kcf0r"
+    },
+    {
+      "content_hash": "21f322e6c97ebce5840060b032fd1fd2057245daf711f070b6553decf0bd8a32",
+      "heading": "自動検証",
+      "position": 7,
+      "section_id": "dl-p12erb"
+    },
+    {
+      "content_hash": "230c3780dbec6c238b791f1c6b5cf2e8a27813abbe469db05322d69107ebde67",
+      "heading": "本文とフッターを使用した例",
+      "position": 6,
+      "section_id": "dl-3g3khn"
+    },
+    {
+      "content_hash": "2d3f5a611a60e49970d4881b8dfa9abb2b6175dab5eec8965918e6775d48cb04",
+      "heading": "シンプルな例",
+      "position": 4,
+      "section_id": "dl-2bheje"
+    },
+    {
+      "content_hash": "367917d5f94cea8a865b5e6eae8ff7d39c990e9e78986b53b155a89a4307e45d",
+      "heading": "例",
+      "position": 3,
+      "section_id": "dl-n418v3"
+    },
+    {
+      "content_hash": "792a36facfde6278d8ed15dd7cfb29c6a847d173d431982d9fcfb4726d788f66",
+      "heading": "秘密情報ではない値が検出されたとき",
+      "position": 8,
+      "section_id": "dl-7g47c0"
+    },
+    {
+      "content_hash": "99180a901fb9ed2adfbe1f6f38fa88cd05719eaef13d53ad3b8fd45b530e1e8c",
+      "heading": "スコープを使用した例",
+      "position": 5,
+      "section_id": "dl-kcwp6g"
+    },
+    {
+      "content_hash": "dea6f695acf67b30bffda2a76083e91d05c4302b1570808718be61a78c5ce708",
+      "heading": "コミットメッセージ規約",
+      "position": 0,
+      "section_id": "dl-evft9w"
+    },
+    {
+      "content_hash": "e865378e1be037acbd340d8dd40ab234679331d3773deef52672e5060edd9b72",
+      "heading": "コミットタイプ",
+      "position": 2,
+      "section_id": "dl-x13x4j"
+    }
+  ],
+  "summary": [
+    "コミットメッセージの書式",
+    "記述例",
+    "コミットフック",
+    "スペル検査",
+    "秘密情報の検査"
+  ],
+  "tasks": [
+    "コミットの書式と検査の確認"
+  ],
+  "title": "コミットメッセージ規約"
+}

@@ -1,0 +1,103 @@
+{
+  "applied_hash": "cbf9dc4f3a6d59d98dcd698ccbf8146eb50243a01e834c69a9c35d16c8b1eb61",
+  "content_hash": "cbf9dc4f3a6d59d98dcd698ccbf8146eb50243a01e834c69a9c35d16c8b1eb61",
+  "doc_link_id": "dl-vwrat6",
+  "keywords": [
+    "Claude Code",
+    "Codex",
+    "Cursor",
+    "MCP",
+    "AI スキル"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/AI_SKILLS.md",
+  "purpose": "AI スキルの共有",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "00642cbb9b100c9f12a8e713e566b1c01e8e04c25be62dd51e71515121a96d33",
+      "heading": "AGENTS.md と Cursor Rules との境界",
+      "position": 3,
+      "section_id": "dl-yadwt6"
+    },
+    {
+      "content_hash": "2173766913c0edbb13ae823dc2c82c0cea98a4c876e00387a5b18272aa5dbf22",
+      "heading": "AI スキルの配置",
+      "position": 0,
+      "section_id": "dl-gsd2sf"
+    },
+    {
+      "content_hash": "2da82edefd14dda6d9eef391ec131a2543ea63477b688292f4fddb78c0c0b7ef",
+      "heading": "Windows",
+      "position": 11,
+      "section_id": "dl-kapbes"
+    },
+    {
+      "content_hash": "35b75f2638593ac00a0d51fc3d3f2ac210adadb2edbef374eec69c5046b13464",
+      "heading": "Dart and Flutter MCP Server を前提にするスキル",
+      "position": 9,
+      "section_id": "dl-m2t10z"
+    },
+    {
+      "content_hash": "46a2634d5c3eceb96099ca69b15369b86980d966be92f345bb7b3b90711895c8",
+      "heading": "検査の対象外",
+      "position": 10,
+      "section_id": "dl-xvxps1"
+    },
+    {
+      "content_hash": "4c937dc9b62ac31daf9b3fd7b144a9d2fe4f7bb9c9ec06a12d53b49ce49dafc5",
+      "heading": "更新",
+      "position": 7,
+      "section_id": "dl-g2vxbj"
+    },
+    {
+      "content_hash": "4fdd0ef7e6d0b7a97a8eb8bc13bd14da3d7d4d4f3964810477a0b98a6d9648c9",
+      "heading": "スキルの追加と削除",
+      "position": 4,
+      "section_id": "dl-27p93y"
+    },
+    {
+      "content_hash": "a29376592e3417c34eee276180faa81d1bf39149282f83ebc863ba3d309f9cca",
+      "heading": "外した公式スキル",
+      "position": 8,
+      "section_id": "dl-a96yqe"
+    },
+    {
+      "content_hash": "b21e9b884c057d288dfcbaac30178218c2bd27021352da838dde3ffec432a1fd",
+      "heading": "公式の Dart / Flutter スキル",
+      "position": 5,
+      "section_id": "dl-xwtrj1"
+    },
+    {
+      "content_hash": "baa4f600a2a960e005b864fc34042fae00c0659d82fd71f2087ed5e4836d66eb",
+      "heading": "ツールごとの読み取り",
+      "position": 1,
+      "section_id": "dl-8y8eeq"
+    },
+    {
+      "content_hash": "f66a8cb576b4abfc0e52b8f754e3ad38722242d2af414bb5d1e65cbb8522c408",
+      "heading": "ディレクトリ",
+      "position": 2,
+      "section_id": "dl-f4t3zd"
+    },
+    {
+      "content_hash": "fabd2cc4df5624b4d4a09f7e75c55cc3ce15d93466ae78925e8fc513e8edf22f",
+      "heading": "設定ファイル",
+      "position": 6,
+      "section_id": "dl-r2q6yd"
+    }
+  ],
+  "summary": [
+    "クライアント別読取先",
+    "ディレクトリ配置",
+    "規約との境界",
+    "スキルの追加と削除",
+    "公式スキルの管理"
+  ],
+  "tasks": [
+    "AI スキルの共有"
+  ],
+  "title": "AI スキルの配置"
+}

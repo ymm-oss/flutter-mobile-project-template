@@ -1,0 +1,43 @@
+{
+  "applied_hash": "70c480d447b4254e62a3c5c6a5363cf96bd083fcc6277452d77a4f3c6c41f943",
+  "content_hash": "70c480d447b4254e62a3c5c6a5363cf96bd083fcc6277452d77a4f3c6c41f943",
+  "doc_link_id": "dl-79gra9",
+  "keywords": [
+    "Flutter",
+    "SDK",
+    "バージョン",
+    "アップグレード",
+    "mise"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/UPGRADE_FLUTTER.md",
+  "purpose": "Flutter SDK の更新",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "73ae6c13f878bc4289fa6ad61f85a638eab5537eb410a59f1474545fa91c85e2",
+      "heading": "注意ポイント",
+      "position": 1,
+      "section_id": "dl-j6gqya"
+    },
+    {
+      "content_hash": "fc9bd846fc7949037bcbba9b360a6fa104aee0be471462f4834fd92c95f2d048",
+      "heading": "手順",
+      "position": 0,
+      "section_id": "dl-5vvgky"
+    }
+  ],
+  "summary": [
+    "更新前の確認",
+    "Flutter SDK の更新手順",
+    "更新する設定",
+    "更新後の確認",
+    "更新時の注意点"
+  ],
+  "tasks": [
+    "Flutter のバージョンを更新する"
+  ],
+  "title": "Flutter SDK の更新"
+}

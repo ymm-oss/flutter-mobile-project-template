@@ -1,9 +1,13 @@
-# アーキテクチャ
+---
+doc_link_id: dl-wkckzn
+---
+
+# アーキテクチャ dl-z36ztw
 
 > [!TIP]
 > 責務範囲はプロジェクトの開始時に議論するべきです。どのように分離するかはプロジェクトによって異なるためです。
 
-## ディレクトリ構造
+## ディレクトリ構造 dl-rpp2ep
 
 以下にディレクトリ構造を示します。
 
@@ -35,7 +39,7 @@
     └── util_ui
 ```
 
-## レイヤー・パッケージ構造
+## レイヤー・パッケージ構造 dl-x88gm0
 
 > [!NOTE]
 > Shared, Util, Debug レイヤーは依存の向きを記載しようとすると複雑になってしまうため、記載していません。
@@ -44,7 +48,7 @@
 > - Debug レイヤーは全てのレイヤーに依存可能で、Presentation レイヤーからのみ参照される
 >   - リリースビルドから除外するため、`apps/app/lib/debug/debug_features_impl.dart` からのみ参照する（詳細は [internal_debug package](../packages/debug/README.md) を参照）
 >
-> モックサーバー（`mock_server`）も図に記載していません。アプリからは、組み込みを有効にしないビルドから除外するため、`apps/app/lib/mock_server/embedded_mock_server.dart` からのみ参照します。生成した仕様書の定数（`embedded_mock_spec.g.dart`）も、`apps/app/lib/mock_server/` からのみ参照します（詳細は [MOCK_SERVER.md](./MOCK_SERVER.md#アプリへの組み込み) を参照）。
+> モックサーバー（`mock_server`）も図に記載していません。アプリからは、組み込みを有効にしないビルドから除外するため、`apps/app/lib/mock_server/embedded_mock_server.dart` からのみ参照します。生成した仕様書の定数（`embedded_mock_spec.g.dart`）も、`apps/app/lib/mock_server/` からのみ参照します（詳細は [MOCK_SERVER.md](./MOCK_SERVER.md#アプリへの組み込み-dl-acnpsc) を参照）。
 
 ```mermaid
 flowchart TD
@@ -163,13 +167,13 @@ flowchart TD
   end
 ```
 
-## アーキテクチャの詳細
+## アーキテクチャの詳細 dl-9jdt7z
 
-### 設計思想
+### 設計思想 dl-bx6gq1
 
 本プロジェクトでは、**Clean Architecture** と **Composition Root パターン** を組み合わせたアーキテクチャを採用しています。
 
-#### Clean Architecture の原則
+#### Clean Architecture の原則 dl-b40c88
 
 このアーキテクチャは以下の原則に基づいて設計されています：
 
@@ -178,11 +182,11 @@ flowchart TD
 3. **テスタビリティ**: 各レイヤーは独立してテスト可能
 4. **保守性**: 変更の影響範囲を局所化し、拡張性を確保
 
-#### Composition Root パターン
+#### Composition Root パターン dl-9fdxmy
 
 **Composition Root** は、アプリケーションの依存関係を構成する場所です。このパターンにより、依存関係の注入を一箇所で管理し、アプリケーションの構造を明確にします。
 
-##### 実装場所
+##### 実装場所 dl-ff4jw3
 
 ```shell
 apps/app/lib/composition_root/
@@ -192,7 +196,7 @@ apps/app/lib/composition_root/
 └── build_config_provider.dart # 起動時に上書きして渡す BuildConfig の provider
 ```
 
-##### 実装例
+##### 実装例 dl-1jf72r
 
 ```dart
 // composition_root/repositories/theme_setting_repository.dart
@@ -203,7 +207,7 @@ ThemeSettingRepository themeSettingRepository(Ref ref) {
 }
 ```
 
-### 実装コンポーネント図
+### 実装コンポーネント図 dl-8k8bvv
 
 アーキテクチャの各レイヤーで実装される具体的なコンポーネントとその依存関係を以下の図で示します：
 
@@ -293,7 +297,7 @@ flowchart TD
   DesignUI --> DesignTheme
 ```
 
-### エラーハンドリングの方針
+### エラーハンドリングの方針 dl-f2bchg
 
 > [!NOTE]
 > 必ずプロジェクトごとに方針について検討して、別途ドキュメントにまとめてください。
@@ -303,9 +307,9 @@ flowchart TD
 - **Infrastructure Layer**: `Exception` をキャッチして `DomainException` に変換して投げる
 - **Application Layer**: `DomainException` をキャッチして適切なデータに変換して返却する
 
-### レイヤー間の責務と実装パターン
+### レイヤー間の責務と実装パターン dl-1vkjcm
 
-#### Presentation Layer
+#### Presentation Layer dl-pcvk7x
 
 **責務**: ユーザーインターフェースの表示とユーザー操作の処理
 
@@ -359,7 +363,7 @@ class SettingPage extends ConsumerWidget {
 }
 ```
 
-#### Application Layer
+#### Application Layer dl-49xzs2
 
 **責務**: ユースケースの実装とアプリケーション固有のビジネスロジック
 
@@ -384,7 +388,7 @@ class ChangeThemeSettingUseCase {
 }
 ```
 
-#### Infrastructure Layer
+#### Infrastructure Layer dl-3v2cgm
 
 **責務**: 外部システムとの連携とデータの永続化
 
@@ -413,7 +417,7 @@ class ThemeSettingRepositoryImpl implements ThemeSettingRepository {
 }
 ```
 
-#### Domain Layer
+#### Domain Layer dl-6yd6bk
 
 **責務**: ビジネスルールとドメインロジックの実装
 
@@ -438,7 +442,7 @@ abstract class ThemeSettingRepository {
 }
 ```
 
-#### Design Layer
+#### Design Layer dl-j1j0t2
 
 **責務**: デザインシステムの提供と UI コンポーネントの管理
 

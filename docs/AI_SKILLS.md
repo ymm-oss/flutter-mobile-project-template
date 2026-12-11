@@ -1,10 +1,14 @@
-# AI スキルの配置
+---
+doc_link_id: dl-vwrat6
+---
+
+# AI スキルの配置 dl-gsd2sf
 
 Cursor、GitHub Copilot、Claude Code で共有するスキルの実体は `.agents/skills/` の一箇所に置く。ここが共有スキルの単一の実体である。ホームディレクトリの個人設定ではなく、リポジトリにコミットし、clone したメンバーが同じスキルを使えるようにする。
 
 このドキュメントは、配置とツールごとの読み取り方、公式の Dart / Flutter スキルの取り込み方を決める。
 
-## ツールごとの読み取り
+## ツールごとの読み取り dl-8y8eeq
 
 | ツール         | 読み取る場所                     | このリポジトリでの対応                                   |
 | -------------- | -------------------------------- | -------------------------------------------------------- |
@@ -21,7 +25,7 @@ Claude Code 用には、`.claude/skills` ディレクトリそのものを `../.
 
 Cursor は互換のため `.claude/skills/` も探索する。`.agents/skills/` と symlink の両方が見えると、スキル一覧に同じスキルが二度出る可能性がある。一覧が二重になる場合は、そのツールの表示を確認して Issue にする。
 
-## ディレクトリ
+## ディレクトリ dl-f4t3zd
 
 ```text
 .agents/skills/<name>/SKILL.md    # 実体。編集はここだけ
@@ -37,7 +41,7 @@ AGENTS.md                         # すべてのツールが常に読む規約
 
 `SKILL.md` の先頭には `name` と `description` を書く。`name` はディレクトリ名と一致させ、小文字・数字・ハイフンだけを使う。`description` は、どの依頼でそのスキルを使うかを 1 行で書く。`>` や `|` を使った複数行の書き方はしない。
 
-## AGENTS.md と Cursor Rules との境界
+## AGENTS.md と Cursor Rules との境界 dl-yadwt6
 
 スキルは、依頼されたときに読む作業手順である。アーキテクチャや命名のように、スキルが選ばれなくても守る規約は、すべてのツールが常に読む `AGENTS.md` に書く。`AGENTS.md` には、AI がコードから分からず、間違えやすいことだけを書き、短く保つ。
 
@@ -52,7 +56,7 @@ AGENTS.md                         # すべてのツールが常に読む規約
 
 `pr-creation` は現在のリポジトリに対してプルリクエストを作る。以前のルールにあった `owner: yumemi-inc` の固定は、テンプレートから作成したリポジトリでは成り立たないため、スキルには引き継がない。
 
-## スキルの追加と削除
+## スキルの追加と削除 dl-27p93y
 
 `.agents/skills/<name>/SKILL.md` を追加または削除してコミットする。`.claude/skills` は symlink なので、ほかに作業はいらない。
 
@@ -68,7 +72,7 @@ scripts/sync-ai-skills.sh
 
 公式の Dart / Flutter スキルを加えるときも、symlink の作業はいらない。`skills-lock.json` は使わない。導入したスキルは `.config/dart_skills/` の設定ファイルに記録される。
 
-## 公式の Dart / Flutter スキル
+## 公式の Dart / Flutter スキル dl-xwtrj1
 
 Dart と Flutter の公式スキルは、依存パッケージに同梱されていないため、`.agents/skills/` に取り込んでコミットする。clone したメンバーは、追加の作業なしで同じスキルを使える。
 
@@ -81,13 +85,13 @@ Dart と Flutter の公式スキルは、依存パッケージに同梱されて
 
 [skills] パッケージは `package:unified_analytics` で利用状況を送る。送信するかは Dart / Flutter 共通のテレメトリー設定に従い、`dart --disable-analytics` で止められる。
 
-### 設定ファイル
+### 設定ファイル dl-r2q6yd
 
 `.config/dart_skills/skills_config.json` は、どの取り込み元からどのスキルを入れ、どれを外したかの記録である。外したスキルは `"isInstalled": false` として残る。このファイルがないと、次に `dart run skills@1.0.4 get` したとき、外したスキルが未導入として再び候補に出る。そのため `.config/dart_skills/` もコミットし、gitignore しない。
 
 設定ファイルとスキル本体は手で編集しない。`contentHash` と内容がずれると、そのスキルは手元の編集として扱われ、更新を検出できなくなる。
 
-### 更新
+### 更新 dl-g2vxbj
 
 リポジトリのルートで次を実行し、更新を確認する。このコマンドはファイルを変更しない。
 
@@ -120,7 +124,7 @@ dart run skills@1.0.4 get --agent generic --skill <name> --skill <name>
 - レビューでは、公式スキルの本文の差分も読む。公式スキルはエージェントが従う指示そのものである。`contentHash` は変更を検出するためのハッシュで、改ざんは防げない。
 - 公式スキルには `.gitattributes` で `linguist-generated` を付けない。付けるとプルリクエストの差分が折りたたまれ、レビューで読まれなくなる。
 
-### 外した公式スキル
+### 外した公式スキル dl-a96yqe
 
 公式スキルは、一般的な Dart / Flutter プロジェクト向けに書かれている。エージェントは `description` を見てスキルを自動で使うため、このリポジトリの技術選定や構成と食い違うスキルは取り込まない。`AGENTS.md` に優先順位を書いても、食い違う手順を読ませれば守られにくくなる。
 
@@ -142,7 +146,7 @@ dart run skills@1.0.4 get --agent generic --git <取り込み元の URL> --skill
 
 公式スキルはこのリポジトリに合わせて書き換えない。書き換えると上流の更新を取り込めなくなる。補足が必要な場合は、[AGENTS.md] かドキュメントに書く。
 
-### Dart and Flutter MCP Server を前提にするスキル
+### Dart and Flutter MCP Server を前提にするスキル dl-m2t10z
 
 次の公式スキルは、Dart and Flutter MCP Server のツールを前提にしている。Server を有効にしていないと、スキルが呼ぶツールが存在しない。有効にする手順は [MCP Server の設定] を見る。
 
@@ -158,7 +162,7 @@ dart run skills@1.0.4 get --agent generic --git <取り込み元の URL> --skill
 
 `dart-run-static-analysis` と `dart-use-ffigen` も Server のツールに触れるが、Server がなければ CLI や pub.dev で同じことをするよう書かれており、前提にはしていない。
 
-### 検査の対象外
+### 検査の対象外 dl-xvxps1
 
 公式スキルは上流の書式のまま取り込む。そのため、次の検査からは公式スキルを外す。
 
@@ -170,7 +174,7 @@ dart run skills@1.0.4 get --agent generic --git <取り込み元の URL> --skill
 
 Dart の例のファイルは、ドットで始まるディレクトリにあるため `dart analyze` の対象にならない。
 
-## Windows
+## Windows dl-kapbes
 
 Git は `core.symlinks=false` のとき、symlink をリンクではなく、リンク先のパスが書かれた通常ファイルとして checkout する。Windows ではこの設定が既定になることがあり、そのファイルのままだと Claude Code は `.claude/skills` を読めない。Cursor と Copilot は `.agents/skills/` を直接読むため、この影響を受けない。
 
@@ -197,4 +201,4 @@ symlink を作成できない環境では、同じスクリプトが `.claude/sk
 [skills]: https://pub.dev/packages/skills
 [AGENTS.md]: ../AGENTS.md
 [アーキテクチャ]: ARCHITECTURE.md
-[MCP Server の設定]: SETUP_MCP_SERVER.md#dart-and-flutter-mcp-server
+[MCP Server の設定]: SETUP_MCP_SERVER.md#dart-and-flutter-mcp-server-dl-h19rgb

@@ -1,0 +1,103 @@
+{
+  "applied_hash": "36f4bc554917edcc075973491a58bd95344b75153000d877387ad9f02f53215c",
+  "content_hash": "36f4bc554917edcc075973491a58bd95344b75153000d877387ad9f02f53215c",
+  "doc_link_id": "dl-2pe6zw",
+  "keywords": [
+    "GitHub Copilot",
+    "生成 AI",
+    "リスク",
+    "コーディング支援",
+    "スキル"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/COPILOT.md",
+  "purpose": "GitHub Copilot の利用",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "07c0ed5a991bce8fe034acc147985ea7436e570da8038d0eafebed8836b71a14",
+      "heading": "生成AI全般のリスク",
+      "position": 1,
+      "section_id": "dl-6yvx00"
+    },
+    {
+      "content_hash": "592e8b2dcb20c3f9f7d469d91b5075da448160f7de9b5d390e10840c68c4c1ae",
+      "heading": "Xcode",
+      "position": 9,
+      "section_id": "dl-qq3wpf"
+    },
+    {
+      "content_hash": "7d67c41502a6c1c49def201071dc3318a40c59cff6ae8a8bbfd3ab001ee33000",
+      "heading": "プライバシー上のリスク",
+      "position": 4,
+      "section_id": "dl-w7pkh8"
+    },
+    {
+      "content_hash": "a9ec01420c41029d00f366d69bc4281b67698202048a66af17fdc89d4d9c741e",
+      "heading": "プロジェクトのスキル",
+      "position": 10,
+      "section_id": "dl-dcde6v"
+    },
+    {
+      "content_hash": "acfecb515f865395ad7157fd1514e8ccf201c0cac0096ea738c8367c98b4e498",
+      "heading": "参考",
+      "position": 11,
+      "section_id": "dl-xrqbdg"
+    },
+    {
+      "content_hash": "c1348f4893a4bfdab6cefac48e1bc3af96e886393bfe8790378e033253dd119c",
+      "heading": "GitHub Copilotのリスク",
+      "position": 5,
+      "section_id": "dl-g38ah1"
+    },
+    {
+      "content_hash": "c65348693d9c1f2611367648443616f570a92e9228d05770d560c057da6ee5a6",
+      "heading": "Copilotの使い方",
+      "position": 7,
+      "section_id": "dl-32het6"
+    },
+    {
+      "content_hash": "cdad48c48132cb5aedd0f8eecc1f04f040912bc127694291d112c67ceaa8d21e",
+      "heading": "GitHub Copilot",
+      "position": 0,
+      "section_id": "dl-6nr56z"
+    },
+    {
+      "content_hash": "d38aabf1aa799db9020c79ab5d19cdcd25146cc2f2a4bd12886aab89bbb60ca5",
+      "heading": "IDEの拡張機能としてのリスク",
+      "position": 6,
+      "section_id": "dl-am26m3"
+    },
+    {
+      "content_hash": "e6055dcc5d40ad2c0b15ee03a278d95566bf261b04116c7ac47ee2f785eede3a",
+      "heading": "VSCode",
+      "position": 8,
+      "section_id": "dl-nrm4z9"
+    },
+    {
+      "content_hash": "f84942107840deaa2c18cf219b97947d97ba1340e5f2718cfddcffff5efeb896",
+      "heading": "セキュリティ上のリスク",
+      "position": 3,
+      "section_id": "dl-2f2whg"
+    },
+    {
+      "content_hash": "fd408a4852645d6b4535be8a569670bbd62233de8712232c9a62df69f6d077cd",
+      "heading": "著作権法上のリスク",
+      "position": 2,
+      "section_id": "dl-98fyyr"
+    }
+  ],
+  "summary": [
+    "生成 AI のリスク",
+    "Copilot 固有のリスク",
+    "Copilot の使い方",
+    "プロジェクト内スキル",
+    "参考資料"
+  ],
+  "tasks": [
+    "GitHub Copilot の利用"
+  ],
+  "title": "GitHub Copilot"
+}

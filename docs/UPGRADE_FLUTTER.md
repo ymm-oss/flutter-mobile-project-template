@@ -1,4 +1,8 @@
-### 手順
+---
+doc_link_id: dl-79gra9
+---
+
+### 手順 dl-5vvgky
 
 1. `mise use flutter@<upgrade version>` を実行
    - 例: `mise use flutter@3.29.3`
@@ -34,7 +38,7 @@ melos:
 9. Android でアプリが起動できることを確認
 10. [Migration Guide](https://docs.flutter.dev/release/breaking-changes) に従い、必要に応じて deprecate 箇所を修正
 
-### 注意ポイント
+### 注意ポイント dl-j6gqya
 
 - iOS Simulator や Android Emulator だけでなく、実機も動作することを確認
 - Flutter 側だけでなく、 Android・iOS 側で利用しているパッケージ・プラグイン・ライブラリの更新が必要ないか確認

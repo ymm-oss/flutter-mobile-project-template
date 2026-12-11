@@ -11,6 +11,8 @@ on:
         value: ${{ jobs.changes.outputs.actions }}
       dprint:
         value: ${{ jobs.changes.outputs.dprint }}
+      doc_tools:
+        value: ${{ jobs.changes.outputs.doc_tools }}
       markdown:
         value: ${{ jobs.changes.outputs.markdown }}
       openapi:
@@ -37,6 +39,7 @@ jobs:
       any: ${{ steps.filter.outputs.changes != '[]' }}
       actions: ${{ steps.filter.outputs.actions }}
       dprint: ${{ steps.filter.outputs.dprint }}
+      doc_tools: ${{ steps.filter.outputs.doc_tools }}
       gen: ${{ steps.filter.outputs.gen }}
       markdown: ${{ steps.filter.outputs.markdown }}
       openapi: ${{ steps.filter.outputs.openapi }}
@@ -80,6 +83,21 @@ jobs:
               - "**.toml"
               - "**.yml"
               - "**.yaml"
+            doc_tools:
+              - ".doc-link/**"
+              - ".doc_structure.yaml"
+              - ".agents/skills/docs-query/**"
+              - ".agents/skills/docs-build-index/**"
+              - ".agents/skills/doc-resolve-dir/**"
+              - ".claude/agents/**"
+              - ".claude/skills"
+              - ".codex/agents/**"
+              - "mise.toml"
+              - "mise.lock"
+              - ".github/workflows/wc-test-doc-tools.yml"
+              - ".github/workflows/wc-changes.yml"
+              - ".github/workflows/check-pr.yaml"
+              - ".github/workflows/merge-queue.yaml"
             gen:
               - "**.dart"
               - "**.yaml"
