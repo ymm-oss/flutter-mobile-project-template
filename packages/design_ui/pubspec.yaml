@@ -15,6 +15,7 @@ dependencies:
   flutter_gen_runner: ^5.15.0
   internal_design_theme:
     path: ../design_theme
+  material_ui: ^1.13.0
   slang: ^4.19.2
   slang_flutter: ^4.19.0
 

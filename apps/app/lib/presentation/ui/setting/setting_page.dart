@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_app/composition_root/build_config_provider.dart';
 import 'package:flutter_app/gen/assets/assets.gen.dart';
 import 'package:flutter_app/presentation/providers/theme_setting_provider.dart';
@@ -9,6 +8,7 @@ import 'package:flutter_app/presentation/ui/setting/components/setting_section_t
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:internal_design_ui/i18n.dart';
 import 'package:internal_domain_model/theme_setting/theme_setting.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef SettingPageNavigator = ({
   void Function(BuildContext context) goLicensePage,

@@ -12,11 +12,9 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
   flutter_riverpod: ^3.4.3
   freezed_annotation: ^3.1.0
-  go_router: ^17.5.0
+  go_router: ^18.2.0
   internal_application:
     path: ../../packages/application
   internal_design_theme:
@@ -39,6 +37,7 @@ dependencies:
   internal_util_ui:
     path: ../../packages/util_ui
   intl: ^0.20.3
+  material_ui: ^1.13.0
   package_info_plus: ^10.2.2
   pub_semver: ^2.2.1
   riverpod_annotation: ^4.0.7

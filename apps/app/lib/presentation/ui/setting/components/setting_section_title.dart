@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// [SettingSectionTitle] is a widget that represents the section title of
 /// the settings screen.

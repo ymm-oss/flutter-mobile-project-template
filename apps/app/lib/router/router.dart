@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_app/main_page.dart';
 import 'package:flutter_app/presentation/providers/debug_features_provider.dart';
 import 'package:flutter_app/presentation/providers/maintenance_policy_notifier_provider.dart';
@@ -13,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:internal_design_ui/common_assets.dart';
 import 'package:internal_domain_model/operational_settings/operational_settings.dart';
 import 'package:internal_util_ui/custom_app_lifecycle_listener.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'package:flutter_app/router/routes/main/home/home_shell_branch.dart';
