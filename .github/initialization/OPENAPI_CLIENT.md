@@ -106,7 +106,7 @@ OpenAPI を使わない場合は、次を削除してください。
 - [ ] [dprint.jsonc]、[cspell.jsonc]、[.gitattributes] の `packages/api` の行
 - [ ] [.gitignore] の `mock_profiles/local` の行
 - [ ] [docs/ARCHITECTURE.md] のディレクトリ構造の `openapi`、`packages/api`、`packages/mock_server` と、モックサーバーの注記
-- [ ] `layers.yaml` の `api`、`mock_server`、`app_mock_server` のレイヤーと、`infrastructure` の `allow` の `api`、`app_entrypoint` の `allow` の `app_mock_server`。削除したら `mise run gen` で [docs/ARCHITECTURE.md] の図を作り直す
+- [ ] `layers.yaml` の `api`、`mock_server`、`app_mock_server`、`app_mock_server_internal` のレイヤーと、`infrastructure` の `allow` の `api`、`app_entrypoint` の `allow` の `app_mock_server`。削除したら `mise run gen` で [docs/ARCHITECTURE.md] の図を作り直す
 - [ ] [docs/GET_STARTED.md] の「モックサーバーの起動」と、末尾の `[モックサーバー]` のリンク定義、[docs/MOCK_SERVER.md]
 
 削除したあとに `mise bs` を実行し、更新された `pubspec.lock` もコミットしてください。

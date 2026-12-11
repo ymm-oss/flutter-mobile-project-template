@@ -128,12 +128,21 @@ layers:
     allow: []
   - id: app_mock_server
     match:
-      - "package:flutter_app/mock_server/"
+      - "package:flutter_app/mock_server/embedded_mock_server.dart"
     group: app_source
     kind: directory
     diagram: false
     allow:
       - mock_server
+      - app_mock_server_internal
+  # embedded_mock_spec.g.dart などの内部ファイル。app_mock_server だけから参照させる。
+  - id: app_mock_server_internal
+    match:
+      - "package:flutter_app/mock_server/"
+    group: app_source
+    kind: directory
+    diagram: false
+    allow: []
   - id: app_entrypoint
     match:
       - "package:flutter_app/main.dart"
