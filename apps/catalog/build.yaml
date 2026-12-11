@@ -1,6 +1,6 @@
 targets:
   $default:
     builders:
-      widgetbook_generator:telemetry:
+      widgetbook:telemetry:
         # 情報収集を無効化する ref:https://docs.widgetbook.io/telemetry
         enabled: false

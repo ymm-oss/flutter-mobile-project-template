@@ -1,4 +1,4 @@
-import 'package:catalog/use_case/material_components/navigation/navigation_drawer.dart';
+import 'package:catalog/use_case/material_components/navigation/navigation_drawer.stories.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +18,7 @@ void main() {
     },
     testScenarios: [
       const TestScenario(
-        child: Builder(builder: navigationDrawer),
+        child: NavigationDrawerPreview(),
       ),
     ],
   );
