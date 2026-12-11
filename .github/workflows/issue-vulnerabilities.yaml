@@ -54,6 +54,7 @@ jobs:
       # バージョンを解決できないツールがあると、JSON を出したあとに標準エラーに ERROR を出すため、それも失敗にする。
       # 失敗しても OSV-Scanner の結果を Issue に載せるため、ここでは止めずに理由を本文に書き、最後のステップで失敗にする。
       # openapi で実行すると親のフォルダにあるルートの mise.toml も読むため、1 回でルートと openapi/ の mise.toml を調べられる。
+      # OpenAPI を使わないときは openapi を消すため、openapi/mise.toml がなければルートで実行する。
       - name: Run mise audit
         id: audit
         env:
@@ -62,7 +63,11 @@ jobs:
           json="$RUNNER_TEMP/mise-audit.json"
           log="$RUNNER_TEMP/mise-audit.log"
           path="$RUNNER_TEMP/mise-audit.md"
-          mise audit --json -C openapi > "$json" 2> "$log" || true
+          dir=.
+          if [ -f openapi/mise.toml ]; then
+            dir=openapi
+          fi
+          mise audit --json -C "$dir" > "$json" 2> "$log" || true
           cat "$log" >&2
 
           if ! jq -e '.vulnerabilities | type == "array"' "$json" > /dev/null || grep -q ERROR "$log"; then

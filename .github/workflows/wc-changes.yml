@@ -152,7 +152,7 @@ jobs:
               - ".tool-versions"
               - ".miserc.toml"
               - ".config/miserc.toml"
-              # mise audit は openapi で実行するため、openapi/ にある同じ名前のファイルも見る
+              # openapi/mise.toml があれば mise audit を openapi で実行するため、openapi/ にある同じ名前のファイルも見る
               - "openapi/mise.toml"
               - "openapi/mise.lock"
               - "openapi/mise.*.toml"

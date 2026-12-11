@@ -70,12 +70,19 @@ jobs:
       # 脆弱性が見つかっても設定を読めなくても終了コード 1 になるため、JSON を読めるかで見分ける。
       # バージョンを解決できないツールがあると、JSON を出したあとに標準エラーに ERROR を出すため、それも失敗にする。
       # openapi で実行すると親のフォルダにあるルートの mise.toml も読むため、1 回でルートと openapi/ の mise.toml を調べられる。
+      # OpenAPI を使わないときは openapi を消すため、openapi/mise.toml がなければルートで実行する。ベースとヘッドは別々に見る。
       - name: Run mise audit
         shell: bash
         run: |
-          configs=$(mise config ls --json -C openapi)
+          head_dir=.
+          expected=("$PWD/mise.toml")
+          if [ -f openapi/mise.toml ]; then
+            head_dir=openapi
+            expected+=("$PWD/openapi/mise.toml")
+          fi
+          configs=$(mise config ls --json -C "$head_dir")
           # .miserc.toml の ignored_config_paths などで mise.toml を読まなくすると、mise audit はそのツールを調べずに成功する。
-          for path in "$PWD/mise.toml" "$PWD/openapi/mise.toml"; do
+          for path in "${expected[@]}"; do
             if ! jq -e --arg path "$path" 'any(.[]; .path == $path)' <<< "$configs" > /dev/null; then
               echo "::error::mise does not read $path. Check the settings in .miserc.toml and .config/miserc.toml."
               exit 1
@@ -101,11 +108,16 @@ jobs:
           # ワークスペースの中では親のフォルダにあるヘッドの mise.toml も読まれるため、外に写して調べる。
           # ヘッドと同じく mise.lock からバージョンを解決できるよう、mise.lock も写す。
           # CI（CI=true）では mise が設定を自動で信頼するため、mise trust は実行しない。
-          mkdir -p "$RUNNER_TEMP/base-mise/openapi"
-          cp base/mise.toml base/mise.lock "$RUNNER_TEMP/base-mise/"
-          cp base/openapi/mise.toml base/openapi/mise.lock "$RUNNER_TEMP/base-mise/openapi/"
-          audit "$RUNNER_TEMP/base-mise/openapi" "$RUNNER_TEMP/base-mise.json"
-          audit openapi "$RUNNER_TEMP/head-mise.json"
+          base_dir="$RUNNER_TEMP/base-mise"
+          mkdir "$base_dir"
+          cp base/mise.toml base/mise.lock "$base_dir/"
+          if [ -f base/openapi/mise.toml ]; then
+            mkdir "$base_dir/openapi"
+            cp base/openapi/mise.toml base/openapi/mise.lock "$base_dir/openapi/"
+            base_dir="$base_dir/openapi"
+          fi
+          audit "$base_dir" "$RUNNER_TEMP/base-mise.json"
+          audit "$head_dir" "$RUNNER_TEMP/head-mise.json"
 
       - name: Report new vulnerabilities
         shell: bash
