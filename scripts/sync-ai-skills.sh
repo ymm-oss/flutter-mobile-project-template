@@ -136,7 +136,7 @@ load_official_skills() {
   fi
   if ! command -v jq >/dev/null 2>&1; then
     fail "jq がありません。mise install で入れてください。"
-    return 0
+    return 1
   fi
   # 外したスキル（isInstalled: false）は公式スキルとして扱わない。
   if ! official_skills="$(jq -r '
@@ -146,6 +146,7 @@ load_official_skills() {
   ' "$skills_config")"; then
     fail "$skills_config を読めません。"
     official_skills=""
+    return 1
   fi
 }
 
@@ -226,10 +227,10 @@ validate_skill() {
   fi
   case "$name" in
     dart-* | flutter-*)
-      fail "$dir の名前は公式スキル用の予約プレフィックス（dart- / flutter-）に該当します。公式スキルは設定ファイル（${skills_config_path}）に導入済みとして記録されている必要があるため、外したスキルの残骸や手動作成ではないか確認してください。"
+      fail "$dir の名前は公式スキル用の予約プレフィックス（dart- / flutter-）に該当します。公式スキルは設定ファイル（${skills_config_path}）に導入済みとして記録されている必要があるため、外したスキルの残骸や手動作成ではないか確認してください。このリポジトリで書くスキルであれば、$repo_skill_prefix プレフィックスを付けてください。"
       return 0
       ;;
-    fsl*)
+    fsl | fsl-*)
       fail "$dir の名前は外部スキル（ymm-oss/fsl）用に予約されているプレフィックス（fsl）に該当するため、このリポジトリで書くスキルには使えません。自前スキルには $repo_skill_prefix プレフィックスを付けてください。"
       return 0
       ;;
@@ -255,7 +256,7 @@ validate_agents_skills() {
     fail "$agents_dir がありません。"
     return 0
   fi
-  load_official_skills
+  load_official_skills || return 0
   while IFS=$'\t' read -r name _; do
     [[ -n "$name" ]] || continue
     if [[ ! -d "$agents_dir/$name" ]]; then
