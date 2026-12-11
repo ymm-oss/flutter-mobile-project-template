@@ -46,6 +46,10 @@
 - `internal_mock_server` は `apps/app/lib/mock_server/embedded_mock_server.dart` から、生成した仕様書の定数（`embedded_mock_spec.g.dart`）は `apps/app/lib/mock_server/` からだけ参照する。組み込みを有効にしないビルドから外すため。定数は `check:debug_tree_shaking` で検出できない。
 - パッケージの依存や import を足す前に、[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図で依存方向を確かめる。
 
+## テンプレートから作ったリポジトリで消えるファイル
+
+- `removal_list_on_use_template.txt` に載っているファイルは、テンプレートから作ったリポジトリで消える。残るファイルから参照するときは、相対リンクにせず、本家リポジトリの URL にする。切れたリンクを CI は検査しない。
+
 ## 公式スキルとの関係
 
 - 公式の Dart / Flutter スキルとこのリポジトリの決まりが違うときは、このリポジトリの決まりを優先する。
