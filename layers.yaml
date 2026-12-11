@@ -18,7 +18,7 @@
 #       - `/` で終わるもの: ディレクトリのプレフィックス一致。
 #       - `*` か `?` を含むもの: ワイルドカード一致。長さに関わらずファイル一致とディレクトリ一致に負けるため、
 #         `package:flutter_app/` と `package:flutter_app/features/*/domain/` を併記すると前者に解決される。
-#     kind: `directory` | `package` | `optional`（図の見た目が変わる）。
+#     kind: `directory` | `package` | `optional`（省略可、既定: `package`。図の見た目が変わる）。
 #     group: `groups[].id`（`diagram: false` のときは省略できる）。
 #     label: 図に表示するラベル（省略時は `id`）。
 #     diagram: 図に描くか（既定は `true`）。

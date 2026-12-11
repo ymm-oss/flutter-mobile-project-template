@@ -240,14 +240,7 @@ LayerConfig _parse(Object? root, String sourceName) {
       patternOwners[pattern] = id;
     }
 
-    final kindName = _readRequiredString(raw, 'kind', where, error);
-    final kind = LayerKind.parse(kindName);
-    if (kind == null) {
-      throw error(
-        '$where の kind "$kindName" は不正です。'
-        '${LayerKind.values.map((kind) => kind.name).join(' | ')} のどれかにしてください。',
-      );
-    }
+    final kind = _readKind(raw, where, error);
 
     final diagram = _readBool(raw, 'diagram', where, error, defaultValue: true);
     final accessibleFromAll = _readBool(
@@ -374,6 +367,26 @@ String _readRequiredString(
     throw error('$where の $key は空でない文字列で必ず書いてください。');
   }
   return value;
+}
+
+LayerKind _readKind(
+  YamlMap map,
+  String where,
+  FormatException Function(String) error,
+) {
+  final value = map['kind'];
+  if (value == null) {
+    return LayerKind.package;
+  }
+  final validKinds = LayerKind.values.map((kind) => kind.name).join(' | ');
+  if (value is! String || value.isEmpty) {
+    throw error('$where の kind は $validKinds のどれかにしてください。');
+  }
+  final kind = LayerKind.parse(value);
+  if (kind == null) {
+    throw error('$where の kind "$value" は不正です。$validKinds のどれかにしてください。');
+  }
+  return kind;
 }
 
 bool _readBool(
