@@ -81,7 +81,7 @@ final class LayerConfigLoader {
   final _caches = Expando<_ProviderCache>();
 
   /// [filePath] から親ディレクトリをたどり、最初に見つかった `layers.yaml` の [LayerEnvironment] を返す。
-  /// 見つからなければ `null`。
+  /// `.git`（ファイルまたはディレクトリ）がある階層を越えて親へはさかのぼらない。見つからなければ `null`。
   LayerEnvironment? findEnvironment(
     ResourceProvider provider,
     String filePath,
@@ -114,6 +114,9 @@ final class LayerConfigLoader {
   }
 
   /// [filePath] のディレクトリから親へたどり、最初に見つかった [search] の名前のファイル。なければ `null`。
+  ///
+  /// `.git`（ファイルまたはディレクトリ）があるディレクトリをリポジトリ境界とみなし、
+  /// そのディレクトリで見つからなければそれ以上親へはさかのぼらない。
   File? _findUp(
     ResourceProvider provider,
     _AncestorSearch search,
@@ -142,6 +145,9 @@ final class LayerConfigLoader {
         search.record([...visited, directory], candidate.path, now);
         return candidate;
       }
+      if (_isRepositoryBoundary(provider, directory)) {
+        return null;
+      }
       visited.add(directory);
 
       final parent = context.dirname(directory);
@@ -151,6 +157,10 @@ final class LayerConfigLoader {
       directory = parent;
     }
   }
+
+  /// [directory] に `.git`（通常リポジトリではディレクトリ、git worktree ではファイル）があるか。
+  bool _isRepositoryBoundary(ResourceProvider provider, String directory) =>
+      provider.getResource(provider.pathContext.join(directory, '.git')).exists;
 
   _ProviderCache _cacheFor(ResourceProvider provider) =>
       _caches[provider] ??= _ProviderCache();
