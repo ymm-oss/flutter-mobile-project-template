@@ -42,7 +42,8 @@ claude_path=".claude/skills"
 expected_target="../.agents/skills"
 copy_marker=".ai-skills-copy"
 repo_skill_prefix="repo-"
-skills_config="$root_dir/.config/dart_skills/skills_config.json"
+skills_config_path=".config/dart_skills/skills_config.json"
+skills_config="$root_dir/$skills_config_path"
 # skills パッケージで導入した公式スキルの「名前<TAB>contentHash」の一覧。load_official_skills で読む。
 official_skills=""
 link_mode="${AI_SKILLS_LINK_MODE:-auto}"
@@ -125,6 +126,13 @@ is_skill_name() {
   esac
   case "$name" in
     [a-z0-9]*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+is_reserved_skill_prefix() {
+  case "$1" in
+    dart-* | flutter-* | fsl*) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -215,16 +223,20 @@ validate_skill() {
   if [[ "$value" != "$name" ]]; then
     fail "$skill_file の name はディレクトリ名 $name と一致させてください。"
   fi
-  # skills パッケージで導入した公式スキルは上流の書式のまま取り込むため、
-  # description の書き方は検査しない。代わりに、手で編集されていないことを確かめる。
+  # skills パッケージで導入したスキルは上流の名前・書式のまま取り込むため、
+  # repo- プレフィックスと description の書き方は検査しない。代わりに、手で編集されていないことを確かめる。
   if expected="$(official_skill_hash "$name")"; then
     if [[ "$(skill_content_hash "$dir")" != "$expected" ]]; then
       fail "$dir が skills パッケージで取り込んだ内容と一致しません。公式スキルは手で編集せず、dart run skills@1.0.4 get で更新してください。"
     fi
     return 0
   fi
+  if is_reserved_skill_prefix "$name"; then
+    fail "$dir の名前は予約プレフィックス（dart- / flutter- / fsl）に該当します。外から取り込むスキルは設定ファイル（${skills_config_path}）に導入済みとして記録されている必要があるため、外したスキルの残骸や手動作成ではないか確認してください。"
+    return 0
+  fi
   if [[ "$name" != "$repo_skill_prefix"* ]]; then
-    fail "$dir の名前は $repo_skill_prefix で始めてください。公式スキル以外の、このリポジトリで書くスキルには $repo_skill_prefix プレフィックスを付けます。"
+    fail "$dir の名前は $repo_skill_prefix で始めてください。設定ファイル（${skills_config_path}）に導入済みとして記録されたスキル以外の、このリポジトリで書くスキルには $repo_skill_prefix プレフィックスを付けます。"
   fi
   value="$(frontmatter_value "$skill_file" description)" || value=""
   if [[ -z "$value" ]]; then

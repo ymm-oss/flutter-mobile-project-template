@@ -72,7 +72,7 @@ scripts/sync-ai-skills.sh
 
 スクリプトは `.claude/skills` を `../.agents/skills` への symlink に戻す。`.claude/skills` が実ディレクトリになっている場合は、スクリプトが作ったコピーと空のディレクトリだけを置き換え、それ以外は削除せずにエラーで止まる。
 
-確認だけ行う場合は `scripts/sync-ai-skills.sh --check` を使う。不一致があると終了コード 1 で終わり、ファイルは変更しない。CI は同じコマンドで、symlink、公式スキル以外の名前が `repo-` で始まっていること、`SKILL.md` の `name` / `description` を検査する。
+確認だけ行う場合は `scripts/sync-ai-skills.sh --check` を使う。不一致があると終了コード 1 で終わり、ファイルは変更しない。CI は同じコマンドで、symlink、`.config/dart_skills/skills_config.json` に導入済みとして記録されたスキル以外の名前が `repo-` で始まっていること、`SKILL.md` の `name` / `description` を検査する。
 
 公式の Dart / Flutter スキルを加えるときも、symlink の作業はいらない。`skills-lock.json` は使わない。導入したスキルは `.config/dart_skills/` の設定ファイルに記録される。
 
@@ -168,13 +168,13 @@ dart run skills@1.0.4 get --agent generic --git <取り込み元の URL> --skill
 
 ### 検査の対象外
 
-公式スキルは上流の書式のまま取り込む。そのため、次の検査からは公式スキルを外す。
+公式スキルは上流の書式のまま取り込む。そのため、次の検査からは外す。
 
-- `scripts/sync-ai-skills.sh --check` の `repo-` プレフィックスと `description` の書式。対象は設定ファイルに導入済みとして記録されたスキルで、`name` とディレクトリ名の一致は検査する
+- `scripts/sync-ai-skills.sh --check` の `repo-` プレフィックスと `description` の書式。対象外となるのは `.config/dart_skills/skills_config.json` に導入済みとして記録されたスキルで、`name` とディレクトリ名の一致は検査する（未登録のまま予約プレフィックス `dart-` / `flutter-` / `fsl` を使ったスキルはエラーになる）
 - dprint（`.agents/skills/dart-*/`、`.agents/skills/flutter-*/`、`.config/dart_skills/`）
 - cspell（`.agents/skills/dart-*/`、`.agents/skills/flutter-*/`）
 
-代わりに、`scripts/sync-ai-skills.sh --check` は公式スキルの内容から `contentHash` を計算し、設定ファイルの値と照合する。手で編集した公式スキルや、設定ファイルにあってディレクトリが無いスキルはエラーになる。設定ファイルを読むために jq を使う。jq は `mise.toml` で管理している。
+代わりに、`scripts/sync-ai-skills.sh --check` は `.config/dart_skills/skills_config.json` に導入済みとして記録されたスキルの内容から `contentHash` を計算し、設定ファイルの値と照合する。手で編集したスキルや、設定ファイルに導入済みとして記録されているのにディレクトリが無いスキルはエラーになる。設定ファイルを読むために jq を使う。jq は `mise.toml` で管理している。
 
 Dart の例のファイルは、ドットで始まるディレクトリにあるため `dart analyze` の対象にならない。
 
