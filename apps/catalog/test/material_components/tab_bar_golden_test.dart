@@ -1,5 +1,4 @@
-import 'package:catalog/use_case/material_components/navigation/tab_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:catalog/use_case/material_components/navigation/tab_bar.stories.dart';
 
 import '../test_app.dart';
 
@@ -8,7 +7,7 @@ void main() {
     componentName: 'TabBar',
     testScenarios: [
       const TestScenario(
-        child: Builder(builder: tabBar),
+        child: TabBarPreview(),
       ),
     ],
   );

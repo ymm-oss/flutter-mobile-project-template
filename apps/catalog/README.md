@@ -7,31 +7,35 @@ Supports preview in browser and macOS environments.
 
 ![widgetbook preview](docs/preview.jpg)
 
-## UI Preview UseCase Placement
+## Story Placement
 
-It is recommended to place preview components under the use_case directory to mirror the directory structure of each package.
+The catalog uses [Widgetbook](https://docs.widgetbook.io/~v4) v4.
+Write stories in `*.stories.dart` files and run `mise run gen` to generate `*.stories.g.dart` and `lib/components.g.dart`.
+
+It is recommended to place stories under the use_case directory to mirror the directory structure of each package.
+Each `*.stories.dart` file can contain stories of only one widget.
 
 ```text
 lib
 └── use_case
     ├── internal_design_ui
     │   └── components
-    │       └── list_tiles.dart
+    │       └── list_tiles.stories.dart
     |── ${package_name}
     |   └── components
     |       └── ...
     └── material_components
         ├── actions
-        |   ├── common_buttons.dart
+        |   ├── elevated_button.stories.dart
         │   └── ...
         ├── communication
-        │   │── badge.dart
+        │   │── badge.stories.dart
         |   └── ...
         └── ...
 ```
 
-> Note: The directory structure of preview reflects only the directory structure of the Package from which it is defined.
+> Note: The folder of a component in the catalog is set by `path` of `ComponentMeta`.
 >
-> (There is no influence from the structure of the use_case directory.)
+> Without it, the folder follows the location of the `*.stories.dart` file under `lib`.
 
 ![ui structure](docs/ui_structure.jpg)
