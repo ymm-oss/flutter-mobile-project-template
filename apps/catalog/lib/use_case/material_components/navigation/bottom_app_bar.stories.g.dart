@@ -22,7 +22,8 @@ final BottomAppBarPreviewComponent =
       name: component.name ?? 'BottomAppBarPreview',
       path: component.path ?? 'use_case/material_components/navigation',
       docsBuilder: component.docsBuilder,
-      docComment: null,
+      docComment: r'''BottomAppBar
+https://api.flutter.dev/flutter/material/BottomAppBar-class.html''',
       stories: [$BottomAppBar..$generatedName = 'BottomAppBar'],
     );
 typedef BottomAppBarPreviewScenario =

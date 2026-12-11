@@ -13,6 +13,8 @@ const meta = Meta(BottomAppBarPreview.new);
 
 final $BottomAppBar = _Story();
 
+/// BottomAppBar
+/// https://api.flutter.dev/flutter/material/BottomAppBar-class.html
 class BottomAppBarPreview extends StatelessWidget {
   const new({super.key});
 
@@ -209,8 +211,5 @@ class _DemoBottomAppBar extends StatelessWidget {
     properties.add(DiagnosticsProperty<bool>('isVisible', isVisible));
   }
 }
-
-/// BottomAppBar
-/// https://api.flutter.dev/flutter/material/BottomAppBar-class.html
 
 Widget _bottomAppBar(BuildContext context) => const _BottomAppBarDemo();

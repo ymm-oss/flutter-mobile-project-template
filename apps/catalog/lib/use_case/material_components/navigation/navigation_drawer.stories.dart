@@ -12,6 +12,8 @@ const meta = Meta(NavigationDrawerPreview.new);
 
 final $NavigationDrawer = _Story();
 
+/// NavigationDrawer
+/// https://api.flutter.dev/flutter/material/NavigationDrawer-class.html
 class NavigationDrawerPreview extends StatelessWidget {
   const new({super.key});
 
@@ -121,9 +123,6 @@ class _NavigationDrawerExampleState extends State<_NavigationDrawerExample> {
     );
   }
 }
-
-/// NavigationDrawer
-/// https://api.flutter.dev/flutter/material/NavigationDrawer-class.html
 
 Widget _navigationDrawer(BuildContext context) =>
     const _NavigationDrawerExample();

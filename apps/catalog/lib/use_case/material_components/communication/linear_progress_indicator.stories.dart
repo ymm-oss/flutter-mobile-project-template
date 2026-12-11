@@ -12,8 +12,8 @@ const meta = Meta(LinearProgressIndicatorPreview.new);
 
 final $LinearProgressIndicator = _Story();
 
-/// CircularProgressIndicator
-/// https://api.flutter.dev/flutter/material/CircularProgressIndicator-class.html
+/// LinearProgressIndicator
+/// https://api.flutter.dev/flutter/material/LinearProgressIndicator-class.html
 class LinearProgressIndicatorPreview extends StatelessWidget {
   const new({super.key});
 

@@ -28,8 +28,8 @@ final LinearProgressIndicatorPreviewComponent =
       name: component.name ?? 'LinearProgressIndicatorPreview',
       path: component.path ?? 'use_case/material_components/communication',
       docsBuilder: component.docsBuilder,
-      docComment: r'''CircularProgressIndicator
-https://api.flutter.dev/flutter/material/CircularProgressIndicator-class.html''',
+      docComment: r'''LinearProgressIndicator
+https://api.flutter.dev/flutter/material/LinearProgressIndicator-class.html''',
       stories: [
         $LinearProgressIndicator..$generatedName = 'LinearProgressIndicator',
       ],

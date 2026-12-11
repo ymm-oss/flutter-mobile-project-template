@@ -22,7 +22,8 @@ final NavigationDrawerPreviewComponent =
       name: component.name ?? 'NavigationDrawerPreview',
       path: component.path ?? 'use_case/material_components/navigation',
       docsBuilder: component.docsBuilder,
-      docComment: null,
+      docComment: r'''NavigationDrawer
+https://api.flutter.dev/flutter/material/NavigationDrawer-class.html''',
       stories: [$NavigationDrawer..$generatedName = 'NavigationDrawer'],
     );
 typedef NavigationDrawerPreviewScenario =
