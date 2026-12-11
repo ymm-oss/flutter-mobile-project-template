@@ -100,6 +100,15 @@ jobs:
             echo "::error::Move the settings in these files to mise.toml or openapi/mise.toml: $(echo "$others" | tr '\n' ' ')"
             exit 1
           fi
+          # 同じツールが 2 つの mise.toml にあると、mise audit は openapi/mise.toml のバージョンだけを調べ、ルートのバージョンを調べない。
+          duplicated=$(jq -r --arg root "$PWD" '
+            (map(select(.path == $root + "/mise.toml"))[0].tools // []) as $tools
+            | (map(select(.path == $root + "/openapi/mise.toml"))[0].tools // [])[]
+            | select(IN($tools[]))' <<< "$configs")
+          if [ -n "$duplicated" ]; then
+            echo "::error::Write these tools in either mise.toml or openapi/mise.toml, not both: $(echo "$duplicated" | tr '\n' ' ')"
+            exit 1
+          fi
 
           audit() {
             (cd "$1" && mise audit --json) > "$2" 2> "$2.log" || true

@@ -116,7 +116,7 @@ check-pr と merge-queue のジョブは、PR のコードを実行します。�
 - PR のコードを実行するジョブに、シークレットや書き込みの権限（`permissions` の `write`）を渡す
 - self-hosted runner で実行する。PR のコードがランナーに残したものが、同じランナーで動くあとのジョブに影響する
 
-check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込みません。また、ルートの `mise.toml` と、あれば `openapi/mise.toml` を mise が読まないとき（`.miserc.toml` の `ignored_config_paths` など）と、この 2 つの `mise.toml` 以外の mise の設定ファイルを読むときは失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
+check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込みません。また、ルートの `mise.toml` と、あれば `openapi/mise.toml` を mise が読まないとき（`.miserc.toml` の `ignored_config_paths` など）と、この 2 つの `mise.toml` 以外の mise の設定ファイルを読むときは失敗します。2 つの `mise.toml` に同じツールがあるときも、ルートのバージョンを調べられないため失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
 
 ### mise audit が調べられないツール
 
