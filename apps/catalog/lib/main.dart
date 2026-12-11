@@ -11,8 +11,6 @@ void main() {
 ///
 /// Binding は呼び出し元のエントリーポイントで初期化する。
 void runApplication() {
-  // catalog は Riverpod を使わないため ProviderScope は不要
-  // ignore: riverpod_lint/missing_provider_scope
   runWidgetbook(config);
 }
 
