@@ -51,8 +51,16 @@ labels:
 
 ## レイヤー依存の検査を外す
 
-検査だけを止めて図の生成は残すときは、ルートの [analysis_options.yaml] の `layer_lint` の `diagnostics` を `layer_import: false` にします。
-このとき `check:layer_lint` は失敗するので、[mise.toml] の `check:layer_lint` タスク、[.github/workflows/check-pr.yaml] と [.github/workflows/merge-queue.yaml] の `Check layer_lint and architecture diagram` ステップ、[AGENTS.md] と [docs/UPGRADE_FLUTTER.md] の `check:layer_lint` の記述も削除してください。
+検査だけを止めて図の生成は残すときは、次を削除してください。`layers.yaml` と `tools/layer_lint` は残すため、図の生成と差分の検証は引き続き `mise run gen` と CI の diff-gen で動きます。
+
+- [ ] ルートの [analysis_options.yaml] の `plugins` の `layer_lint`
+- [ ] [scripts/check-layer-lint.sh]
+- [ ] [mise.toml] の `check:layer_lint` タスク
+- [ ] [.github/workflows/check-pr.yaml] と [.github/workflows/merge-queue.yaml] の `Check layer_lint and architecture diagram` ステップ
+- [ ] [.github/workflows/wc-changes.yml] の `src` の `docs/ARCHITECTURE.md` の行と、`mise.toml` のコメントの `check-layer-lint.sh`
+- [ ] [docs/ARCHITECTURE.md] の「レイヤー・パッケージ構造」の自動検査の説明
+- [ ] [AGENTS.md] の `check:layer_lint` と、「レイヤーと置き場所」の自動検査・`layer_import` の記述
+- [ ] [docs/UPGRADE_FLUTTER.md] の `check:layer_lint` の手順と、`tools/layer_lint` の更新手順にあるプラグイン・`riverpod_lint` との依存解決の補足（手順の番号を振り直す。`tools/layer_lint` 自体の更新手順は残す）
 
 丸ごと外すときは、次を削除してください。
 
