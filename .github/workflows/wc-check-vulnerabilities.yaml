@@ -70,21 +70,25 @@ jobs:
       # 脆弱性が見つかっても設定を読めなくても終了コード 1 になるため、JSON を読めるかで見分ける。
       # バージョンを解決できないツールがあると、JSON を出したあとに標準エラーに ERROR を出すため、それも失敗にする。
       # openapi で実行すると親のフォルダにあるルートの mise.toml も読むため、1 回でルートと openapi/ の mise.toml を調べられる。
-      # OpenAPI を使わないときは openapi を消すため、openapi/mise.toml がなければルートで実行する。ベースとヘッドは別々に見る。
+      # OpenAPI を使わないときは openapi を消すため、openapi がなければルートで実行する。ベースとヘッドは別々に見る。
+      # openapi で mise を使うスクリプトと同じく openapi/.miserc.toml を読むよう、-C ではなく cd で移って実行する。
       - name: Run mise audit
         shell: bash
         run: |
           head_dir=.
           expected=("$PWD/mise.toml")
-          if [ -f openapi/mise.toml ]; then
+          # openapi/mise.toml をほかの名前の設定ファイルに移しても下の検査で失敗するよう、openapi があるかで決める。
+          if [ -d openapi ]; then
             head_dir=openapi
+          fi
+          if [ -f openapi/mise.toml ]; then
             expected+=("$PWD/openapi/mise.toml")
           fi
-          configs=$(mise config ls --json -C "$head_dir")
+          configs=$(cd "$head_dir" && mise config ls --json)
           # .miserc.toml の ignored_config_paths などで mise.toml を読まなくすると、mise audit はそのツールを調べずに成功する。
           for path in "${expected[@]}"; do
             if ! jq -e --arg path "$path" 'any(.[]; .path == $path)' <<< "$configs" > /dev/null; then
-              echo "::error::mise does not read $path. Check the settings in .miserc.toml and .config/miserc.toml."
+              echo "::error::mise does not read $path. Check the settings in .miserc.toml and .config/miserc.toml, including those in openapi/."
               exit 1
             fi
           done
@@ -98,7 +102,7 @@ jobs:
           fi
 
           audit() {
-            mise audit --json -C "$1" > "$2" 2> "$2.log" || true
+            (cd "$1" && mise audit --json) > "$2" 2> "$2.log" || true
             cat "$2.log" >&2
             if ! jq -e '.vulnerabilities | type == "array"' "$2" > /dev/null || grep -q ERROR "$2.log"; then
               echo "::error::mise audit failed in $1"
