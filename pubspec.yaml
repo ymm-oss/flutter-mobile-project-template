@@ -159,7 +159,7 @@ melos:
       description: layers.yaml から docs/ARCHITECTURE.md のレイヤー図を生成します。
       run: >-
         cd tools/layer_lint &&
-        dart run bin/generate_diagram.dart --config ../../layers.yaml --output ../../docs/ARCHITECTURE.md
+        dart run layer_lint:generate_diagram --config ../../layers.yaml --output ../../docs/ARCHITECTURE.md
     gen:build:
       description: build_runner を使用して、ワークスペースのすべてのパッケージのコードを 1 回で生成します。
       run: dart run build_runner build --workspace

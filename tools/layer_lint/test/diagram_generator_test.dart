@@ -135,6 +135,19 @@ layers:
       expect(diagram, contains('subgraph "Legend"'));
       expect(diagram, isNot(contains('%% Dependencies')));
     });
+
+    test('kind を省略したレイヤーは package として描かれる', () {
+      final diagram = generateMermaidDiagram(
+        LayerConfig.parse('''
+groups:
+  - {id: g, label: G}
+layers:
+  - {id: a, match: ["package:a/"], group: g}
+'''),
+      );
+
+      expect(diagram, contains('class a package'));
+    });
   });
 
   group('replaceDiagram', () {
@@ -260,7 +273,8 @@ layers:
 
       expect(readDoc(), _doc);
       expect(err.toString(), contains('一致しません'));
-      expect(err.toString(), contains('mise run gen'));
+      expect(err.toString(), contains('dart run layer_lint:generate_diagram'));
+      expect(err.toString(), isNot(contains('mise run gen')));
       expect(err.toString(), contains('最初の差分は'));
     });
 
@@ -361,22 +375,34 @@ layers:
 
       expect(code, 0);
       expect(out.toString(), contains('--check'));
+      expect(out.toString(), contains('dart run layer_lint:generate_diagram'));
+      expect(out.toString(), isNot(contains('mise run gen')));
+      expect(out.toString(), isNot(contains('bin/generate_diagram.dart')));
     });
   });
 
   group('このリポジトリの layers.yaml', () {
     final root = _findRepositoryRoot();
 
-    test('読み込めて、図を作れる', () {
+    test('現在の layers.yaml から図が生成でき、docs/ARCHITECTURE.md の記載と一致する', () {
+      final configPath = p.join(root!, 'layers.yaml');
+      final architecturePath = p.join(root, 'docs', 'ARCHITECTURE.md');
       final repositoryConfig = LayerConfig.parse(
-        File(p.join(root!, 'layers.yaml')).readAsStringSync(),
+        File(configPath).readAsStringSync(),
+        sourceName: configPath,
       );
 
       final diagram = generateMermaidDiagram(repositoryConfig);
-
       expect(diagram, contains('flowchart TD'));
-      expect(diagram, contains('presentation --> composition_root'));
-      expect(diagram, isNot(contains('--> shared')));
+
+      final out = StringBuffer();
+      final err = StringBuffer();
+      final code = runGenerateDiagram(
+        ['--check', '--config', configPath, '--output', architecturePath],
+        out: out,
+        err: err,
+      );
+      expect(code, 0, reason: err.toString());
     }, skip: root == null ? 'layers.yaml が見つかりません' : null);
   });
 }
@@ -386,6 +412,10 @@ String? _findRepositoryRoot() {
   while (true) {
     if (File(p.join(directory.path, 'layers.yaml')).existsSync()) {
       return directory.path;
+    }
+    if (FileSystemEntity.typeSync(p.join(directory.path, '.git')) !=
+        FileSystemEntityType.notFound) {
+      return null;
     }
     final parent = directory.parent;
     if (parent.path == directory.path) {

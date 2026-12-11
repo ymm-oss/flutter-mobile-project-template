@@ -6,6 +6,9 @@ version: 0.0.1
 environment:
   sdk: ^3.13.0
 
+executables:
+  generate_diagram:
+
 # アプリ側の Pub Workspace と依存（analyzer 等）が衝突しないよう独立パッケージとして管理する。
 dependencies:
   # analyzer plugin は plugin_manager が pubspec.lock を無視して解決するため、完全なバージョンで固定する。
