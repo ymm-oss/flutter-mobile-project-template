@@ -22,7 +22,6 @@
     ├── api # (optional)
     │   └── <api_name>
     ├── mock_server # (optional)
-    ├── design_domain_ui # (optional)
     ├── design_ui
     ├── debug
     ├── design_theme
@@ -37,14 +36,19 @@
 
 ## レイヤー・パッケージ構造
 
+この図は [`layers.yaml`](../layers.yaml) から `mise run gen` で自動生成しています。レイヤー間の依存方向は `tools/layer_lint` により `dart analyze` と CI で自動検査されます。`layers.yaml` を変更したあとは、IDE の診断結果を反映するため Dart の解析サーバーを再起動してください（VS Code では `Dart: Restart Analysis Server`）。
+
+この図と検査は、テンプレートの初期構成に合わせた既定のものです。アーキテクチャを変えたら `layers.yaml` を書き換え、書き換えるコストが見合わなければ外してかまいません（手順は初期セットアップの Issue「[初期セットアップ(任意)] アーキテクチャ設計」にあります）。
+
 > [!NOTE]
-> Shared, Util, Debug レイヤーは依存の向きを記載しようとすると複雑になってしまうため、記載していません。
+> 図が複雑になるのを防ぐため、Shared / Util レイヤーへの矢印、Debug レイヤーからの矢印、および `layers.yaml` で `diagram: false` としたレイヤーは省略しています。
 >
 > - Shared, Util レイヤーはどのレイヤーにも依存しておらず、Shared, Util 以外の全てのレイヤーから参照可能
-> - Debug レイヤーは全てのレイヤーに依存可能で、Presentation レイヤーからのみ参照される
->   - リリースビルドから除外するため、`apps/app/lib/debug/debug_features_impl.dart` からのみ参照する（詳細は [internal_debug package](../packages/debug/README.md) を参照）
->
-> モックサーバー（`mock_server`）も図に記載していません。アプリからは、組み込みを有効にしないビルドから除外するため、`apps/app/lib/mock_server/embedded_mock_server.dart` からのみ参照します。生成した仕様書の定数（`embedded_mock_spec.g.dart`）も、`apps/app/lib/mock_server/` からのみ参照します（詳細は [MOCK_SERVER.md](./MOCK_SERVER.md#アプリへの組み込み) を参照）。
+> - Debug レイヤーは全てのレイヤーに依存可能で、リリースビルドから除外するため `apps/app/lib/debug/debug_features_impl.dart` からのみ参照する（詳細は [internal_debug package](../packages/debug/README.md) を参照）
+> - モックサーバー（`mock_server`）は、組み込みを有効にしないビルドから除外するため、アプリからは `apps/app/lib/mock_server/embedded_mock_server.dart` からのみ参照する。生成した仕様書の定数（`embedded_mock_spec.g.dart`）も、`apps/app/lib/mock_server/` からのみ参照する（詳細は [MOCK_SERVER.md](./MOCK_SERVER.md#アプリへの組み込み) を参照）
+
+<!-- 次のマーカーの間は layers.yaml から mise run gen で生成します。手で直しても上書きされるため、layers.yaml を直してください。 -->
+<!-- BEGIN:LAYER_DIAGRAM -->
 
 ```mermaid
 flowchart TD
@@ -53,24 +57,20 @@ flowchart TD
   classDef package fill:#ffffe0,stroke:#333,stroke-width:2px,color:#000000;
   classDef optional fill:#ffffe0,stroke:#333,stroke-width:2px,stroke-dasharray:5 5,color:#000000;
 
-  %% App Source Code (directly in app source)
+  %% App Source Code
   subgraph "App Source Code"
-    direction TB
-    subgraph "Presentation Layer"
-      presentation[presentation]
-      class presentation directory
-    end
-    subgraph "CompositionRoot Layer"
-      composition_root[composition_root]
-      class composition_root directory
-    end
+    presentation[presentation]
+    class presentation directory
+
+    composition_root[composition_root]
+    class composition_root directory
+
+    debug_impl["debug/debug_features_impl.dart"]
+    class debug_impl directory
   end
 
   %% Design Layer
   subgraph "Design Layer"
-    design_domain_ui["design_domain_ui (optional)"]
-    class design_domain_ui optional
-
     design_ui[design_ui]
     class design_ui package
 
@@ -80,14 +80,14 @@ flowchart TD
 
   %% Application Layer
   subgraph "Application Layer"
-    application_pkg[application]
-    class application_pkg package
+    application[application]
+    class application package
   end
 
   %% Infrastructure Layer
   subgraph "Infrastructure Layer"
-    infrastructure_pkg[infrastructure]
-    class infrastructure_pkg package
+    infrastructure[infrastructure]
+    class infrastructure package
 
     api["api (optional)"]
     class api optional
@@ -128,29 +128,24 @@ flowchart TD
   presentation --> domain_model
   presentation --> design_theme
   presentation --> design_ui
-  presentation --> design_domain_ui
 
-  composition_root --> infrastructure_pkg
-  composition_root --> application_pkg
+  composition_root --> infrastructure
+  composition_root --> application
   composition_root --> domain_logic
 
-  application_pkg --> domain_model
-  application_pkg --> domain_logic
-
-  infrastructure_pkg --> domain_model
-  infrastructure_pkg --> domain_logic
-  infrastructure_pkg --> api
-
-  design_domain_ui --> design_ui
-  design_domain_ui --> design_theme
-  design_domain_ui --> domain_model
+  debug_impl --> debug
+  debug_impl --> presentation
 
   design_ui --> design_theme
 
-  domain_logic --> domain_model
+  application --> domain_model
+  application --> domain_logic
 
-  %% Debug Layer Dependencies
-  presentation --> debug
+  infrastructure --> domain_model
+  infrastructure --> domain_logic
+  infrastructure --> api
+
+  domain_logic --> domain_model
 
   %% Legend
   subgraph "Legend"
@@ -162,6 +157,8 @@ flowchart TD
     class opt_legend optional
   end
 ```
+
+<!-- END:LAYER_DIAGRAM -->
 
 ## アーキテクチャの詳細
 
@@ -205,7 +202,7 @@ ThemeSettingRepository themeSettingRepository(Ref ref) {
 
 ### 実装コンポーネント図
 
-アーキテクチャの各レイヤーで実装される具体的なコンポーネントとその依存関係を以下の図で示します：
+アーキテクチャの各レイヤーで実装される具体的なコンポーネントとその依存関係を以下の図で示します（`State Providers` は `UseCases` や `Repos` を直接 import せず、`Composition Root Layer` の `DI` を経由して取得します）：
 
 ```mermaid
 flowchart TD
@@ -271,7 +268,6 @@ flowchart TD
   UI --> DesignTheme
   
   Providers --> DI
-  Providers --> UseCases
   
   DI --> UseCases
   DI --> Repos
@@ -446,4 +442,3 @@ abstract class ThemeSettingRepository {
 
 - `design_theme`: カラーパレット、タイポグラフィ、スペーシングなどのテーマ定義
 - `design_ui`: 再利用可能な UI コンポーネントの提供
-- `design_domain_ui`: ドメイン固有の UI コンポーネント（オプション）

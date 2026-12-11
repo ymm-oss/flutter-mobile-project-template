@@ -59,7 +59,7 @@ PR で検査したあとに `main` が進むと、検査する範囲と、設定
 
 ### diff-gen の対象
 
-check-pr の diff-gen は、slang の生成を既定ブランチとの差分があるパッケージだけに絞ります（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージで slang を生成します（`melos run gen`）。build_runner は、どちらも `build_runner build --workspace` で全パッケージを 1 回で生成します。
+check-pr の diff-gen は、slang の生成を既定ブランチとの差分があるパッケージだけに絞ります（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージで slang を生成します（`melos run gen`）。build_runner は、どちらも `build_runner build --workspace` で全パッケージを 1 回で生成し、`layers.yaml` からのレイヤー図生成もどちらも実行します。
 
 melos の `diff` フィルタは、ファイルが変わったパッケージだけを選びます。たとえば、ルートの `pubspec.lock` だけが変わる slang の更新では、どのパッケージも選ばれず、古い生成コードのまま check-pr を通ります。merge queue で全パッケージを生成して、こうした漏れを止めます。
 
@@ -67,10 +67,10 @@ melos の `diff` フィルタは、ファイルが変わったパッケージだ
 
 [Setup Application Runtime] は、すべてのジョブで `melos bootstrap` を実行します。bootstrap の post フックは使っていないため、増える時間はわずかです。時間のかかる処理を post フックに足さないでください。
 
-`analysis_options.yaml` の `include:` は bootstrap では更新しません。diff-gen が bootstrap の後に `melos run update:yumemi_lints` を実行し、差分が出たら失敗します。`update:yumemi_lints` は次の `analysis_options.yaml` を更新します。
+`analysis_options.yaml` の `include:` は bootstrap では更新しません。diff-gen が bootstrap の後に `melos run update:yumemi_lints` と `(cd tools/layer_lint && dart run yumemi_lints update)` を実行し、差分が出たら失敗します。次の `analysis_options.yaml` を更新します。
 
 - ルート: 自分の `analysis_options.yaml` を持たないパッケージは、この設定を使います。`include:` はルートの `pubspec.yaml` の `melos.command.bootstrap.environment` から決まります。
-- yumemi_lints を `pubspec.yaml` の依存に直接書いたパッケージ（今は `samples/webview`）: `include:` はそのパッケージの `pubspec.yaml` の `environment` から決まります。
+- yumemi_lints を `pubspec.yaml` の依存に直接書いたパッケージ（今は `samples/webview` とワークスペース外の `tools/layer_lint`）: `include:` はそのパッケージの `pubspec.yaml` の `environment` から決まります。
 
 パッケージに自分の `analysis_options.yaml` を作るときは、そのパッケージの `pubspec.yaml` の `dev_dependencies` に yumemi_lints を書いてください。書かないと、そのパッケージの `include:` は検査されません。
 

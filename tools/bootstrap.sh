@@ -119,6 +119,27 @@ fi
 
 ##############################################################################
 ##
+##  tools/layer_lint (standalone package outside pub workspace)
+##
+##############################################################################
+# A project may remove tools/layer_lint, so skip this step without a warning then.
+if [ -f tools/layer_lint/pubspec.yaml ]; then
+  echo ""
+  print_step "dart pub get (tools/layer_lint)"
+  if type dart >/dev/null 2>&1; then
+    if (cd tools/layer_lint && dart pub get); then
+      print_result 0 "dart pub get (tools/layer_lint)"
+    else
+      print_result $? "dart pub get (tools/layer_lint)"
+    fi
+  else
+    echo -e "${YELLOW}[!] dart pub get (tools/layer_lint): Skip because dart could not be found.${NC}"
+    echo -e "${YELLOW}[!] This may be due to mise installation not completed.${NC}"
+  fi
+fi
+
+##############################################################################
+##
 ##  Finish
 ##
 ##############################################################################

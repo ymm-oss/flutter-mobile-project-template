@@ -27,12 +27,15 @@ status=0
 
 # Let melos choose the packages and the runner, so its packageFilters stay the only source.
 # The test script is made of steps, which ignore --scope and the arguments, so call each step.
-# Run both steps even when the first fails, so one run shows all the failures.
+# Run all steps even when an earlier one fails, so one run shows all the failures.
 if [ $# -eq 0 ]; then
   for script in test:flutter test:dart; do
     # ${array[@]+...} keeps bash 3.2 (macOS) from failing on an empty array under set -u.
     dart run melos run "$script" --no-select ${runner_args[@]+-- "${runner_args[@]}"} || status=1
   done
+  if [ -f tools/layer_lint/pubspec.yaml ]; then
+    (cd tools/layer_lint && dart test ${runner_args[@]+"${runner_args[@]}"}) || status=1
+  fi
   exit "$status"
 fi
 
@@ -59,7 +62,7 @@ for target in "$@"; do
   done
   # -ef compares the directories themselves, so another spelling of the root is caught too.
   if [ "$package_dir" -ef "$root_dir" ] || [ ! -f "$package_dir/pubspec.yaml" ]; then
-    echo "Not inside a package: $target (pass a path under apps/, packages/ or samples/, or no path to test all packages)" >&2
+    echo "Not inside a package: $target (pass a path under apps/, packages/, samples/ or tools/, or no path to test all packages)" >&2
     exit 1
   fi
 
@@ -77,6 +80,12 @@ for target in "$@"; do
       fi
       ;;
   esac
+
+  # tools/layer_lint is a standalone Dart package outside the pub workspace.
+  if [ "$package_dir" -ef "$root_dir/tools/layer_lint" ]; then
+    (cd "$package_dir" && dart test ${runner_args[@]+"${runner_args[@]}"} ${test_path:+"$test_path"}) || status=1
+    continue
+  fi
 
   package_name="$(sed -n 's/^name: *//p' "$package_dir/pubspec.yaml")"
   script_args=(${runner_args[@]+"${runner_args[@]}"} ${test_path:+"$test_path"})

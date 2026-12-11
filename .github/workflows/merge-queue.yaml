@@ -135,6 +135,9 @@ jobs:
       - name: Check for circular dependencies
         run: dart run melos list --cycles
 
+      - name: Check layer_lint and architecture diagram
+        run: ./scripts/check-layer-lint.sh
+
       - name: Check debug features and embedded mock server are excluded from release build
         run: dart run melos run check:debug_tree_shaking
 

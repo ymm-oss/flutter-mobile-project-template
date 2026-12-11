@@ -139,20 +139,27 @@ melos:
       run: dart format --output=none --set-exit-if-changed scripts tools
 
     gen:
-      description: build_runner と i18n の生成コマンドと、アプリに組み込むモックサーバーが読む仕様書の生成を実行します。
+      description: build_runner と i18n の生成コマンドと、アプリに組み込むモックサーバーが読む仕様書とレイヤー図の生成を実行します。
       steps:
         - gen:i18n
         - gen:build
         - gen:embedded_mock_spec
+        - gen:architecture
     gen:embedded_mock_spec:
       description: アプリに組み込むモックサーバーが読む仕様書を、Dart の定数にして生成します。
       run: dart run internal_mock_server:generate_embedded_spec --output apps/app/lib/mock_server/embedded_mock_spec.g.dart
     gen:diff:default:
-      description: 既定ブランチと差分のあるパッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行し、アプリに組み込むモックサーバーが読む仕様書を生成します。
+      description: 既定ブランチと差分のあるパッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行し、アプリに組み込むモックサーバーが読む仕様書とレイヤー図を生成します。
       steps:
         - gen:i18n:diff:default
         - gen:build
         - gen:embedded_mock_spec
+        - gen:architecture
+    gen:architecture:
+      description: layers.yaml から docs/ARCHITECTURE.md のレイヤー図を生成します。
+      run: >-
+        cd tools/layer_lint &&
+        dart run layer_lint:generate_diagram --config ../../layers.yaml --output ../../docs/ARCHITECTURE.md
     gen:build:
       description: build_runner を使用して、ワークスペースのすべてのパッケージのコードを 1 回で生成します。
       run: dart run build_runner build --workspace
@@ -172,13 +179,14 @@ melos:
         dependsOn: slang
         diff: origin/HEAD...HEAD
     # ローカル確認用
-    # - 未コミットの差分パッケージのみ[i18n]を処理し、[build_runner]はワークスペース全体で処理するスクリプト
+    # - 未コミットの差分パッケージのみ[i18n]を処理し、[build_runner]はワークスペース全体で処理、レイヤー図も生成するスクリプト
     gen:diff:head:
-      description: 未コミットの差分パッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行し、アプリに組み込むモックサーバーが読む仕様書を生成します。
+      description: 未コミットの差分パッケージのみ i18n の生成コマンドを実行し、build_runner はワークスペース全体で実行し、アプリに組み込むモックサーバーが読む仕様書とレイヤー図を生成します。
       steps:
         - gen:i18n:diff:head
         - gen:build
         - gen:embedded_mock_spec
+        - gen:architecture
     gen:i18n:diff:head:
       description: 未コミットの差分パッケージのみ ローカライゼーションファイル を生成します。
       exec:

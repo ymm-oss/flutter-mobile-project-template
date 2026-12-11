@@ -40,7 +40,15 @@ jobs:
         run: |
           path="$RUNNER_TEMP/osv-scanner.md"
           status=0
-          osv-scanner scan source --verbosity warn --format markdown -L pubspec.lock -L bun.lock -L tools/launcher_icons/pubspec.lock > "$path" || status=$?
+          args=(-L pubspec.lock -L bun.lock)
+          # osv-scanner は -L のファイルがないと止まるため、外したパッケージのファイルは渡さない。
+          if [ -f tools/layer_lint/pubspec.lock ]; then
+            args+=(-L tools/layer_lint/pubspec.lock)
+          fi
+          if [ -f tools/launcher_icons/pubspec.lock ]; then
+            args+=(-L tools/launcher_icons/pubspec.lock)
+          fi
+          osv-scanner scan source --verbosity warn --format markdown "${args[@]}" > "$path" || status=$?
           cat "$path"
 
           if [ "$status" -eq 1 ]; then
