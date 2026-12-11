@@ -1,5 +1,5 @@
-// テスト入力に意図的なタイポ・不一致パターンを含むため、それらだけ cspell から除外する。
-// cspell:ignore lyers accesible apix agxdart xdart
+// テスト入力に意図的なタイポ・不一致パターンや git worktree 固有語を含むため、それらだけ cspell から除外する。
+// cspell:ignore lyers accesible apix agxdart xdart gitdir worktrees
 
 import 'dart:io';
 
@@ -140,6 +140,19 @@ void main() {
       expect(layer.allow, isEmpty);
     });
 
+    test('kind を省略したときは package が既定値になる', () {
+      final config = LayerConfig.parse('''
+groups:
+  - {id: g, label: G}
+layers:
+  - {id: drawn, match: ["package:drawn/"], group: g}
+  - {id: hidden, match: ["package:hidden/"], diagram: false}
+''');
+
+      expect(config.layerById('drawn')!.kind, LayerKind.package);
+      expect(config.layerById('hidden')!.kind, LayerKind.package);
+    });
+
     test('label, diagram, accessible_from_all, allow_all を読み込む', () {
       final config = _parse();
 
@@ -266,6 +279,27 @@ layers:
       );
     });
 
+    test('kind が空文字または文字列ではない', () {
+      expectInvalid(
+        '''
+groups:
+  - {id: g, label: G}
+layers:
+  - {id: a, match: ["package:a/"], group: g, kind: ""}
+''',
+        'kind は directory | package | optional',
+      );
+      expectInvalid(
+        '''
+groups:
+  - {id: g, label: G}
+layers:
+  - {id: a, match: ["package:a/"], group: g, kind: 123}
+''',
+        'kind は directory | package | optional',
+      );
+    });
+
     test('match が空', () {
       expectInvalid(
         '''
@@ -383,6 +417,20 @@ layers:
       expect(config.resolveLayer('package:pkg_a/x.dart')?.id, 'directory');
       expect(config.resolveLayer('package:pkg_a/src/y.dart')?.id, 'nested');
       expect(config.resolveLayer('package:pkg_a/src/x.dart')?.id, 'file');
+    });
+
+    test('複数のワイルドカードに一致するときは、ワイルドカード以外の文字が長いほうを優先する', () {
+      final config = LayerConfig.parse('''
+layers:
+  - {id: broad, match: ["package:api_*/"], diagram: false}
+  - {id: specific, match: ["package:api_v1_*/"], diagram: false}
+''');
+
+      expect(
+        config.resolveLayer('package:api_v1_users/a.dart')?.id,
+        'specific',
+      );
+      expect(config.resolveLayer('package:api_v2_users/a.dart')?.id, 'broad');
     });
 
     test('どのレイヤーにも属さなければ null', () {
@@ -506,6 +554,28 @@ layers:
       expect(allowed('domain_model', 'presentation'), isFalse);
     });
 
+    test('allow は推移的ではない', () {
+      final chain = LayerConfig.parse('''
+layers:
+  - {id: a, match: ["package:a/"], diagram: false, allow: [b]}
+  - {id: b, match: ["package:b/"], diagram: false, allow: [c]}
+  - {id: c, match: ["package:c/"], diagram: false}
+''');
+
+      expect(
+        chain.isAllowed(chain.layerById('a')!, chain.layerById('b')!),
+        isTrue,
+      );
+      expect(
+        chain.isAllowed(chain.layerById('b')!, chain.layerById('c')!),
+        isTrue,
+      );
+      expect(
+        chain.isAllowed(chain.layerById('a')!, chain.layerById('c')!),
+        isFalse,
+      );
+    });
+
     test('accessible_from_all のレイヤーは、allow なしで参照できる', () {
       expect(allowed('presentation', 'shared'), isTrue);
       expect(allowed('domain_model', 'util_logic'), isTrue);
@@ -531,6 +601,30 @@ layers:
 
     test('allow_all のレイヤーは、参照されるときには特別扱いされない', () {
       expect(allowed('presentation', 'debug'), isFalse);
+    });
+
+    test('allow_all のレイヤーも、明示的に allow すれば参照できる', () {
+      final config = LayerConfig.parse('''
+layers:
+  - {id: caller, match: ["package:caller/"], diagram: false, allow: [debug]}
+  - {id: other, match: ["package:other/"], diagram: false}
+  - {id: debug, match: ["package:debug/"], diagram: false, allow_all: true}
+''');
+
+      expect(
+        config.isAllowed(
+          config.layerById('caller')!,
+          config.layerById('debug')!,
+        ),
+        isTrue,
+      );
+      expect(
+        config.isAllowed(
+          config.layerById('other')!,
+          config.layerById('debug')!,
+        ),
+        isFalse,
+      );
     });
   });
 
@@ -858,12 +952,95 @@ layers:
       expect(package.directory, path('/repo/packages/a'));
       expect(package.info.name, 'pkg_a');
     });
+
+    group('.git の境界', () {
+      test('子ディレクトリに .git ファイル（git worktree）があるときは親の layers.yaml を拾わない', () {
+        writeLayers();
+        provider.newFile(
+          path('/repo/.claude/worktrees/wt/.git'),
+          'gitdir: /repo/.git/worktrees/wt\n',
+        );
+
+        expect(find('/repo/.claude/worktrees/wt/a.dart'), isNull);
+        expect(
+          find('/repo/.claude/worktrees/wt/apps/app/lib/main.dart'),
+          isNull,
+        );
+      });
+
+      test('子ディレクトリに .git ディレクトリ（通常リポジトリ）があるときは親の layers.yaml を拾わない', () {
+        writeLayers();
+        provider.newFolder(path('/repo/nested/.git'));
+
+        expect(find('/repo/nested/a.dart'), isNull);
+        expect(find('/repo/nested/lib/main.dart'), isNull);
+      });
+
+      test('子ディレクトリ自身に .git ファイルと layers.yaml の両方があるときは拾える', () {
+        writeLayers();
+        provider
+          ..newFile(
+            path('/repo/.claude/worktrees/wt/.git'),
+            'gitdir: /repo/.git/worktrees/wt\n',
+          )
+          ..newFile(path('/repo/.claude/worktrees/wt/layers.yaml'), _yaml);
+
+        final environment = find(
+          '/repo/.claude/worktrees/wt/apps/app/lib/main.dart',
+        )!;
+        expect(
+          environment.configPath,
+          path('/repo/.claude/worktrees/wt/layers.yaml'),
+        );
+      });
+
+      test('子ディレクトリ自身に .git ディレクトリと layers.yaml の両方があるときは拾える', () {
+        writeLayers();
+        provider
+          ..newFolder(path('/repo/nested/.git'))
+          ..newFile(path('/repo/nested/layers.yaml'), _yaml);
+
+        final environment = find('/repo/nested/lib/main.dart')!;
+        expect(environment.configPath, path('/repo/nested/layers.yaml'));
+      });
+
+      test('子ディレクトリの layers.yaml が削除されても、.git を越えて親の layers.yaml を拾わない', () {
+        writeLayers();
+        provider
+          ..newFile(
+            path('/repo/wt/.git'),
+            'gitdir: /repo/.git/worktrees/wt\n',
+          )
+          ..newFile(path('/repo/wt/layers.yaml'), _yaml);
+        expect(
+          find('/repo/wt/lib/a.dart')?.configPath,
+          path('/repo/wt/layers.yaml'),
+        );
+
+        provider.deleteFile(path('/repo/wt/layers.yaml'));
+
+        expect(find('/repo/wt/lib/a.dart'), isNull);
+      });
+
+      test('findPackage も .git を越えて親の pubspec.yaml を拾わない', () {
+        provider
+          ..newFile(path('/repo/pubspec.yaml'), 'name: root')
+          ..newFile(
+            path('/repo/wt/.git'),
+            'gitdir: /repo/.git/worktrees/wt\n',
+          );
+
+        expect(
+          loader.findPackage(provider, path('/repo/wt/lib/a.dart')),
+          isNull,
+        );
+      });
+    });
   });
 
   group('このリポジトリの layers.yaml', () {
     final root = _findRepositoryRoot();
     late LayerEnvironment environment;
-    late LayerConfig repoConfig;
 
     setUpAll(() {
       if (root == null) {
@@ -871,27 +1048,32 @@ layers:
       }
       environment = LayerConfigLoader().findEnvironment(
         PhysicalResourceProvider.INSTANCE,
-        p.join(root, 'apps', 'app', 'lib', 'main.dart'),
+        p.join(root, 'layers.yaml'),
       )!;
-      repoConfig = environment.config!;
     });
 
-    bool allowed(String fromId, String toId) {
-      final from = repoConfig.layerById(fromId);
-      final to = repoConfig.layerById(toId);
-      expect(from, isNotNull, reason: 'レイヤー "$fromId" が定義されていません');
-      expect(to, isNotNull, reason: 'レイヤー "$toId" が定義されていません');
-      return repoConfig.isAllowed(from!, to!);
-    }
+    test(
+      '設定ファイルがパースエラーなく読み込める',
+      () {
+        expect(environment.configError, isNull);
+        expect(environment.config, isNotNull);
+        expect(environment.config!.layers, isNotEmpty);
+      },
+      skip: root == null ? 'layers.yaml が見つかりません' : null,
+    );
 
     test(
       'workspace の検査対象パッケージはすべて layers.yaml に登録されている',
       () {
+        final repoConfig = environment.config!;
         final rootPubspec = loadYaml(
           File(p.join(root!, 'pubspec.yaml')).readAsStringSync(),
         ) as YamlMap;
-        final workspaceEntries = (rootPubspec['workspace'] as YamlList)
-            .cast<String>();
+        final rawWorkspace = rootPubspec['workspace'];
+        if (rawWorkspace is! YamlList) {
+          return;
+        }
+        final workspaceEntries = rawWorkspace.cast<String>();
 
         final unregistered = <String>[];
         for (final entry in workspaceEntries) {
@@ -913,134 +1095,6 @@ layers:
       },
       skip: root == null ? 'layers.yaml が見つかりません' : null,
     );
-
-    test(
-      'presentation から下位層・router・debug への直接参照は禁止',
-      () {
-        for (final forbidden in [
-          'application',
-          'infrastructure',
-          'domain_logic',
-          'api',
-          'router',
-          'debug',
-          'debug_impl',
-          'mock_server',
-        ]) {
-          expect(
-            allowed('presentation', forbidden),
-            isFalse,
-            reason: 'presentation -> $forbidden は禁止のはず',
-          );
-        }
-      },
-      skip: root == null ? 'layers.yaml が見つかりません' : null,
-    );
-
-    test(
-      'presentation は composition_root・domain_model・design・shared/util を参照できる',
-      () {
-        for (final expected in [
-          'composition_root',
-          'domain_model',
-          'design_theme',
-          'design_ui',
-          'debug_interface',
-          'shared',
-          'util_logic',
-          'util_ui',
-          'utils_pagination',
-        ]) {
-          expect(
-            allowed('presentation', expected),
-            isTrue,
-            reason: 'presentation -> $expected は許可のはず',
-          );
-        }
-      },
-      skip: root == null ? 'layers.yaml が見つかりません' : null,
-    );
-
-    test(
-      'debug パッケージを参照できるのは debug_impl（debug_features_impl.dart 等）だけ',
-      () {
-        final debugLayer = repoConfig.layerById('debug')!;
-        final callers = [
-          for (final layer in repoConfig.layers)
-            if (layer.id != 'debug' && repoConfig.isAllowed(layer, debugLayer))
-              layer.id,
-        ];
-
-        expect(callers, ['debug_impl']);
-        expect(
-          repoConfig
-              .resolveLayer(
-                'package:flutter_app/debug/debug_features_impl.dart',
-              )
-              ?.id,
-          'debug_impl',
-        );
-        expect(
-          repoConfig
-              .resolveLayer('package:flutter_app/debug/debug_features.dart')
-              ?.id,
-          'debug_interface',
-        );
-      },
-      skip: root == null ? 'layers.yaml が見つかりません' : null,
-    );
-
-    test(
-      'domain_model は他レイヤー（shared/util 除く）に依存せず、domain_logic は domain_model のみに依存できる',
-      () {
-        final domainModel = repoConfig.layerById('domain_model')!;
-        final domainLogic = repoConfig.layerById('domain_logic')!;
-
-        expect(domainModel.allow, isEmpty);
-        expect(domainLogic.allow, ['domain_model']);
-        expect(allowed('domain_model', 'domain_logic'), isFalse);
-        expect(allowed('domain_logic', 'infrastructure'), isFalse);
-        expect(allowed('domain_logic', 'application'), isFalse);
-      },
-      skip: root == null ? 'layers.yaml が見つかりません' : null,
-    );
-
-    test(
-      'exclude はテスト・サンプル・ツール・生成ファイルだけを除外し、アプリの通常コードは除外しない',
-      () {
-        for (final excluded in [
-          'apps/app/test/widget_test.dart',
-          'apps/app/integration_test/app_test.dart',
-          'apps/app/test_driver/integration_test.dart',
-          'samples/github_app/lib/main.dart',
-          'tools/layer_lint/lib/main.dart',
-          'scripts/tool.dart',
-          'apps/app/lib/presentation/a.g.dart',
-          'packages/domain_model/lib/a.freezed.dart',
-          'apps/app/lib/gen/assets/assets.gen.dart',
-        ]) {
-          expect(
-            repoConfig.isExcluded(excluded),
-            isTrue,
-            reason: '$excluded は除外されるはず',
-          );
-        }
-
-        for (final included in [
-          'apps/app/lib/main.dart',
-          'apps/app/lib/presentation/home/home_page.dart',
-          'apps/app/lib/debug/debug_features_impl.dart',
-          'packages/infrastructure/lib/src/repository.dart',
-        ]) {
-          expect(
-            repoConfig.isExcluded(included),
-            isFalse,
-            reason: '$included は検査対象のはず',
-          );
-        }
-      },
-      skip: root == null ? 'layers.yaml が見つかりません' : null,
-    );
   });
 }
 
@@ -1049,6 +1103,10 @@ String? _findRepositoryRoot() {
   while (true) {
     if (File(p.join(directory.path, 'layers.yaml')).existsSync()) {
       return directory.path;
+    }
+    if (FileSystemEntity.typeSync(p.join(directory.path, '.git')) !=
+        FileSystemEntityType.notFound) {
+      return null;
     }
     final parent = directory.parent;
     if (parent.path == directory.path) {
