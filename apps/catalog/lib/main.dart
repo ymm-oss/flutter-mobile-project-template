@@ -1,6 +1,6 @@
 import 'package:catalog/components.g.dart';
-import 'package:flutter/material.dart' hide ThemeMode;
 import 'package:internal_design_theme/themes.dart';
+import 'package:material_ui/material_ui.dart' hide ThemeMode;
 import 'package:widgetbook/widgetbook.dart';
 
 void main() {
@@ -17,32 +17,14 @@ void runApplication() {
 /// UI Catalog の設定。
 final config = Config(
   components: components,
-  // Widgetbook は material_ui を使うが、テンプレートは package:flutter/material.dart
-  // を使っているため、flutter の MaterialApp で囲む
-  appBuilder: (context, child) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: Material(child: child),
-  ),
   // 下のAddonから順番にStoryを囲んでいく仕様になっている
   // 例えば、SafeAreaはViewportの中に表示される
   addons: [
-    ThemeAddon<ThemeData>(
-      {
-        'Light': lightTheme(),
-        'Dark': darkTheme(),
-      },
-      (context, theme, child) => Theme(
-        data: theme,
-        child: ColoredBox(
-          color: theme.scaffoldBackgroundColor,
-          child: DefaultTextStyle(
-            style: theme.textTheme.bodyMedium!,
-            child: child,
-          ),
-        ),
-      ),
-    ),
-    _ViewportAddon(
+    MaterialThemeAddon({
+      'Light': lightTheme(),
+      'Dark': darkTheme(),
+    }),
+    ViewportAddon(
       [
         IosViewports.iPhoneSE,
         IosViewports.iPhone13,
@@ -102,25 +84,3 @@ final config = Config(
     TextScaleAddon(),
   ],
 );
-
-/// 選んだ端末の platform を、package:flutter/material.dart の Theme にも渡す
-/// ViewportAddon。
-///
-/// ViewportAddon は platform を material_ui の Theme にだけ設定するため。
-class _ViewportAddon extends ViewportAddon {
-  new(super.viewports);
-
-  @override
-  Widget apply(BuildContext context, Widget child, ViewportData setting) {
-    return super.apply(
-      context,
-      Builder(
-        builder: (context) => Theme(
-          data: Theme.of(context).copyWith(platform: setting.platform),
-          child: child,
-        ),
-      ),
-      setting,
-    );
-  }
-}
