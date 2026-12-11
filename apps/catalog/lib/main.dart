@@ -44,7 +44,7 @@ final config = Config(
         ),
       ),
     ),
-    ViewportAddon(
+    _ViewportAddon(
       [
         IosViewports.iPhoneSE,
         IosViewports.iPhone13,
@@ -104,3 +104,25 @@ final config = Config(
     TextScaleAddon(),
   ],
 );
+
+/// 選んだ端末の platform を、package:flutter/material.dart の Theme にも渡す
+/// ViewportAddon。
+///
+/// ViewportAddon は platform を material_ui の Theme にだけ設定するため。
+class _ViewportAddon extends ViewportAddon {
+  new(super.viewports);
+
+  @override
+  Widget apply(BuildContext context, Widget child, ViewportData setting) {
+    return super.apply(
+      context,
+      Builder(
+        builder: (context) => Theme(
+          data: Theme.of(context).copyWith(platform: setting.platform),
+          child: child,
+        ),
+      ),
+      setting,
+    );
+  }
+}
