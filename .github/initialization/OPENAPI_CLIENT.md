@@ -92,7 +92,7 @@ OpenAPI を使わない場合は、次を削除してください。
 - [ ] [.github/workflows/wc-check-openapi.yaml]、[.github/workflows/wc-report-openapi-diff.yaml]、[scripts/report-openapi-diff.sh]
 - [ ] [.github/workflows/check-pr.yaml]、[.github/workflows/merge-queue.yaml]、[.github/workflows/wc-changes.yml] の `openapi` の記述
 - [ ] [.github/workflows/check-pr.yaml]、[.github/workflows/wc-changes.yml] の `openapi_diff` の記述
-- [ ] [docs/CI.md] のフィルタの表の `openapi` と `openapi_diff`、merge queue で実行しないジョブの report-openapi-diff
+- [ ] [docs/CI.md] のフィルタの表の `openapi` と `openapi_diff`、merge queue で実行しないジョブの report-openapi-diff、「mise audit が調べられないツール」の節の java
 - [ ] `packages/mock_server` ディレクトリと、ルートの [pubspec.yaml] の `workspace` の `packages/mock_server`
 - [ ] アプリへの組み込み
   - [ ] `apps/app/lib/mock_server` と `apps/app/test/mock_server` ディレクトリ
