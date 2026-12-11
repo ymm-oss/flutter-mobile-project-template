@@ -9,7 +9,7 @@ Supports preview in browser and macOS environments.
 
 ## Story Placement
 
-The catalog uses [Widgetbook](https://docs.widgetbook.io/) v4.
+The catalog uses [Widgetbook](https://docs.widgetbook.io/~v4) v4.
 Write stories in `*.stories.dart` files and run `mise run gen` to generate `*.stories.g.dart` and `lib/components.g.dart`.
 
 It is recommended to place stories under the use_case directory to mirror the directory structure of each package.
