@@ -1,5 +1,5 @@
 ---
-name: pr-review
+name: repo-pr-review
 description: GitHub の PR の差分をレビューし、変更行へのコメントと総評を付ける。「この PR をレビューして」と依頼されたときに使う。Approve とマージはしない。
 ---
 
@@ -17,7 +17,7 @@ PR の差分をレビューし、変更行へのコメントと総評を 1 つ�
 ## 1. 対象を取得する
 
 ```shell
-.agents/skills/pr-review/scripts/fetch-pr.sh <番号>
+.agents/skills/repo-pr-review/scripts/fetch-pr.sh <番号>
 gh pr diff <番号>
 ```
 
@@ -164,7 +164,7 @@ gh pr diff <番号>
 確認されたコメントと総評を JSON ファイルに書き、1 つのレビューとして投稿する。`post-review.sh` は、`event` と、コメントの行が `diffRanges` に入っているかを確かめてから投稿し、レビューの URL を出力する。問題があれば、投稿せずに理由を出力する。
 
 ```shell
-.agents/skills/pr-review/scripts/post-review.sh <番号> <JSON ファイル>
+.agents/skills/repo-pr-review/scripts/post-review.sh <番号> <JSON ファイル>
 ```
 
 ```json

@@ -41,7 +41,9 @@ claude_link="$root_dir/.claude/skills"
 claude_path=".claude/skills"
 expected_target="../.agents/skills"
 copy_marker=".ai-skills-copy"
-skills_config="$root_dir/.config/dart_skills/skills_config.json"
+repo_skill_prefix="repo-"
+skills_config_path=".config/dart_skills/skills_config.json"
+skills_config="$root_dir/$skills_config_path"
 # skills パッケージで導入した公式スキルの「名前<TAB>contentHash」の一覧。load_official_skills で読む。
 official_skills=""
 link_mode="${AI_SKILLS_LINK_MODE:-auto}"
@@ -134,7 +136,7 @@ load_official_skills() {
   fi
   if ! command -v jq >/dev/null 2>&1; then
     fail "jq がありません。mise install で入れてください。"
-    return 0
+    return 1
   fi
   # 外したスキル（isInstalled: false）は公式スキルとして扱わない。
   if ! official_skills="$(jq -r '
@@ -144,6 +146,7 @@ load_official_skills() {
   ' "$skills_config")"; then
     fail "$skills_config を読めません。"
     official_skills=""
+    return 1
   fi
 }
 
@@ -214,13 +217,26 @@ validate_skill() {
   if [[ "$value" != "$name" ]]; then
     fail "$skill_file の name はディレクトリ名 $name と一致させてください。"
   fi
-  # skills パッケージで導入した公式スキルは上流の書式のまま取り込むため、
-  # description の書き方は検査しない。代わりに、手で編集されていないことを確かめる。
+  # skills パッケージで導入したスキルは上流の名前・書式のまま取り込むため、
+  # repo- プレフィックスと description の書き方は検査しない。代わりに、手で編集されていないことを確かめる。
   if expected="$(official_skill_hash "$name")"; then
     if [[ "$(skill_content_hash "$dir")" != "$expected" ]]; then
       fail "$dir が skills パッケージで取り込んだ内容と一致しません。公式スキルは手で編集せず、dart run skills@1.0.4 get で更新してください。"
     fi
     return 0
+  fi
+  case "$name" in
+    dart-* | flutter-*)
+      fail "$dir の名前は公式スキル用のプレフィックス（dart- / flutter-）ですが、${skills_config_path} に導入済みとして記録されていません。公式スキルは dart run skills@1.0.4 get で取り込み、このリポジトリで書くスキルには $repo_skill_prefix を付けてください。"
+      return 0
+      ;;
+    fsl | fsl-*)
+      fail "$dir の名前は ymm-oss/fsl のスキル用に予約したプレフィックス（fsl）です。このリポジトリで書くスキルには $repo_skill_prefix を付けてください。"
+      return 0
+      ;;
+  esac
+  if [[ "$name" != "$repo_skill_prefix"* ]]; then
+    fail "$dir の名前は $repo_skill_prefix で始めてください。"
   fi
   value="$(frontmatter_value "$skill_file" description)" || value=""
   if [[ -z "$value" ]]; then
@@ -240,7 +256,7 @@ validate_agents_skills() {
     fail "$agents_dir がありません。"
     return 0
   fi
-  load_official_skills
+  load_official_skills || return 0
   while IFS=$'\t' read -r name _; do
     [[ -n "$name" ]] || continue
     if [[ ! -d "$agents_dir/$name" ]]; then
