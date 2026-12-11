@@ -57,7 +57,7 @@ labels:
 - [ ] [scripts/check-layer-lint.sh]
 - [ ] [mise.toml] の `check:layer_lint` タスク
 - [ ] [.github/workflows/check-pr.yaml] と [.github/workflows/merge-queue.yaml] の `Check layer_lint and architecture diagram` ステップ
-- [ ] [.github/workflows/wc-changes.yml] の `src` の `docs/ARCHITECTURE.md` の行と、`mise.toml` のコメントの `check-layer-lint.sh`
+- [ ] [.github/workflows/wc-changes.yml] の `openapi` の `layers.yaml`・`tools/layer_lint/**` と、`src` の `mise.toml` のコメントの `check-layer-lint.sh`
 - [ ] [docs/ARCHITECTURE.md] の「レイヤー・パッケージ構造」の自動検査の説明
 - [ ] [AGENTS.md] の `check:layer_lint` と、「レイヤーと置き場所」の自動検査・`layer_import` の記述
 - [ ] [docs/UPGRADE_FLUTTER.md] の `check:layer_lint` の手順と、`tools/layer_lint` の更新手順にあるプラグイン・`riverpod_lint` との依存解決の補足（手順の番号を振り直す。`tools/layer_lint` 自体の更新手順は残す）
@@ -71,7 +71,7 @@ labels:
 - [ ] [mise.toml] の `check:layer_lint` タスク、`clean` タスクの `tools/layer_lint/.dart_tool` の行、`bootstrap:ensure` のコメントの `tools/layer_lint`、`gen` タスクの `description` の `architecture diagram`
 - [ ] ルートの [pubspec.yaml] の `gen:architecture` と、`gen`、`gen:diff:default`、`gen:diff:head` の `steps` の `gen:architecture`、`description` とコメントのレイヤー図
 - [ ] [.github/workflows/check-pr.yaml] と [.github/workflows/merge-queue.yaml] の `Check layer_lint and architecture diagram` ステップ
-- [ ] [.github/workflows/wc-changes.yml] の `layers.yaml`、`tools/layer_lint/**`、`tools/layer_lint/pubspec.lock` と、`src` の `docs/ARCHITECTURE.md` の行、`mise.toml` のコメントの `check-layer-lint.sh`
+- [ ] [.github/workflows/wc-changes.yml] の `layers.yaml`、`tools/layer_lint/**`、`tools/layer_lint/pubspec.lock` と、`gen` の `docs/ARCHITECTURE.md` の行、`mise.toml` のコメントの `check-layer-lint.sh`
 - [ ] [docs/ARCHITECTURE.md] の `LAYER_DIAGRAM` のマーカーと生成の注記、「レイヤー・パッケージ構造」の自動生成と自動検査の説明。図は残し、以後は手で直す
 - [ ] [AGENTS.md] の `check:layer_lint`、「生成されたファイル」の `layers.yaml`、「レイヤーと置き場所」の `layers.yaml` と `layer_import` の記述
 - [ ] [docs/UPGRADE_FLUTTER.md] の `tools/layer_lint` と `check:layer_lint` の手順。手順の番号と、NOTE が参照する手順の番号を振り直す
@@ -81,7 +81,7 @@ labels:
 削除したら、残りがないことを確かめてから、`mise bs` と `mise run check` を実行してください。
 
 ```shell
-git grep -n -E 'layer_lint|layer-lint|layers\.yaml|LAYER_DIAGRAM|gen:architecture|レイヤー図|architecture diagram'
+git grep -n -E 'layer_lint|layer-lint|layer_import|layers\.yaml|LAYER_DIAGRAM|gen:architecture|レイヤー図|architecture diagram'
 ```
 
 <!-- Links -->

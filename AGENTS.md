@@ -43,8 +43,8 @@
 ## レイヤーと置き場所
 
 - ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。依存性の注入は `apps/app/lib/composition_root` で行う。
+- `internal_mock_server` は `apps/app/lib/mock_server/embedded_mock_server.dart` から、生成した仕様書の定数（`embedded_mock_spec.g.dart`）は `apps/app/lib/mock_server/` からだけ参照する。組み込みを有効にしないビルドから外すため。定数は `check:debug_tree_shaking` で検出できない。
 - レイヤー間の依存方向は [`layers.yaml`](layers.yaml) で定義し、`tools/layer_lint` で `dart analyze` と CI のときに検査している。
-  - `app_mock_server` と `app_mock_server_internal` を分けて参照元を絞っているのは、`internal_mock_server` と生成した仕様書の定数（`embedded_mock_spec.g.dart`）を組み込みを有効にしないビルドから外すため。定数は `check:debug_tree_shaking` で検出できない。
 - `layer_import` のエラーは、コードの依存の向きを直して解消する。エラーを消すためだけに `layers.yaml` を変えたり、コードを別のレイヤーへ移したりしない。
 - 依存の向きを変える必要があるときは、`layers.yaml` の変更案を人に示し、合意してから変える。パッケージを足すときの `allow` も同じ。人が決めたアーキテクチャの変更に合わせて書き換えるのはよい。
 - パッケージを足したら、`layers.yaml` の `layers` に登録する。[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図は `layers.yaml` から生成するので、直接直さない。
