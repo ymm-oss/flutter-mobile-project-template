@@ -4,12 +4,12 @@
 
 ## CI の検査
 
-| ジョブ                   | ワークフロー                        | 見ているもの                                                                                                                                                      |
-| ------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check-vulnerabilities`  | [check-pr.yaml]、[merge-queue.yaml] | [OSV-Scanner] で `pubspec.lock` と `bun.lock` の依存を、[mise audit] で `mise.toml` のツールを調べる。PR のベースになかった脆弱性が見つかると失敗する。           |
-| `check-secrets`          | [check-pr.yaml]、[merge-queue.yaml] | [gitleaks] で、ベースから先端までのコミットにトークンや鍵などの秘密情報が含まれていないかを調べる。                                                               |
-| `check-actions-security` | [check-pr.yaml]、[merge-queue.yaml] | [zizmor] で、`.github` 以下のワークフローに権限の与えすぎなどの危険な記述がないかを調べる。                                                                       |
-| `vulnerabilities`        | [issue-vulnerabilities.yaml]        | 毎週月曜日の朝 9:00（日本時間）に、既定ブランチの `pubspec.lock` と `bun.lock` を OSV-Scanner で、`mise.toml` のツールを mise audit で調べ、結果を Issue にする。 |
+| ジョブ                   | ワークフロー                        | 見ているもの                                                                                                                                                                                         |
+| ------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-vulnerabilities`  | [check-pr.yaml]、[merge-queue.yaml] | [OSV-Scanner] で `pubspec.lock`、`bun.lock`、`tools/launcher_icons/pubspec.lock` の依存を、[mise audit] で `mise.toml` のツールを調べる。PR のベースになかった脆弱性が見つかると失敗する。           |
+| `check-secrets`          | [check-pr.yaml]、[merge-queue.yaml] | [gitleaks] で、ベースから先端までのコミットにトークンや鍵などの秘密情報が含まれていないかを調べる。                                                                                                  |
+| `check-actions-security` | [check-pr.yaml]、[merge-queue.yaml] | [zizmor] で、`.github` 以下のワークフローに権限の与えすぎなどの危険な記述がないかを調べる。                                                                                                          |
+| `vulnerabilities`        | [issue-vulnerabilities.yaml]        | 毎週月曜日の朝 9:00（日本時間）に、既定ブランチの `pubspec.lock`、`bun.lock`、`tools/launcher_icons/pubspec.lock` を OSV-Scanner で、`mise.toml` のツールを mise audit で調べ、結果を Issue にする。 |
 
 検査の前提は次のとおりである。
 
@@ -33,7 +33,7 @@
 手順 3 の「CI の設定」の範囲は、次の理由で決めている。
 
 - CI の検査は PR に含まれるワークフローと設定で動くため、`.github/` 以下は、どのファイルが検査結果に影響するかを見分けず、すべて対象にする。
-- CI が読む設定はルートと `.github/` にあるものだけなので、ほかの階層の `osv-scanner.toml`、`zizmor.yml`、`zizmor.yaml` は対象にしない。
+- CI が読む設定は、ルートと `.github/` のほかには `tools/launcher_icons/osv-scanner.toml` だけであり、これは `tools/` の下のファイルとしてすでに対象になっている。それ以外の階層の `osv-scanner.toml`、`zizmor.yml`、`zizmor.yaml` は CI に読まれないため、対象にしない。
 - gitleaks の設定は PR のベースから読まれ、PR で書き換えても `check-secrets` に効かないので、対象にしない。
 
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
