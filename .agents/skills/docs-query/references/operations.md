@@ -21,6 +21,7 @@ Codex ではサブエージェントの同時起動枠を超えないように�
 
 - `check-dlid` / `check-links` / `check-toc` / `check-impact`: `--scope` または明示的な対象指定を受け取る。単一ファイルのリンク検査は `check-links --key changed --paths <ファイル>`。ディレクトリ・除外・全件の指定には `--dirs`・`--exclude`・`--all` を使える。件数を示し、詳細が必要なときだけ応答が示す明細を読む。修正が必要でも、このスキルでは書き込まない。
 - `resolve-dlid <DLID>...`: 現在のパス、セクションやアンカー、解決できなかったものを区別して返す。
+- `find-referrers --dlids <DLID>...`: 正式な参照の定義を実際に使う箇所を現行の Markdown から探す。`--scope` や明示対象を指定でき、索引は不要。件数を示し、必要なら `detail_path` から文書・行・節を確認する。未使用の定義や通常のインラインリンクは対象外で、参照先が有効かは `check-links` で確認する。
 - `resolve-dir <doc-resolve-dir の引数>`: 内部スキル `doc-resolve-dir` を呼ぶ。
 - `backend`: 現在のバックエンド設定を表示する。
 

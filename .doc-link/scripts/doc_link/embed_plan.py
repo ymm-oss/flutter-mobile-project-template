@@ -67,7 +67,6 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
-from itertools import chain
 from pathlib import Path
 
 from . import state_store
@@ -76,6 +75,8 @@ from .dlid import (
     KIND_SECTION,
     DlidLocation,
     DuplicateDlid,
+    IssuanceExhausted,
+    UniqueIssuer,
     find_duplicates,
     issue_dlid,
 )
@@ -88,7 +89,6 @@ FAILURE_DOCUMENT_UNREADABLE = "document_unreadable"
 FAILURE_STATE_UNREADABLE = "state_unreadable"
 FAILURE_INVALID_ORIGIN = "invalid_origin"
 FAILURE_ISSUANCE = "issuance_failed"
-MAX_ISSUE_ATTEMPTS = 100
 
 
 @dataclass(frozen=True)
@@ -190,54 +190,25 @@ def build_plan(
         reports, [path for path, _ in texts]
     )
 
-    used_ids: set[str] = set()
-    initialized = False
-    warnings: list[str] = []
-
-    def issue_unique() -> str:
-        nonlocal initialized
-        if not initialized:
-            others = _read_texts(
-                root, sorted(set(reserved_files).difference(paths)), warnings=warnings,
-            )
-            for document in chain(
-                documents.values(), (read_document(text) for _, text in others)
-            ):
-                if doc_id := document.frontmatter.doc_link_id:
-                    used_ids.add(doc_id)
-                used_ids.update(
-                    heading.section_id
-                    for heading in document.headings
-                    if heading.section_id is not None
-                )
-            initialized = True
-        for _ in range(MAX_ISSUE_ATTEMPTS):
-            candidate = issue()
-            if candidate not in used_ids:
-                used_ids.add(candidate)
-                return candidate
-        raise PlanFailure(
-            FAILURE_ISSUANCE,
-            [Problem(".", f"DLID 候補が {MAX_ISSUE_ATTEMPTS} 回衝突したため発行できない")],
-        )
-
+    issuer = UniqueIssuer(
+        root, issue, documents=zip(paths, documents.values()),
+        reserved_files=reserved_files,
+    )
     items: list[IssueItem] = []
-    for index, (path, _) in enumerate(texts):
-        items.extend(
-            _items_for_document(
-                path,
-                documents[index],
-                reissue_locations,
-                path in reissue_documents,
-                issue_unique,
+    try:
+        for index, (path, _) in enumerate(texts):
+            items.extend(
+                _items_for_document(
+                    path, documents[index], reissue_locations,
+                    path in reissue_documents, issuer,
+                )
             )
-        )
-    return EmbedPlan(items=tuple(items), duplicates=tuple(reports), warnings=tuple(warnings))
+    except IssuanceExhausted as exc:
+        raise PlanFailure(FAILURE_ISSUANCE, [Problem(".", str(exc))]) from exc
+    return EmbedPlan(items=tuple(items), duplicates=tuple(reports), warnings=issuer.warnings)
 
 
-def _read_texts(
-    root: Path, paths: list[str], *, warnings: list[str] | None = None,
-) -> list[tuple[str, str]]:
+def _read_texts(root: Path, paths: list[str]) -> list[tuple[str, str]]:
     texts: list[tuple[str, str]] = []
     problems: list[Problem] = []
     for path in paths:
@@ -249,9 +220,7 @@ def _read_texts(
         except OSError as exc:
             problems.append(Problem(path, f"読めない: {exc}"))
     if problems:
-        if warnings is None:
-            raise PlanFailure(FAILURE_DOCUMENT_UNREADABLE, problems)
-        warnings.extend(f"{problem.path}: {problem.reason}" for problem in problems)
+        raise PlanFailure(FAILURE_DOCUMENT_UNREADABLE, problems)
     return texts
 
 

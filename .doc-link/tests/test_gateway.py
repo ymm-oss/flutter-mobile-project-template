@@ -162,6 +162,67 @@ class GatewayTest(unittest.TestCase):
                 "--keywords", "実装", "--keywords", "判断",
             )
 
+    def test_blank_query_never_contacts_backend(self):
+        with FakeMcp() as fake:
+            self.connect(fake)
+            for task in ("", " \t\u3000\n"):
+                result = self.cli("query", "--scope", "specs", "--task", task, status=1)
+                self.assertEqual(result["scopes"]["specs"]["errors"], ["検索のタスクが空である"])
+            self.assertEqual(fake.requests, [])
+
+    def test_issue_dlid_does_not_write_and_uses_configured_format(self):
+        self.write(".doc-link/tocs/specs.json", "壊れた索引")
+        for kind, prefix in (("short", "dl-"), ("long", "DLID-")):
+            self.write(".doc-link/config.json", json.dumps({"dlid_format": kind}))
+            before = self.snapshot()
+            result = self.cli("issue-dlid", "--count", "3")
+            self.assertEqual(result["dlid_format"], kind)
+            self.assertEqual(len(set(result["dlids"])), 3)
+            self.assertTrue(all(value.startswith(prefix) for value in result["dlids"]))
+            self.assertEqual(self.snapshot(), before)
+            self.assertFalse((self.root / ".doc-link/local").exists())
+
+    def test_find_referrers_reports_uses_not_definitions_or_inline_links(self):
+        self.write(SPEC, markdown(
+            "Requirements", 1,
+            f'See [decision] and [decision][].\n'
+            f'See [inline](../adr/decision.md "{dlid(3)}").\n'
+            f'`[decision]` ![image][decision]\n\n{LINK}\n{LINK}',
+        ))
+        self.write(".doc-link/tocs/specs.json", "壊れた索引")
+        before = self.snapshot()
+        result = self.cli("find-referrers", "--key", "changed", "--paths", SPEC,
+                          "--dlids", dlid(3), dlid(3), "dl-000000")
+        result = result["scopes"]["changed"]
+        self.assertEqual(result["summary"]["sites"], 1)
+        self.assertEqual(result["summary"]["unreferenced_dlids"], 1)
+        detail = self.read_json(result["detail_path"])
+        site, = detail["referrers"][0]["sites"]
+        self.assertEqual(site["path"], SPEC)
+        self.assertIn("See [decision]", (self.root / SPEC).read_text().splitlines()[site["line"] - 1])
+        self.assertEqual(detail["referrers"][1]["sites"], [])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_check_links_suggests_current_anchor_without_rewriting(self):
+        self.write(SPEC, markdown(
+            "Requirements", 1, "[old](#requirements)\n\n[bad](#missing)",
+        ))
+        self.write(RULE, markdown(
+            "Rule", 5, f"[old](/unused)\n\n[section]({Path(SPEC).relative_to('docs').as_posix()}#requirements)",
+        ))
+        before = self.snapshot()
+        result = self.cli("check-links", "--key", "changed", "--paths", SPEC, RULE)
+        detail = self.read_json(result["scopes"]["changed"]["detail_path"])
+        findings = detail["findings"]
+        self.assertEqual(
+            sum(f["category"] == "self_fragment_unresolved" for f in findings), 2,
+        )
+        self.assertEqual(
+            [f["current_anchor"] for f in findings if "current_anchor" in f],
+            [f"requirements-{dlid(2).lower()}"] * 2,
+        )
+        self.assertEqual(self.snapshot(), before)
+
     def test_local_runtime_is_not_scanned_or_indexed(self):
         private = self.write(".doc-link/local/work/private.md", "# ローカルデータ\n")
         (self.root / "private.md").symlink_to(private)

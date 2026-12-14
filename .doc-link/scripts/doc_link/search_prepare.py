@@ -789,6 +789,12 @@ def _prepare_docdb(
     }
 
 
+def check_task(task: str) -> None:
+    """空白だけの検索を拒否する。タスク自体は変更しない。"""
+    if not task.strip():
+        raise SearchError(["検索のタスクが空である"])
+
+
 def prepare(
     root: Path,
     toc_key: str,
@@ -803,8 +809,7 @@ def prepare(
     """
     if choice is not None and choice not in CHOICES:
         raise SearchError([f"二択の選択結果が正しくない: {choice!r}"])
-    if task == "":
-        raise SearchError(["検索のタスクが空である"])
+    check_task(task)
 
     result = toc_check.check_toc(root, toc_key, spec)
     if result.status == toc_check.STATUS_UNDETERMINABLE:

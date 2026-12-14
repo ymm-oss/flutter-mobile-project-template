@@ -129,6 +129,7 @@ class Heading:
     section_end_line: int
     section_id: str | None
     anchor: str
+    anchor_before_id: str
 
     @property
     def text_without_id(self) -> str:
@@ -165,6 +166,7 @@ class Link:
     href: str
     title: str | None
     line: int
+    reference_label: str | None = None
 
 
 @dataclass(frozen=True)
@@ -293,7 +295,7 @@ def _read_scalar(raw: str | None) -> str | None:
 
 
 def _markdown_parser() -> MarkdownIt:
-    return MarkdownIt("commonmark")
+    return MarkdownIt("commonmark", {"store_labels": True})
 
 
 def parse_markdown(text: str) -> tuple[list[Token], dict]:
@@ -338,6 +340,7 @@ def _read_headings(
         )
 
     anchors = AnchorGenerator()
+    anchors_before_id = AnchorGenerator()
     headings = []
     for position, (level, content, start, end, display) in enumerate(raw):
         section_end = line_count
@@ -346,6 +349,9 @@ def _read_headings(
                 section_end = later_start
                 break
         section_id = find_dlid_at_end(content)
+        shown = display.rstrip()
+        if section_id is not None:
+            shown = shown.removesuffix(section_id).rstrip()
         headings.append(
             Heading(
                 level=level,
@@ -355,6 +361,7 @@ def _read_headings(
                 section_end_line=section_end,
                 section_id=section_id,
                 anchor=anchors.slug(display),
+                anchor_before_id=anchors_before_id.slug(shown),
             )
         )
     return tuple(headings)
@@ -426,6 +433,7 @@ def _read_links(tokens: list[Token], offset: int) -> tuple[Link, ...]:
                     href=str(child.attrGet("href") or ""),
                     title=_title(child),
                     line=line,
+                    reference_label=child.meta.get("label"),
                 )
             )
     return tuple(links)

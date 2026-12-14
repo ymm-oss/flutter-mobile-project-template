@@ -163,6 +163,7 @@ def _parse_search_target(args: argparse.Namespace, root: Path):
 
 def _prepare(args: argparse.Namespace, root: Path) -> int:
     toc_key, spec = _parse_search_target(args, root)
+    search_prepare.check_task(args.task)
     try:
         decision = backend_select.decide(root, startup=args.docdb_startup)
     except backend_config.BackendConfigError as exc:

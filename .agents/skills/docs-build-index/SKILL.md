@@ -1,6 +1,6 @@
 ---
 name: docs-build-index
-description: プロジェクトの文書索引を構築・更新し、DLID の付与や doc-db の索引管理を行うときに使う。
+description: プロジェクトの文書索引を構築・更新し、DLID の発行・付与や doc-db の索引管理を行うときに使う。
 argument-hint: "[--scope specs|rules|adr] または <管理操作>"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: docs-query
-description: プロジェクトの文書を検索し、仕様・開発ルール・ADR の所在、DLID、リンク、索引の鮮度を調べるときに使う。
+description: プロジェクトの文書を検索し、仕様・開発ルール・ADR の所在、DLID、参照元、リンク、索引の鮮度を調べるときに使う。
 argument-hint: "[--scope specs|rules|adr] <検索文> または <検査・参照操作>"
 ---
 

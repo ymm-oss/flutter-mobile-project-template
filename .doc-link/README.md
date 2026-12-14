@@ -8,6 +8,8 @@ doc-link の機能に関する要件定義・設計の正本は、上流の [Blu
 
 DLID の仕様は、doc-link 本体の[文書 ID の要件定義書](https://github.com/BlueEventHorizon/doc-link/blob/0.2.5/docs/specs/requirement/REQ-002_document-id.md)と[文書内容ルールの設計書](https://github.com/BlueEventHorizon/doc-link/blob/0.2.5/docs/specs/design/DES-008_content-rules.md)を参照してください。このテンプレートは [doc-link 0.2.5 の短縮形式](https://github.com/BlueEventHorizon/doc-link/pull/38) に準拠します。
 
+新版の差分比較・取り込み判断・回帰検証は、[doc-link 本体の変更を取り込む手順](scripts/doc_link/README.md) にまとめています。
+
 ## セットアップ
 
 リポジトリルートで `mise run docs:setup` を実行すると、`.doc-link/local/venv/` が作成されます。[`requirements.txt`](requirements.txt) は、Markdown 解析に使う `markdown-it-py` とその依存パッケージのバージョンと配布ファイルのハッシュを固定するためのファイルです。doc-db のインストールには使いません。

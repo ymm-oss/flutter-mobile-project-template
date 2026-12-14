@@ -20,7 +20,7 @@
       ],
       // 仕様上の略称と、固定のコマンド・オプション・応答値
       "ignoreRegExpList": [
-        "/(?:\\bDLID\\b|\\b(?:embed|check|resolve)[_-]dlid\\b|--dlid-format\\b)/g",
+        "/(?:\\bDLID\\b|\\b(?:embed|check|resolve|issue)[_-]dlid\\b|--(?:dlid-format|dlids)\\b)/g",
         "/(?:`--docdb-startup`|`(?:confirm_docdb_startup|docdb_startup_failed|docdb_failed|docdb_result)`)/g"
       ]
     }

@@ -151,6 +151,7 @@ CATEGORY_DUPLICATE = reference_check.STATUS_DUPLICATE
 CATEGORY_UNRESOLVED = reference_check.STATUS_UNRESOLVED
 CATEGORY_LINK_WITHOUT_DLID = "link_without_dlid"
 CATEGORY_INLINE_LINK_WITH_DLID = "inline_link_with_dlid"
+CATEGORY_SELF_FRAGMENT_UNRESOLVED = "self_fragment_unresolved"
 
 KIND_DEFINITION = "definition"
 KIND_INLINE = "inline"
@@ -251,15 +252,18 @@ class _Targets:
         text = self._texts[target]
         document = read_document(text)
         if fragment is not None:
-            for index, heading in enumerate(document.headings):
-                if heading.anchor != fragment:
-                    continue
+            match, is_old = _locate_heading(document, text, fragment)
+            if match is not None:
+                index, heading = match
                 if heading.section_id is None:
                     return {
                         "suggested_title_unavailable_reason": REASON_HEADING_WITHOUT_DLID
                     }
                 value = title_value(section_content_hashes(text)[index])
-                return {"suggested_title": f"{value} {heading.section_id}"}
+                finding = {"suggested_title": f"{value} {heading.section_id}"}
+                if is_old:
+                    finding["current_anchor"] = heading.anchor
+                return finding
             if fragment not in reference_check.explicit_anchors(text):
                 return {
                     "suggested_title_unavailable_reason": REASON_FRAGMENT_UNRESOLVED
@@ -269,13 +273,16 @@ class _Targets:
         }
 
 
-def _inline_links(document: MarkdownDocument):
-    """リファレンスリンクの定義の行を空行にして読み直し、定義に依存しないリンクだけを得る。"""
-    lines = list(document.lines)
-    for definition in document.references:
-        for index in range(definition.start_line, definition.end_line):
-            lines[index] = "\n"
-    return [link for link in read_document("".join(lines)).links if link.kind == "link"]
+def _locate_heading(document: MarkdownDocument, text: str, fragment: str):
+    """現在の見出し・明示アンカーを優先し、未解決なら付与前の候補を調べる。"""
+    for index, heading in enumerate(document.headings):
+        if heading.anchor == fragment:
+            return (index, heading), False
+    if fragment not in reference_check.explicit_anchors(text):
+        for index, heading in enumerate(document.headings):
+            if heading.section_id and heading.anchor_before_id == fragment:
+                return (index, heading), True
+    return None, False
 
 
 def _formal_finding(
@@ -391,7 +398,9 @@ def _check_references(
         for d in document.references
         if d.dlid is None
     ]
-    for link in _inline_links(document):
+    for link in document.links:
+        if link.kind != "link" or link.reference_label is not None:
+            continue
         path, fragment = split_destination(link.href)
         candidates.append(
             (KIND_INLINE, path, fragment, link.href, link.title or "", link.line)
@@ -416,6 +425,20 @@ def _check_references(
                 )
             continue
         if path == "":
+            if fragment:
+                text = "".join(document.lines)
+                match, is_old = _locate_heading(document, text, fragment)
+                if is_old or (match is None and fragment not in reference_check.explicit_anchors(text)):
+                    finding = {
+                        "category": CATEGORY_SELF_FRAGMENT_UNRESOLVED,
+                        "source_path": source,
+                        "line": line + 1,
+                        "target": _target(path, fragment),
+                        "kind": kind,
+                    }
+                    if is_old:
+                        finding["current_anchor"] = match[1].anchor
+                    findings.append(finding)
             continue
         resolved = targets.resolve(source, path)
         if resolved is None:
@@ -469,6 +492,7 @@ def _guidance(findings: list[dict]) -> list[str]:
     rewrite_categories = _FORMAL_CATEGORIES | {
         CATEGORY_LINK_WITHOUT_DLID,
         CATEGORY_INLINE_LINK_WITH_DLID,
+        CATEGORY_SELF_FRAGMENT_UNRESOLVED,
     }
     if categories & rewrite_categories:
         guidance.append(_GUIDANCE_CONFIRM)
@@ -476,6 +500,8 @@ def _guidance(findings: list[dict]) -> list[str]:
         guidance.append(_GUIDANCE_FIX_LINKS)
     if categories & {CATEGORY_LINK_WITHOUT_DLID, CATEGORY_INLINE_LINK_WITH_DLID}:
         guidance.append(_GUIDANCE_RESOLVE)
+    if any("current_anchor" in finding for finding in findings):
+        guidance.append("`current_anchor` は付与前の見出しから推定した候補。リンク先を確認してから修正する")
     return guidance
 
 

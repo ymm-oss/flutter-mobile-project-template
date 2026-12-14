@@ -13,6 +13,7 @@ import sys
 
 import resolve_doc_structure as layout
 from doc_link import backend_config, target_spec
+from doc_link.cli import issue_dlid
 from doc_link.file_lock import file_lock
 from doc_link.markdown_reader import DLID_FORMATS
 
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = Path(__file__).resolve().parent
 SCOPES = ("specs", "rules", "adr")
 DEFAULT_SCOPES = ("specs", "rules")
-READ_CHECKS = {"check-dlid", "check-links", "check-toc", "check-impact"}
+READ_CHECKS = {"check-dlid", "check-links", "check-toc", "check-impact", "find-referrers"}
 ADMIN = {
     "generic", "list", "trash", "trashed", "restore", "delete-series",
 }
@@ -191,6 +192,9 @@ def run_scope(root, args, target):
         with writer(root):
             require_build_owner(root)
             return embed(root, args, location, target)
+    if args.operation == "find-referrers":
+        return call(root, args.operation, *location, *target,
+                    *(f"--dlids={dlid}" for dlid in args.dlids))
     return call(root, args.operation, *location, *target)
 
 
@@ -216,6 +220,8 @@ def parse():
         if operation == "query":
             command.add_argument("--task", required=True)
             command.add_argument("--choice", choices=("existing", "rebuild"))
+        if operation == "find-referrers":
+            command.add_argument("--dlids", nargs="+", action="extend", required=True)
         if operation in ("build", "embed-dlid"):
             command.add_argument("--origin", nargs=4, action="append",
                                  metavar=("DLID", "PATH", "KIND", "LINE"))
@@ -227,6 +233,9 @@ def parse():
         operations.add_parser(name).add_argument("--search-id", required=True)
     operations.add_parser("abandon-build").add_argument("--build-id", required=True)
     operations.add_parser("resolve-dlid").add_argument("dlids", nargs="+")
+    operations.add_parser("issue-dlid").add_argument(
+        "--count", type=issue_dlid.positive_int, default=1,
+    )
     backend = operations.add_parser("backend")
     backend.add_argument("--backend", choices=backend_config.BACKENDS)
     backend.add_argument("--dlid-format", choices=DLID_FORMATS)
@@ -244,6 +253,8 @@ def main():
     root = args.project_root.resolve()
     location = ["--project-root", str(root)]
     try:
+        if args.operation == "issue-dlid":
+            return issue_dlid.execute(root, args.count)
         if args.operation in ("worker-build", "worker-query"):
             bits = args.arguments
             if bits[:1] == ["--"]:

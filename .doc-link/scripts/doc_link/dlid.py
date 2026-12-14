@@ -20,15 +20,74 @@ DES-008 §1 と REQ-001 D-028・D-029 の、発行と重複検出の部分を実
 """
 
 import secrets
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from pathlib import Path
 
 from .markdown_reader import (
-    CROCKFORD_ALPHABET, DEFAULT_DLID_FORMAT, DLID_FORMATS, is_dlid, read_document,
+    CROCKFORD_ALPHABET, DEFAULT_DLID_FORMAT, DLID_FORMATS, MarkdownDocument,
+    is_dlid, read_document,
 )
 
 KIND_DOCUMENT = "document"
 KIND_SECTION = "section"
+MAX_ISSUE_ATTEMPTS = 100
+
+
+class IssuanceExhausted(Exception):
+    """衝突しない ID を発行できなかった。"""
+
+    def __init__(self) -> None:
+        super().__init__(f"DLID 候補が {MAX_ISSUE_ATTEMPTS} 回衝突したため発行できない")
+
+
+class UniqueIssuer:
+    """最初の発行時にだけ既存 ID を集め、同じ呼び出し内での再利用も防ぐ。"""
+
+    def __init__(
+        self, root: Path, issue: Callable[[], str], *,
+        documents: Iterable[tuple[str, MarkdownDocument]] = (),
+        reserved_files: Iterable[str] = (),
+    ) -> None:
+        self._root = root
+        self._issue = issue
+        self._documents = tuple(documents)
+        self._reserved_files = sorted(set(reserved_files).difference(
+            path for path, _ in self._documents
+        ))
+        self._used: set[str] | None = None
+        self._warnings: list[str] = []
+
+    @property
+    def warnings(self) -> tuple[str, ...]:
+        return tuple(self._warnings)
+
+    def _build_used(self) -> set[str]:
+        used = set()
+
+        def reserve(document: MarkdownDocument) -> None:
+            if doc_id := document.frontmatter.doc_link_id:
+                used.add(doc_id)
+            used.update(h.section_id for h in document.headings if h.section_id)
+
+        for _, document in self._documents:
+            reserve(document)
+        for path in self._reserved_files:
+            try:
+                reserve(read_document((self._root / path).read_bytes().decode("utf-8")))
+            except (OSError, UnicodeDecodeError) as exc:
+                self._warnings.append(f"{path}: 読めないので照合から外した: {exc}")
+        return used
+
+    def __call__(self) -> str:
+        if self._used is None:
+            self._used = self._build_used()
+        for _ in range(MAX_ISSUE_ATTEMPTS):
+            candidate = self._issue()
+            if candidate not in self._used:
+                self._used.add(candidate)
+                return candidate
+        raise IssuanceExhausted()
 
 
 def issue_dlid(dlid_format: str = DEFAULT_DLID_FORMAT) -> str:
