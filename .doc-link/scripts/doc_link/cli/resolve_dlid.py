@@ -35,8 +35,10 @@
   `doc_link_id`、セクションは見出しの行の末尾の[DLID]（同じ文書に同じ[DLID]の見出しが複数あれば最初の
   もの）と照合する。ファイルが無い・読めない・UTF-8 でない・プロジェクトルートの外を指す・[DLID]が
   一致しない場合は不一致であり、どの候補も一致しなければ `not_at_recorded_path`
-- [内容ハッシュ]は現物から計算しない。文書は[文書情報]の `content_hash`、セクションは一致した候補の文書に
-  属する全キーのセクションエントリの `content_hash`。セクションのそれが記録によって異なるとき
+- [内容ハッシュ]は現物から計算しない。文書は[文書情報]の `applied_hash` を使い、未記録なら全キーの
+  [確定 ToC] の該当文書エントリから一意に決まる `applied_hash` を使う。それでも得られなければ
+  `null` と `unavailable`。セクションは一致した候補の文書に属する全キーのセクションエントリの
+  `content_hash` を使う。セクションのそれが記録によって異なるとき
   `content_hash` は `null` で `content_hash_state` は `differs`。空文字列で得られないときは `null` と
   `unavailable`。1 つに定まれば `recorded`
 - 管理状態を読めない（`StateStoreError` の `missing` 以外の `kind`）ときは、全体を失敗にして終了コード 1 で
@@ -91,6 +93,17 @@ class _Records:
                 self._infos[doc_id] = None
         return self._infos[doc_id]
 
+    def document_hash(self, doc_id: str, info: dict) -> str | None:
+        if info["applied_hash"] is not None:
+            return info["applied_hash"]
+        hashes = {
+            entry["applied_hash"]
+            for toc in self.tocs
+            for entry in toc["documents"]
+            if entry["doc_link_id"] == doc_id
+        }
+        return next(iter(hashes)) if len(hashes) == 1 else None
+
     def section_entries(self, section_id: str) -> list[dict]:
         return [
             entry
@@ -135,11 +148,13 @@ def _unique(items: list[str]) -> list[str]:
     return list(dict.fromkeys(items))
 
 
-def _resolve_document(dlid: str, info: dict, documents: _Documents) -> dict:
+def _resolve_document(
+    dlid: str, info: dict, records: _Records, documents: _Documents
+) -> dict:
     document = documents.read(info["path"])
     if document is None or document.frontmatter.doc_link_id != dlid:
         return _not_at_path(dlid, "document", [info["path"]])
-    recorded = info["content_hash"]
+    recorded = records.document_hash(dlid, info)
     return {
         "dlid": dlid,
         "kind": "document",
@@ -212,7 +227,7 @@ def resolve(root: Path, dlids: list[str]) -> dict:
     for dlid in dict.fromkeys(dlids):
         info = records.document_info(dlid)
         if info is not None:
-            results.append(_resolve_document(dlid, info, documents))
+            results.append(_resolve_document(dlid, info, records, documents))
             continue
         entries = records.section_entries(dlid)
         if entries:

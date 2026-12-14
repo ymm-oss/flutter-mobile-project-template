@@ -390,6 +390,55 @@ class GatewayTest(unittest.TestCase):
             self.cli("embed-dlid", "--scope", "specs")
             self.assertEqual(source.read_bytes(), before)
 
+    def test_resolve_document_uses_confirmed_hash_not_summary_hash(self):
+        self.cli("backend", "--backend", "toc")
+        build = self.assert_action(self.cli("build", "--scope", "specs"), "specs",
+                                   "invoke_toc_updater")
+        self.deliver(build)
+        self.cli("build", "--scope", "specs", "--build-id", build["build_id"])
+        doc_id = dlid(1)
+        info_path = f".doc-link/documents/{doc_id}.json"
+        info = self.read_json(self.root / info_path)
+        confirmed = info["applied_hash"]
+        info["content_hash"] = "0" * 64
+        self.assertNotEqual(info["content_hash"][:12], confirmed[:12])
+        self.write(info_path, json.dumps(info))
+        self.write(SPEC, markdown("未反映の編集", 1))
+
+        def assert_hash(expected, state):
+            before = self.snapshot()
+            result, = self.cli("resolve-dlid", doc_id)["results"]
+            self.assertEqual(result["status"], "resolved")
+            self.assertEqual(result["content_hash"], expected)
+            self.assertEqual(result["content_hash_state"], state)
+            self.assertEqual(self.snapshot(), before)
+
+        assert_hash(confirmed[:12], "recorded")
+
+        # 旧形式の ToC は文書の確定ハッシュを ToC 自体に保持する。
+        toc = self.toc("specs")
+        toc.update(
+            documents=[{"doc_link_id": doc_id, "applied_hash": info["content_hash"]}],
+            sections=[], references=[], last_checks=[],
+        )
+        self.write(".doc-link/tocs/specs.json", json.dumps(toc))
+        assert_hash(confirmed[:12], "recorded")
+        for field in ("applied_hash", "sections", "references", "last_check"):
+            del info[field]
+        self.write(info_path, json.dumps(info))
+        toc["documents"][0]["applied_hash"] = confirmed
+        self.write(".doc-link/tocs/specs.json", json.dumps(toc))
+        assert_hash(confirmed[:12], "recorded")
+        toc["toc_key"] = "other"
+        self.write(".doc-link/tocs/other.json", json.dumps(toc))
+        assert_hash(confirmed[:12], "recorded")
+        toc["documents"][0]["applied_hash"] = info["content_hash"]
+        self.write(".doc-link/tocs/other.json", json.dumps(toc))
+        assert_hash(None, "unavailable")
+        (self.root / ".doc-link/tocs/specs.json").unlink()
+        (self.root / ".doc-link/tocs/other.json").unlink()
+        assert_hash(None, "unavailable")
+
     def test_public_explicit_targets_for_checks_build_and_search(self):
         with FakeMcp() as fake:
             self.connect(fake)

@@ -28,6 +28,10 @@
 - [#49](https://github.com/BlueEventHorizon/doc-link/issues/49)：`find-referrers` を `docs-query` の補助操作に追加。定義を使うリンクは Markdown パーサーのラベル情報で判別するため、同じラベルの定義が複数ある場合も有効な定義に従います。明細は `.doc-link/local/` にだけ書きます。
 - [参照ハッシュの保存をやめる変更](https://github.com/BlueEventHorizon/doc-link/commit/b217320d) は見送りました。影響検査はすでに Markdown の現物を読み、保存値を使っていません。項目だけを削ると既存のテンプレート版が新しく生成した共有索引を読めなくなるため、保存形式を切り替える際に互換性を別途扱います。
 
+### 0.2.10 の修正取り込み
+
+- [文書の参照用ハッシュを修正するコミット `46cebb15`](https://github.com/BlueEventHorizon/doc-link/commit/46cebb15)：`resolve-dlid` は要約生成時ではなく、索引構築を確定した時点のハッシュを返します。旧形式では確定 ToC の記録から一意に決まる場合だけ補完します。索引の保存形式やセクションの解決方法は変更しません。
+
 ## 1. 新旧の差分を調べる
 
 1. 更新前の状態を再現できるよう、専用の作業ブランチまたは worktree で作業します。新しい clone・worktree では `mise bs` を実行します。更新前に `mise run docs:test` を実行し、共有索引の鮮度と既存リンクの状態を記録します。更新前からある問題と取り込みによる回帰を分けます。
