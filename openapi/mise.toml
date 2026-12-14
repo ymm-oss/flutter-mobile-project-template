@@ -4,3 +4,5 @@ min_version = "2026.11.10"
 [tools]
 java = "temurin-25.0.5+8.0.LTS"
 "aqua:OpenAPITools/openapi-generator" = "7.27.0"
+# PR で仕様書の変更を比べる（scripts/report-openapi-diff.sh）。aqua のレジストリにないため、GitHub のリリースから入れる
+"github:oasdiff/oasdiff" = "1.41.0"

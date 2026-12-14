@@ -4,18 +4,17 @@
 
 ## ワークフロー
 
-| ワークフロー                    | 内容                                                      |
-| ------------------------------- | --------------------------------------------------------- |
-| [check-pr.yaml]                 | PR の検査                                                 |
-| [merge-queue.yaml]              | merge queue での検査                                      |
-| [create-cache.yaml]             | 既定ブランチの mise、pub、build_runner のキャッシュの作成 |
-| [auto-assign.yaml]              | レビュアーと担当者の設定                                  |
-| [labels.yml]                    | リポジトリのラベルの同期（PR では dry-run）               |
-| [pr-rebase-detector.yaml]       | rebase や force push の検知                               |
-| [github-pages-pull-request.yml] | catalog の GitHub Pages へのデプロイ                      |
-| [issue-dependabot.yml]          | 更新できるパッケージの Issue へのコメント                 |
-| [issue-vulnerabilities.yaml]    | 脆弱性の Issue 化                                         |
-| [initialization.yaml]           | テンプレートから作ったリポジトリの初期化                  |
+| ワークフロー                 | 内容                                                      |
+| ---------------------------- | --------------------------------------------------------- |
+| [check-pr.yaml]              | PR の検査                                                 |
+| [merge-queue.yaml]           | merge queue での検査                                      |
+| [create-cache.yaml]          | 既定ブランチの mise、pub、build_runner のキャッシュの作成 |
+| [auto-assign.yaml]           | レビュアーと担当者の設定                                  |
+| [labels.yml]                 | リポジトリのラベルの同期（PR では dry-run）               |
+| [pr-rebase-detector.yaml]    | rebase や force push の検知                               |
+| [issue-dependabot.yml]       | 更新できるパッケージの Issue へのコメント                 |
+| [issue-vulnerabilities.yaml] | 脆弱性の Issue 化                                         |
+| [initialization.yaml]        | テンプレートから作ったリポジトリの初期化                  |
 
 ファイル名が `wc-` で始まるワークフローは、上のワークフローから `workflow_call` で呼ぶ部品です。
 
@@ -28,6 +27,8 @@ check-pr と merge-queue は、最初に [wc-changes.yml] で変更したファ�
 | `actions`         | check-actions、check-actions-security |
 | `src`             | analyze、check、test                  |
 | `gen`             | diff-gen、check-dependencies          |
+| `openapi`         | check-openapi                         |
+| `openapi_diff`    | report-openapi-diff                   |
 | `dprint`          | check-style-dprint                    |
 | `spell`           | check-code-spell                      |
 | `ai_skills`       | check-ai-skills                       |
@@ -47,7 +48,7 @@ merge queue は、最新の `main` に PR をマージした状態で検査し�
 
 ### merge queue で実行しないジョブ
 
-- skip-comment、check-dependencies: PR にコメントするジョブで、merge queue には PR がないため実行しません。
+- skip-comment、check-dependencies、report-openapi-diff: PR にコメントするジョブで、merge queue には PR がないため実行しません。
 - check-style-dprint、check-code-spell: check-pr でだけ検査します。
 
 ### check-secrets の範囲
@@ -131,7 +132,6 @@ check-vulnerabilities は、`mise.toml` のツールの脆弱性を `mise audit`
 [auto-assign.yaml]: ../.github/workflows/auto-assign.yaml
 [check-pr.yaml]: ../.github/workflows/check-pr.yaml
 [create-cache.yaml]: ../.github/workflows/create-cache.yaml
-[github-pages-pull-request.yml]: ../.github/workflows/github-pages-pull-request.yml
 [initialization.yaml]: https://github.com/ymm-oss/flutter-mobile-project-template/blob/main/.github/workflows/initialization.yaml
 [issue-dependabot.yml]: ../.github/workflows/issue-dependabot.yml
 [issue-vulnerabilities.yaml]: ../.github/workflows/issue-vulnerabilities.yaml

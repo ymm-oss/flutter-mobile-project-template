@@ -1,0 +1,94 @@
+name: Report OpenAPI spec changes
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  report:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      # https://github.com/actions/checkout
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          sparse-checkout: |
+            /openapi/
+          sparse-checkout-cone-mode: false
+
+      # https://github.com/jdx/mise-action
+      - name: Install oasdiff
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          working_directory: openapi
+          install_args: "github:oasdiff/oasdiff"
+          cache: false
+
+      # 壊れる変更があっても失敗させない。PR の仕様書を読めないときと、oasdiff がほかの理由で失敗したときは失敗する。
+      # ベースブランチの仕様書を読めないときは、比べられなかったことをコメントに出して通す。
+      - name: Compare specs
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          scripts/report-openapi-diff.sh base . "$HEAD_SHA" > "$RUNNER_TEMP/openapi-diff.md"
+          cat "$RUNNER_TEMP/openapi-diff.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # 1 つのコメントを、push のたびに書き換える。
+      # fork からの PR はトークンでコメントできないため、ジョブのサマリーだけに出す。
+      - name: Comment
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          marker="<!-- openapi-diff -->"
+          result="$RUNNER_TEMP/openapi-diff.md"
+          body="$RUNNER_TEMP/openapi-diff-comment.md"
+
+          # head は途中で入力を閉じ、pipefail で gh が失敗しうるため、sed で最初の 1 件を取る
+          comment_id=$(gh api --paginate "/repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" |
+            sed -n '1p')
+
+          if [ -s "$result" ]; then
+            {
+              echo "$marker"
+              # コメントは 65,536 文字までのため、長いときは途中で切り、全文はジョブのサマリーで見てもらう
+              if [ "$(wc -c < "$result")" -gt 60000 ]; then
+                head -c 60000 "$result" | sed '$d'
+                echo
+                echo "長いため、途中までを表示しています。全文は [ジョブのサマリー]($RUN_URL) を見てください。"
+              else
+                cat "$result"
+              fi
+            } > "$body"
+          elif [ -n "$comment_id" ]; then
+            # 前の push で仕様書を変えていたが、今は変更がなくなった
+            printf '%s\n## OpenAPI の仕様書の変更\n\n仕様書の変更はありません（比べたコミット: %s）。\n' "$marker" "$HEAD_SHA" > "$body"
+          else
+            echo "No changes in OpenAPI specs."
+            exit 0
+          fi
+
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "/repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" -F "body=@$body" > /dev/null
+          else
+            gh api --method POST "/repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -F "body=@$body" > /dev/null
+          fi

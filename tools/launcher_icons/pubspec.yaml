@@ -1,0 +1,8 @@
+# flutter_launcher_icons は melos と依存を解決できないため、ワークスペースのメンバーにしない。
+# pubspec.lock をコミットして、間接依存のバージョンも固定する。
+name: launcher_icons
+publish_to: none
+environment:
+  sdk: ^3.13.0
+dependencies:
+  flutter_launcher_icons: 0.14.4

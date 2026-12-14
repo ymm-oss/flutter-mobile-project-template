@@ -1,5 +1,6 @@
 # Flutter/Dart/Pub related
 /.dart_tool/*
+/tools/launcher_icons/.dart_tool/
 /.flutter-plugins
 /.flutter-plugins-dependencies
 /build/
@@ -15,6 +16,9 @@
 
 # dependencies (bun install)
 node_modules
+
+# Profiles of the mock server saved from its admin page (docs/MOCK_SERVER.md).
+/openapi/*/mock_profiles/local/
 
 # Per-developer MCP config (copy from .mcp.sample.json)
 /.mcp.json

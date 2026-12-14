@@ -18,6 +18,8 @@ zizmor
 jactionlint
 shellcheck
 slurpfile
+oasdiff
+pipefail
 creds
 miserc
 pipx

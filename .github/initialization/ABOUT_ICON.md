@@ -32,6 +32,21 @@ labels: initialization
 | :---------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------: |
 | <img src="https://github.com/ymm-oss/flutter-mobile-project-template/assets/67954894/0d1e1559-1600-4c12-aea6-2b4b234c7f41" width="300" /> | <img src="https://github.com/ymm-oss/flutter-mobile-project-template/assets/67954894/521be3f1-945c-4c08-9c81-6f612679801c" width="300" /> |
 
+## アイコンの生成
+
+[flutter_launcher_icons]はワークスペースの依存に含めていません。ワークスペースの外にある`tools/launcher_icons/`から実行します。間接依存のバージョンも、`tools/launcher_icons/pubspec.lock`で固定しています。
+
+1. `apps/app/assets/launcher_icon/`にある環境ごとの画像を差し替えます。ファイル名を変えるときは、`apps/app/flutter_launcher_icons-*.yaml`の`image_path`と`adaptive_icon_foreground`も直します。
+2. リポジトリのルートで、次のコマンドを実行します。`apps/app/flutter_launcher_icons-*.yaml`ごとに、各環境のアイコンが生成されます。
+
+   ```shell
+   mise run gen:launcher_icons
+   ```
+
+3. 生成された次のファイルをコミットします。`<環境>`は`dev`、`stg`、`prd`です。
+   - Android: `apps/app/android/app/src/<環境>/res/`
+   - iOS: `apps/app/ios/Runner/Assets.xcassets/AppIcon-<環境>.appiconset/`
+
 <!-- Links -->
 
 [flutter_launcher_icons]: https://pub.dev/packages/flutter_launcher_icons

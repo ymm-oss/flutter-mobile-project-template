@@ -1,0 +1,4 @@
+# ワークスペースの外にあり、mise run analyze や CI の前に依存を取得しないため、解析から外す。
+analyzer:
+  exclude:
+    - "**"
