@@ -1,19 +1,24 @@
 {
-  "applied_hash": "1412aa4ca889b01d8b5c68a1b880c18dde7b5407194526e91b7564079a7609a8",
-  "content_hash": "1412aa4ca889b01d8b5c68a1b880c18dde7b5407194526e91b7564079a7609a8",
+  "applied_hash": "413938e6cb51d4627639f6dc90b3b162e76cce891edd288078aba3a79c6c67ec",
+  "content_hash": "413938e6cb51d4627639f6dc90b3b162e76cce891edd288078aba3a79c6c67ec",
   "doc_link_id": "dl-467q09",
   "keywords": [
-    "CI",
     "GitHub Actions",
-    "マージキュー",
-    "Melos",
-    "キャッシュ"
+    "check-pr",
+    "merge queue",
+    "wc-changes.yml",
+    "status-check",
+    "check-secrets",
+    "diff-gen",
+    "yumemi_lints",
+    "キャッシュ",
+    "mise audit"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/CI.md",
-  "purpose": "CI の検査と条件の確認",
+  "purpose": "GitHub Actions のワークフロー全体像と PR・merge queue で行う検査の違いを示し、検査ジョブや実行環境を変更するときに確認すべき点を説明する。",
   "references": [],
   "sections": [
     {
@@ -21,12 +26,6 @@
       "heading": "check-secrets の範囲",
       "position": 5,
       "section_id": "dl-hzmmgc"
-    },
-    {
-      "content_hash": "1126dae6c217aef492eff5b462edd83da86e92f9e10324c45a7abcb9c2996145",
-      "heading": "ワークフロー",
-      "position": 1,
-      "section_id": "dl-1pm33a"
     },
     {
       "content_hash": "14138b98af84de548105ccad8cc7787f49f8c88c1509cc4032d7b62fa5034c61",
@@ -45,12 +44,6 @@
       "heading": "PR のコードを実行するジョブ",
       "position": 10,
       "section_id": "dl-3nv54v"
-    },
-    {
-      "content_hash": "7ad4068dd7c089f8a4f5e079b295fd7d91b0a576ee8b7647f1d3f385edb12a41",
-      "heading": "CI",
-      "position": 0,
-      "section_id": "dl-mqa1f3"
     },
     {
       "content_hash": "8a52640614e35ecb8326b381e77265fa387baa251aeaac4b27351d43e1cbfc9b",
@@ -77,6 +70,12 @@
       "section_id": "dl-3gy7pm"
     },
     {
+      "content_hash": "a4dbe217d6b6968f459b8d20cd5a021be0112c784091e6beede38eec2d4ca184",
+      "heading": "CI",
+      "position": 0,
+      "section_id": "dl-mqa1f3"
+    },
+    {
       "content_hash": "b0cd0d05ceb92956257d81f9477ac5a0b9e1d0447ad534853bb8586edf494e3e",
       "heading": "mise audit が調べられないツール",
       "position": 11,
@@ -87,17 +86,28 @@
       "heading": "diff-gen の対象",
       "position": 6,
       "section_id": "dl-p661mc"
+    },
+    {
+      "content_hash": "c0fb387a178faa23ff4941e72c27c89258f48ff4dd78dc2b82a465b7c56306b5",
+      "heading": "ワークフロー",
+      "position": 1,
+      "section_id": "dl-1pm33a"
     }
   ],
   "summary": [
-    "ワークフロー構成",
-    "ジョブの選択条件",
-    "マージキューとの差",
-    "bootstrap と lint",
-    "キャッシュと PR 実行条件"
+    "検査、キャッシュ作成、レビュアー・担当者設定、ラベル同期、脆弱性の Issue 化などを担うワークフローを一覧化する。",
+    "wc-changes.yml の変更パスフィルタでジョブを選び、必須チェックの status-check で各ジョブの成功またはスキップを確認する。",
+    "最新の main に PR をマージした状態を merge queue で検査し、PR でのみ動くジョブと check-secrets の検査範囲の違いを示す。",
+    "diff-gen は PR では slang の生成対象を差分のあるパッケージに絞り、merge queue では全パッケージを対象にする。build_runner は両方でワークスペース全体を生成する。",
+    "melos bootstrap と、ルートを含めた yumemi_lints の analysis_options.yaml の include: 差分検査を説明する。",
+    "mise・pub・build_runner の既定ブランチでのキャッシュ保存と、PR・merge queue での復元、キーやパスを変更するときの注意を説明する。",
+    "PR のコードを実行するジョブの権限とランナー設定の前提、および mise audit で調べられないツールの扱いを説明する。"
   ],
   "tasks": [
-    "CI の検査と条件の確認"
+    "GitHub Actions の検査ジョブを追加・変更し、変更パスフィルタと status-check の依存関係を見直す。",
+    "PR と merge queue で検査結果や生成差分が異なる理由を調べる。",
+    "yumemi_lints の解析設定、melos のルートパッケージ設定、CI キャッシュを変更する。",
+    "PR のコードを実行するジョブの権限・ランナー設定や、mise ツールの脆弱性検査を見直す。"
   ],
   "title": "CI"
 }
