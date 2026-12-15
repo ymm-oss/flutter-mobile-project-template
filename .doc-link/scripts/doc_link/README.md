@@ -1,6 +1,6 @@
 # doc-link 本体の変更を取り込む手順
 
-対象は、このテンプレートに**すでに同梱している doc-link の版更新**です。日常の操作は [文書検索と索引構築](../../../docs/DOC_TOOLS.md)、既存リポジトリへの初回導入は [doc-link の移行ガイド提案](https://github.com/BlueEventHorizon/doc-link/issues/40) を参照してください。
+対象は、このテンプレートに**すでに同梱している doc-link の版更新**です。日常の操作は [文書の配置・検索・変更検出](../../../docs/DOC_TOOLS.md)、既存リポジトリへの初回導入は [doc-link の移行ガイド提案](https://github.com/BlueEventHorizon/doc-link/issues/40) を参照してください。
 
 共通機能の要件定義・設計は [doc-link 本体の仕様](../../README.md#仕様の正本) を正本とします。共通の挙動は本体に揃え、テンプレートで意図的に変えた入口・実行環境・索引識別は維持します。テンプレート固有の差分と判断できない仕様の食い違いは、理由を確認し、必要なら doc-link 本体で提案します。
 

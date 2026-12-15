@@ -1,6 +1,6 @@
 # 文書ツール
 
-このディレクトリには `docs-query` と `docs-build-index` が使う Python 実装を置いています。使い方は [文書検索と索引構築](../docs/DOC_TOOLS.md) を参照してください。
+このディレクトリには `docs-query` と `docs-build-index` が使う Python 実装を置いています。使い方は [文書の配置・検索・変更検出](../docs/DOC_TOOLS.md) を参照してください。
 
 ## 仕様の正本
 

@@ -1,71 +1,78 @@
 {
-  "applied_hash": "8db17b418ecc679ee0cabd8efc8a85da4ed8a1fa7f5ee8dc45f5141b2f19a208",
-  "content_hash": "8db17b418ecc679ee0cabd8efc8a85da4ed8a1fa7f5ee8dc45f5141b2f19a208",
+  "applied_hash": "85806a13ac73025d585145f790c92f6766eb123ff0dab088daefac72884a332b",
+  "content_hash": "85806a13ac73025d585145f790c92f6766eb123ff0dab088daefac72884a332b",
   "doc_link_id": "dl-s3q1a9",
   "keywords": [
-    "文書検索",
-    "確定索引",
-    "ToC",
-    "doc-db",
-    "Embedding",
-    "DLID",
+    ".doc_structure.yaml",
+    "doc-resolve-dir",
     "docs-build-index",
     "docs-query",
-    ".doc_structure.yaml",
-    "check-toc"
+    "DLID",
+    "ToC",
+    "doc-db",
+    "check-toc",
+    "check-links",
+    "check-impact"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/DOC_TOOLS.md",
-  "purpose": "ファイル名や正確な検索語を知らなくても仕様・設計判断・開発ルールの根拠となる見出しにたどれるよう、文書検索と索引構築の仕組み、導入、運用、検証方法を説明する。",
+  "purpose": "プロジェクト文書の置き場所を確認し、索引から仕様・判断・ルールの根拠を探し、文書変更後の索引更新や参照への影響を確認するための仕組みと操作を案内する。",
   "references": [],
   "sections": [
     {
+      "content_hash": "3ccb92725097806b0eab7019305c8ba1b39e3436a217c6a7d66a504894b79484",
+      "heading": "文書の配置・検索・変更検出",
+      "position": 0,
+      "section_id": "dl-vhnhqe"
+    },
+    {
+      "content_hash": "46cef96fa69752772ece8e250f4992d195be90cecffce740fb59fc5bc7ca6917",
+      "heading": "できること",
+      "position": 1,
+      "section_id": "dl-p73070"
+    },
+    {
       "content_hash": "4c6a7a2a4ff81268bf15eb7b7dea66f01c14bf129b705f9e8f3e0345258178bf",
       "heading": "更新と検証",
-      "position": 4,
+      "position": 5,
       "section_id": "dl-136prb"
     },
     {
       "content_hash": "8d6bd3e8e3bc0e6305df4eb306b47b12747308b483e4f10c56d4c1a5b27112b2",
       "heading": "セットアップ",
-      "position": 3,
+      "position": 4,
       "section_id": "dl-ghcfsd"
     },
     {
       "content_hash": "bf640da46b7adf4940e99ba16748bfc678b202d80008bfce768ec98ef0b89144",
       "heading": "操作",
-      "position": 2,
+      "position": 3,
       "section_id": "dl-68sny8"
-    },
-    {
-      "content_hash": "c6e7ca8d15ad1d180b544bd21396566491edb8bc2f436af8caf1bf4fa27d78df",
-      "heading": "文書検索と索引構築",
-      "position": 0,
-      "section_id": "dl-vhnhqe"
     },
     {
       "content_hash": "c921cedde42d5d38a6b2455d7f1050a975c49fcb6e3159792c4db8a08d0844b8",
       "heading": "仕組み",
-      "position": 1,
+      "position": 2,
       "section_id": "dl-xv8q03"
     }
   ],
   "summary": [
-    ".doc_structure.yaml が文書の配置と索引対象を定め、docs-build-index・docs-query・doc-resolve-dir が索引管理、検索・参照、置き場所の解決を担う。",
-    "確定索引である ToC は対象と鮮度を管理し、doc-db は Embedding で意味検索を行う。doc-db を使わない ToC モードではサブエージェントが検索する。",
-    "Claude Code・Codex・Cursor での呼び出し方、自然文検索、仕様・ルール・ADR への絞り込み、明示したパスやディレクトリの索引化を示す。",
-    "通常の索引更新では Markdown を変更せず、--prepare-documents を明示した場合は整形・DLID 付与と影響する相対リンクの更新も行う。",
-    ".doc-link/local/ は作業ツリー専用で、doc-db の KEY は Git リモートと索引キー、series はブランチごとに分かれる。",
-    "mise run docs:setup で文書ツールの環境を準備し、Apple Silicon Mac での doc-db のローカル推論と ToC モードの設定を案内する。",
-    "check-toc・check-links・check-impact による確認と、自動テストおよび検証専用ブランチでの ToC・doc-db の手動検証を説明する。"
+    "文書種別ごとの配置と索引対象は .doc_structure.yaml を正本とし、doc-resolve-dir が設定に従って解決する。",
+    "docs-build-index で確定索引（ToC）を構築し、docs-query に自然文を渡して関連する文書・見出しを探す。",
+    "索引更新だけでは Markdown を変更せず、整形と DLID 付与には --prepare-documents を明示する。見出しアンカーの変更時は旧アンカーを指す相対リンクも更新する。",
+    "仕様・開発ルール・ADR の対象指定、独立キーを使う索引、索引キーとブランチごとの doc-db 同期管理を説明する。",
+    "新規 clone・worktree で mise bs と mise run docs:setup を実行し、doc-db のローカル推論またはサーバー不要の ToC モードを設定する。",
+    "check-toc で索引の鮮度、check-links でリンク、check-impact で内容変更の影響を受ける参照を確認する。",
+    "mise run docs:test の自動テストと、検証専用ブランチで ToC と doc-db の構築・同期・検索、明示対象、空の索引を確認する手動手順を示す。"
   ],
   "tasks": [
-    "仕様・ADR・開発ルールを自然文で検索し、判断の根拠となる見出しを確認する。",
-    "新しい clone や worktree で文書ツールをセットアップし、検索基盤を選ぶ。",
-    "索引を構築・更新し、DLID・参照リンク・索引の鮮度や変更影響を確認する。",
-    "文書ツールの自動テストを実行し、ToC と doc-db での構築・検索を手動で検証する。"
+    "要件・設計・ADR・開発ルールの配置先や検索対象範囲を確認する。",
+    "仕様・判断・開発ルールを自然文で検索し、根拠となる見出しを特定する。",
+    "文書索引を初回構築または更新し、必要に応じて DLID を付与する。",
+    "文書変更後に索引の鮮度・リンク・参照元への変更影響を検査する。",
+    "新しい作業ツリーで文書ツールをセットアップし、検索バックエンドを設定・検証する。"
   ],
-  "title": "文書検索と索引構築"
+  "title": "文書の配置・検索・変更検出"
 }
