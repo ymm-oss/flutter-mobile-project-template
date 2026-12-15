@@ -263,6 +263,90 @@ class GatewayTest(unittest.TestCase):
         )
         self.assertEqual(done["version"], json.loads(published)["version"] + 1)
 
+    def test_prepare_formats_only_its_scope_and_continues_after_toc_resume(self):
+        # HOME は隔離したまま、mise に準備済みの dprint を使わせる。
+        dprint = subprocess.run(
+            ["mise", "where", "dprint"], cwd=ROOT, capture_output=True,
+            text=True, check=True, timeout=15,
+        )
+        self.env["MISE_DATA_DIR"] = str(Path(dprint.stdout.strip()).parents[2])
+        self.env["MISE_AUTO_INSTALL"] = "0"
+        self.env["DPRINT_CACHE_DIR"] = str(ROOT / ".doc-link/local/tests/dprint-cache")
+        shutil.copyfile(ROOT / "dprint.jsonc", self.root / "dprint.jsonc")
+        self.cli("backend", "--backend", "toc")
+        raw_spec = "# 追加の仕様\n\n*   項目\n"
+        raw_rule = "# 開発ルール\n\n*   項目\n"
+        source = self.write(ADDED, raw_spec)
+        rule = self.write(RULE, raw_rule)
+        inbound = self.write("README.md", f"*   [参照]({ADDED}#追加の仕様)\n")
+        excluded = self.write(EXCLUDED[0], "# 対象外の文書\n\n*   項目\n")
+        original_excluded = excluded.read_bytes()
+
+        initial = self.cli("build", "--prepare-documents")
+        pending = initial["pending_scopes"]
+        self.assertEqual(pending, ["rules"])
+        build = self.assert_action(initial, "specs", "invoke_toc_updater")
+        text = source.read_text(encoding="utf-8")
+        self.assertIn("\n- 項目\n", text)
+        section_id = next(line for line in text.splitlines() if line.startswith("# ")).split()[-1]
+        self.assertRegex(section_id, r"^dl-[0-9a-hjkmnp-tv-z]{6}$")
+        self.assertEqual(inbound.read_text(encoding="utf-8"),
+                         f"*   [参照]({ADDED}#追加の仕様-{section_id})\n")
+        self.assertEqual(rule.read_text(encoding="utf-8"), raw_rule)
+        self.assertEqual(excluded.read_bytes(), original_excluded)
+        prepared_spec = source.read_bytes()
+        prepared_link = inbound.read_bytes()
+
+        self.deliver(build)
+        self.assert_action(self.cli("build", "--scope", "specs", "--build-id", build["build_id"]),
+                           "specs", "done")
+        self.assertEqual(rule.read_text(encoding="utf-8"), raw_rule)
+        for scope in pending:
+            rules = self.assert_action(self.cli("build", "--scope", scope, "--prepare-documents"),
+                                       scope, "invoke_toc_updater")
+            text = rule.read_text(encoding="utf-8")
+            self.assertRegex(text, r"doc_link_id: dl-[0-9a-hjkmnp-tv-z]{6}\n")
+            self.assertIn("\n- 項目\n", text)
+            self.deliver(rules)
+            self.assert_action(self.cli("build", "--scope", scope, "--build-id", rules["build_id"]),
+                               scope, "done")
+        self.assertEqual(source.read_bytes(), prepared_spec)
+        self.assertEqual(inbound.read_bytes(), prepared_link)
+        self.assertEqual(excluded.read_bytes(), original_excluded)
+        for scope, result in self.cli("check-toc")["scopes"].items():
+            self.assertEqual(result["status"], "up_to_date", scope)
+
+    def test_check_toc_rejects_targets_without_a_key_without_writing(self):
+        before = self.snapshot()
+        result = self.cli("check-toc", "--paths", SPEC, status=1)
+        self.assertTrue(result["errors"])
+        self.assertIn("--key", result["errors"][0])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_check_toc_rejects_unreadable_source_and_corrupt_index_without_writing(self):
+        self.cli("backend", "--backend", "toc")
+        build = self.assert_action(self.cli("build", "--scope", "specs"), "specs",
+                                   "invoke_toc_updater")
+        self.deliver(build)
+        self.cli("build", "--scope", "specs", "--build-id", build["build_id"])
+        source = self.root / SPEC
+        original = source.read_bytes()
+        source.write_bytes(b"\xff")
+        before = self.snapshot()
+        error = self.cli("check-toc", "--scope", "specs", status=1)["scopes"]["specs"]
+        self.assertNotIn("status", error)
+        self.assertTrue(any(SPEC in message for message in error["errors"]), error)
+        self.assertEqual(self.snapshot(), before)
+
+        source.write_bytes(original)
+        toc_path = ".doc-link/tocs/specs.json"
+        self.write(toc_path, "{")
+        before = self.snapshot()
+        error = self.cli("check-toc", "--scope", "specs", status=1)["scopes"]["specs"]
+        self.assertNotIn("status", error)
+        self.assertTrue(any(toc_path in message for message in error["errors"]), error)
+        self.assertEqual(self.snapshot(), before)
+
     def test_embedding_updates_existing_anchors_and_links_in_other_documents(self):
         source = self.write(ADDED, "# Example\n\n[Same](#example)\n")
         inbound = self.write(

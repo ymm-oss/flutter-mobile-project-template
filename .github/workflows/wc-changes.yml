@@ -92,6 +92,7 @@ jobs:
               - ".claude/agents/**"
               - ".claude/skills"
               - ".codex/agents/**"
+              - "dprint.jsonc"
               - "mise.toml"
               - "mise.lock"
               - ".github/workflows/wc-test-doc-tools.yml"
