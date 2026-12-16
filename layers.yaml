@@ -70,6 +70,7 @@ layers:
       - domain_model
       - design_theme
       - design_ui
+      - design_domain_ui
       - debug_interface
       - app_gen
   - id: composition_root
@@ -173,6 +174,16 @@ layers:
       - design_ui
 
   # packages
+  - id: design_domain_ui
+    match:
+      - "package:internal_design_domain_ui/"
+    group: design
+    kind: optional
+    label: design_domain_ui (optional)
+    allow:
+      - design_ui
+      - design_theme
+      - domain_model
   - id: design_ui
     match:
       - "package:internal_design_ui/"

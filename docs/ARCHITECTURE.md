@@ -22,6 +22,7 @@
     ├── api # (optional)
     │   └── <api_name>
     ├── mock_server # (optional)
+    ├── design_domain_ui # (optional)
     ├── design_ui
     ├── debug
     ├── design_theme
@@ -71,6 +72,9 @@ flowchart TD
 
   %% Design Layer
   subgraph "Design Layer"
+    design_domain_ui["design_domain_ui (optional)"]
+    class design_domain_ui optional
+
     design_ui[design_ui]
     class design_ui package
 
@@ -128,6 +132,7 @@ flowchart TD
   presentation --> domain_model
   presentation --> design_theme
   presentation --> design_ui
+  presentation --> design_domain_ui
 
   composition_root --> infrastructure
   composition_root --> application
@@ -135,6 +140,10 @@ flowchart TD
 
   debug_impl --> debug
   debug_impl --> presentation
+
+  design_domain_ui --> design_ui
+  design_domain_ui --> design_theme
+  design_domain_ui --> domain_model
 
   design_ui --> design_theme
 
@@ -442,3 +451,4 @@ abstract class ThemeSettingRepository {
 
 - `design_theme`: カラーパレット、タイポグラフィ、スペーシングなどのテーマ定義
 - `design_ui`: 再利用可能な UI コンポーネントの提供
+- `design_domain_ui`: ドメイン固有の UI コンポーネント（オプション）

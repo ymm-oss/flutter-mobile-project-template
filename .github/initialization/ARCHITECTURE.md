@@ -30,7 +30,7 @@ labels:
   - 必要に応じて、プロジェクト固有の構造やルールを追加・修正する。
 - [ ] **ディレクトリ構造の定義**:
   - `apps` フォルダ内の具体的な構成（例: `app`, `catalog`）を決定する。
-  - `packages` フォルダ内の具体的な構成（例: `design_ui`, `design_theme`, `application`, `infrastructure`, `domain_model`, `domain_logic`）と、それぞれの責務を明確にする。
+  - `packages` フォルダ内の具体的な構成（例: `design_domain_ui`, `design_ui`, `design_theme`, `application`, `infrastructure`, `domain_model`, `domain_logic`）と、それぞれの責務を明確にする。
   - その他、プロジェクトに必要なディレクトリ構造があれば定義する。
 - [ ] **レイヤー・パッケージ構造の定義**:
   - 各レイヤー（Presentation, CompositionRoot, Design, Application, Infrastructure, Domain）の具体的な責務範囲を明確にする。
