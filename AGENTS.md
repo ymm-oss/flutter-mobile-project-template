@@ -27,6 +27,7 @@
   - 成功したタスクの出力はログに残っている。実行し直さずに、`mise tasks log <タスク>` で読む。`<タスク>` には `check` ではなく、`[format] passed` のような行の `[ ]` の中の名前を渡す。
   - テストは失敗したものしか出力しないので、成功したテストはログにも残らない。成功したテストも見るときは、`MISE_TASK_OUTPUT=interleave mise run <タスク>` で実行し直す。
 - `debug`、`internal_mock_server`、`embedMockServer` への参照を変えたときは、`mise run check:debug_tree_shaking` も通ることを確かめる。リリースビルドを作るため時間がかかり、`check` には含めていない。
+- `layers.yaml`、`tools/layer_lint`、または Flutter / Dart SDK を変えたときは、`mise run check:layer_lint` も通ることを確かめる。一時ファイルを作成してプラグインの実動作とレイヤー図の一致を検証するため、`check` には含めていない。
 
 ## 生成されたファイル
 
@@ -36,15 +37,17 @@
   - `apps/catalog` の `@UseCase`（追加、削除、名前の変更）
   - i18n の定義（`*.i18n.json`）
   - `pubspec.yaml` の `flutter.assets` に載っている画像などのファイル（追加、削除、名前の変更）
+  - `layers.yaml`（`docs/ARCHITECTURE.md` のレイヤー図を再生成する）
   - `openapi/<api_name>/openapi.yaml`（アプリに組み込むモックサーバーが読む）
 
 ## レイヤーと置き場所
 
-- ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。
-- `presentation` から `application` や `infrastructure` を直接 import しない。依存性の注入は `apps/app/lib/composition_root` で行う。
-- `debug` は `apps/app/lib/debug/debug_features_impl.dart` からだけ参照する。リリースビルドから外すため。
+- ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。依存性の注入は `apps/app/lib/composition_root` で行う。
 - `internal_mock_server` は `apps/app/lib/mock_server/embedded_mock_server.dart` から、生成した仕様書の定数（`embedded_mock_spec.g.dart`）は `apps/app/lib/mock_server/` からだけ参照する。組み込みを有効にしないビルドから外すため。定数は `check:debug_tree_shaking` で検出できない。
-- パッケージの依存や import を足す前に、[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図で依存方向を確かめる。
+- レイヤー間の依存方向は [`layers.yaml`](layers.yaml) で定義し、`tools/layer_lint` で `dart analyze` と CI のときに検査している。
+- `layer_import` のエラーは、コードの依存の向きを直して解消する。エラーを消すためだけに `layers.yaml` を変えたり、コードを別のレイヤーへ移したりしない。
+- 依存の向きを変える必要があるときは、`layers.yaml` の変更案を人に示し、合意してから変える。パッケージを足すときの `allow` も同じ。人が決めたアーキテクチャの変更に合わせて書き換えるのはよい。
+- パッケージを足したら、`layers.yaml` の `layers` に登録する。[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図は `layers.yaml` から生成するので、直接直さない。
 
 ## 公式スキルとの関係
 

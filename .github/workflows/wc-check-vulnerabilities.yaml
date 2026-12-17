@@ -25,6 +25,7 @@ jobs:
           path: base
           sparse-checkout: |
             pubspec.lock
+            tools/layer_lint/pubspec.lock
             bun.lock
             tools/launcher_icons/pubspec.lock
             osv-scanner.toml
@@ -52,7 +53,10 @@ jobs:
           scan() {
             status=0
             args=(-L "$1/pubspec.lock" -L "$1/bun.lock")
-            # osv-scanner は -L のファイルがないと止まるため、ベースにまだないファイルは渡さない。
+            # osv-scanner は -L のファイルがないと止まるため、ベースにまだないファイルや外したパッケージのファイルは渡さない。
+            if [ -f "$1/tools/layer_lint/pubspec.lock" ]; then
+              args+=(-L "$1/tools/layer_lint/pubspec.lock")
+            fi
             if [ -f "$1/tools/launcher_icons/pubspec.lock" ]; then
               args+=(-L "$1/tools/launcher_icons/pubspec.lock")
             fi
