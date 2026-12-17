@@ -22,7 +22,7 @@ fi
 number="$1"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-pr=$(gh pr view "$number" --json number,title,body,state,url,author,baseRefName,headRefOid,closingIssuesReferences,files,reviews)
+pr=$(gh pr view "$number" --json number,title,body,state,url,author,isCrossRepository,baseRefName,headRefOid,closingIssuesReferences,files,reviews)
 
 issues=$(
   jq -r '.closingIssuesReferences[].url' <<<"$pr" |
