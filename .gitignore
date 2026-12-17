@@ -25,3 +25,9 @@ node_modules
 
 # Git worktrees that Claude Code creates for parallel sessions
 .claude/worktrees/
+
+# Official skills that `mise skills sync` links (see [skills] in mise.toml), and its record of them.
+# mise lists them in .git/info/exclude, but not in a linked git worktree.
+/.agents/skills/.mise-skills.json
+/.agents/skills/dart-*
+/.agents/skills/flutter-*

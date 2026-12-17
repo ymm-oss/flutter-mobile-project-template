@@ -64,10 +64,10 @@ mise bs
 ```
 
 上記のコマンドを実行すると、mise, bun, melos の依存関係がインストールされ、プロジェクトの初期セットアップが行われます。
-コミット時に実行されるフック（husky）も、このコマンドで有効になります。
+コミット時に実行されるフック（husky）も、このコマンドで有効になります。公式の Dart / Flutter の AI スキルも、`.agents/skills/` に symlink されます。
 
 `git worktree` で作業ツリーを追加したときは、その作業ツリーでも `mise bs` を実行してください。
-実行しないと、その作業ツリーではコミット時のフックが動きません。
+実行しないと、その作業ツリーではコミット時のフックが動かず、公式の AI スキルも使えません。
 
 ### アプリの実行
 
@@ -96,7 +96,7 @@ Cursor、GitHub Copilot、Claude Code で共有するスキルは `.agents/skill
 scripts/sync-ai-skills.sh
 ```
 
-公式の Dart / Flutter スキルも `.agents/skills/` に含まれているため、clone 後に追加の作業はいりません。更新するときは `dart run skills@1.0.4 get` で差分を確認し、`.agents/skills/` と `.config/dart_skills/` の差分をプルリクエストにします。手順は [AI スキルの配置] を参照してください。
+公式の Dart / Flutter スキルは `mise.toml` の `[skills]` で版を固定しています。`mise bs` が `.agents/skills/` に symlink を作るため、リポジトリにはコミットしていません。更新するときは `mise skills upgrade --dry-run` で確認し、`mise skills upgrade` で更新した `mise.lock` をプルリクエストにします。手順は [AI スキルの配置] を参照してください。
 
 AI が常に守る規約は、ルートの [AGENTS.md] に書いています。公式スキルとこのリポジトリの決まりが異なる場合は、[AGENTS.md] と [アーキテクチャ] を優先してください。
 
