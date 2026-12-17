@@ -5,9 +5,9 @@ DES-011 §7.2〜§7.4、REQ-006 FR-025・AC-044 を実装する。入口 script 
 
 ## 検索（DES-011 §7.2）
 
-検索の文は、検索のタスクをそのまま渡す。モードは `all`（Embedding・語彙・全文一致の併用）である。`rerank` は使わない
-（rerank の失敗は[doc-db]の内部で順序の保持に縮退し、失敗として届かないため）。上位の件数 `TOP_N` は TBD である
-（定数。実測で決める。暫定値）。検索の失敗は `docdb_contract.classify_tool_error` で分類する。
+検索の文は、検索のタスクをそのまま渡す。モードは `rerank` である。[doc-db]でリランクに失敗した場合は、元の順序で
+返された結果を使う。上位の件数 `TOP_N` は暫定値であり、実測で決める。検索の失敗は
+`docdb_contract.classify_tool_error` で分類する。
 
 ## 対応づけ（DES-011 §7.3）
 
@@ -37,7 +37,7 @@ from . import docdb_identity
 from . import docdb_sync
 from .markdown_reader import find_dlid_at_end
 
-MODE = "all"
+MODE = "rerank"
 #: 検索の上位の件数。TBD: 実測で決める値の暫定
 TOP_N = 20
 

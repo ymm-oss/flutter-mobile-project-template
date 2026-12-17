@@ -713,8 +713,11 @@ class GatewayTest(unittest.TestCase):
             self.assertEqual(self.snapshot(), after_adr)
             self.assertEqual(len(fake.requests_for("sync_documents")), 5)
             self.assertEqual(
-                [(args["key"], args["query"]) for args in fake.requests_for("query")],
-                [(spec_sync["key"], "仕様と判断を検索"), (rule_sync["key"], "仕様と判断を検索")],
+                [(args["key"], args["query"], args["mode"]) for args in fake.requests_for("query")],
+                [
+                    (spec_sync["key"], "仕様と判断を検索", "rerank"),
+                    (rule_sync["key"], "仕様と判断を検索", "rerank"),
+                ],
             )
 
     def test_stale_move_add_delete_and_rebuild_from_returned_target(self):
