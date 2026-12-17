@@ -19,7 +19,10 @@
   ],
   "ignorePaths": [
     // 自動生成ファイル
-    "*.*.dart",
+    "*.g.dart",
+    "*.freezed.dart",
+    "*.gen.dart",
+    "*.g.theme.dart",
     // ラベル定義（カラーコードで警告が出るため）
     ".github/labels.yml",
     // dart run skills@ が管理する公式スキル

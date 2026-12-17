@@ -39,7 +39,7 @@
     // ...他のチェック対象ファイル
   ],
   "ignorePaths": [
-    "*.*.dart"
+    "*.g.dart"
     // ...他のチェック対象外ファイル
   ],
   "ignoreRegExpList": [

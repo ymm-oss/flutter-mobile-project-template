@@ -1,5 +1,4 @@
-import 'package:catalog/use_case/material_components/selection/radio.dart';
-import 'package:flutter/material.dart';
+import 'package:catalog/use_case/material_components/selection/radio.stories.dart';
 
 import '../test_app.dart';
 
@@ -8,7 +7,7 @@ void main() {
     componentName: 'Radio',
     testScenarios: [
       const TestScenario(
-        child: Builder(builder: radio),
+        child: RadioPreview(),
       ),
     ],
   );

@@ -1,5 +1,4 @@
-import 'package:catalog/use_case/material_components/actions/segmented_button.dart';
-import 'package:flutter/material.dart';
+import 'package:catalog/use_case/material_components/actions/segmented_button.stories.dart';
 
 import '../test_app.dart';
 
@@ -8,7 +7,7 @@ void main() {
     componentName: 'SegmentedButton',
     testScenarios: [
       const TestScenario(
-        child: Builder(builder: segmentedButton),
+        child: SegmentedButtonPreview(),
       ),
     ],
   );
