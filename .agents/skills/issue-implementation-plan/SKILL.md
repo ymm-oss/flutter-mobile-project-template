@@ -18,11 +18,13 @@ Issue の要件と類似実装・設計ドキュメントから、変更対象�
 Issue 番号があれば取得し、なければ渡された要件を使う。
 
 ```shell
-gh issue view <番号> --json title,body,comments,state
+gh issue view <番号> --json title,body,comments,state,blockedBy,closedByPullRequestsReferences
 ```
 
+- `Unknown JSON field` で失敗した場合は、その項目を外して取得し直す（`blockedBy` は gh 2.94.0 以上で使える）。
 - 本文とコメントの合意から目的・完了条件・対象外を整理する。完了条件の記載がなければ、目的や提案から導いたと明記する。
-- 前提となる別 Issue がある場合は、その状態も確認する。
+- 前提となる別 Issue（`blockedBy` と、本文やコメントに書かれたもの）がある場合は、その状態も確認する。
+- この Issue を close する PR がある場合は、`gh pr view <URL> --json state,isDraft` で状態を確認し、対応中なら計画を書く前に伝える。
 - 現状のコードや設定と照らし、クローズ済み、すでに解消済み、または方向性を大きく左右する未決事項・前提の食い違いがある場合は、計画の形式を使わず事実と確認したいことだけを返して止まる。
 
 ## 2. 類似実装と変更対象を調べる
