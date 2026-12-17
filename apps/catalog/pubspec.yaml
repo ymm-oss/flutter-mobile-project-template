@@ -10,7 +10,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  alchemist: ^0.14.1
+  alchemist: ^0.15.0
   flutter:
     sdk: flutter
   flutter_test:
@@ -19,6 +19,7 @@ dependencies:
     path: ../../packages/design_theme
   internal_design_ui:
     path: ../../packages/design_ui
+  material_ui: ^1.13.0
   # beta の間も破壊的変更が入るため、v4 の正式版までは固定する
   widgetbook: 4.0.0-beta.16
 

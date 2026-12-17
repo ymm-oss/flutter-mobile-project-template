@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:utils_pagination/model.dart';
 import 'package:utils_pagination/provider.dart';
 import 'package:utils_pagination/src/exception/paging_exception.dart';
 import 'package:utils_pagination/src/extension/async_value.dart';
-
 import 'package:visibility_detector/visibility_detector.dart';
 
 class CommonPagingView<

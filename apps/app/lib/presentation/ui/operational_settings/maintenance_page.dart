@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_app/presentation/providers/maintenance_policy_notifier_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:internal_design_ui/i18n.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MaintenancePage extends ConsumerWidget {
   const new({super.key});

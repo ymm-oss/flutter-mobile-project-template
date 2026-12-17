@@ -55,9 +55,10 @@ melos:
         hooks_riverpod: ^3.4.3
         intl: ^0.20.3
         json_annotation: ^4.12.0
+        material_ui: ^1.13.0
         riverpod_annotation: ^4.0.7
         simple_logger: ^1.10.2
-        go_router: ^17.5.0
+        go_router: ^18.2.0
         package_info_plus: ^10.2.2
         path: ^1.9.1
         shared_preferences: ^2.5.6

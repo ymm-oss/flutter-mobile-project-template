@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A widget that listens to the lifecycle of the app.
 /// Surround the widget you want to listen to with [CustomAppLifecycleListener].
