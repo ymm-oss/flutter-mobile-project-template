@@ -1,19 +1,24 @@
 {
-  "applied_hash": "5e713fe134806609c916e58e5fd5008d09a53fda2cc711d60591aeab677a3572",
-  "content_hash": "5e713fe134806609c916e58e5fd5008d09a53fda2cc711d60591aeab677a3572",
+  "applied_hash": "91b95660b6910e5979a573ca75ab6f19af667dff53ef799de50c60d6e518f4e0",
+  "content_hash": "91b95660b6910e5979a573ca75ab6f19af667dff53ef799de50c60d6e518f4e0",
   "doc_link_id": "dl-wkckzn",
   "keywords": [
-    "Flutter",
-    "依存方向",
-    "レイヤー",
+    "Clean Architecture",
     "Composition Root",
-    "ドメイン"
+    "レイヤー間依存",
+    "依存性注入",
+    "layers.yaml",
+    "layer_lint",
+    "domain_logic",
+    "DomainException",
+    "Riverpod",
+    "モックサーバー"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/ARCHITECTURE.md",
-  "purpose": "アプリ構造と依存方向の把握",
+  "purpose": "Flutter テンプレートのディレクトリ構成、各レイヤーの責務と依存方向を示し、実装の置き場所と依存性の注入方法を判断できるようにする。",
   "references": [],
   "sections": [
     {
@@ -29,22 +34,40 @@
       "section_id": "dl-ff4jw3"
     },
     {
-      "content_hash": "27db85198fe652fe9414b5cb41e052546d4416e3bf56766e4b6a34a28fe933ba",
-      "heading": "レイヤー間の責務と実装パターン",
-      "position": 11,
-      "section_id": "dl-1vkjcm"
-    },
-    {
       "content_hash": "3660fc324397762a4cbff72645e641f32d9929173967337396f96b9836d57615",
       "heading": "エラーハンドリングの方針",
       "position": 10,
       "section_id": "dl-f2bchg"
     },
     {
-      "content_hash": "5a812e7ff4b1226e827f4bfe8b73eb546f12b4878af857f7144ea7a82d424466",
+      "content_hash": "492dfc4ac2d4c291858828fa70a13c8ee0fb197b6838d63f9df6590651ebb555",
+      "heading": "レイヤー間の責務と実装パターン",
+      "position": 11,
+      "section_id": "dl-1vkjcm"
+    },
+    {
+      "content_hash": "5d5635c20835e183e70e43b6a5a30324a4cac3d749d6674d26beaabd17e260a8",
       "heading": "レイヤー・パッケージ構造",
       "position": 2,
       "section_id": "dl-x88gm0"
+    },
+    {
+      "content_hash": "6178f875bf0fa5dccb43e58bb45b62e2000c56fec8594c99e83c56d55b8e92fd",
+      "heading": "アーキテクチャ",
+      "position": 0,
+      "section_id": "dl-z36ztw"
+    },
+    {
+      "content_hash": "6578146fef13e069d970b91cb5e6c9a1fd401ad52068f02d837c95565e2040d2",
+      "heading": "実装コンポーネント図",
+      "position": 9,
+      "section_id": "dl-8k8bvv"
+    },
+    {
+      "content_hash": "6701514c273589695759603ffb8a9a898dcf864203c12aaab6b7a8a547fb436c",
+      "heading": "Presentation Layer",
+      "position": 12,
+      "section_id": "dl-pcvk7x"
     },
     {
       "content_hash": "68e194806dfdb2e1a7ccf198539d51078e5cac74022e76ab02d74a9b8626e2bc",
@@ -59,7 +82,7 @@
       "section_id": "dl-49xzs2"
     },
     {
-      "content_hash": "96636216f2be42287925a36300ae4ec203f683fd6fe5c2ffc749697bfcb03dbf",
+      "content_hash": "a7dc41523723e3c9072dd39d7f241cdc67251cfb561b255ad982ce3fb7662715",
       "heading": "アーキテクチャの詳細",
       "position": 3,
       "section_id": "dl-9jdt7z"
@@ -71,34 +94,16 @@
       "section_id": "dl-1jf72r"
     },
     {
-      "content_hash": "c01cfc3a9911a344d32d2e348b7c52e10a1f3a75db5a7f21b2a99bd7f6a86ef0",
-      "heading": "アーキテクチャ",
-      "position": 0,
-      "section_id": "dl-z36ztw"
-    },
-    {
       "content_hash": "cb117535c0dfddd5a90a834549f166d66b526149d05aa392adb4439a9aa05546",
       "heading": "設計思想",
       "position": 4,
       "section_id": "dl-bx6gq1"
     },
     {
-      "content_hash": "d40512b37f2dbef2eaab5d4a177c82572473b228f2e9a7a85357c4bce8c040cc",
-      "heading": "実装コンポーネント図",
-      "position": 9,
-      "section_id": "dl-8k8bvv"
-    },
-    {
       "content_hash": "ddc1ac8942b667332da81a379707340da820c4790bef96fa6feda2c5700f20d2",
       "heading": "Infrastructure Layer",
       "position": 14,
       "section_id": "dl-3v2cgm"
-    },
-    {
-      "content_hash": "df558f17e7605c7df5a9e7c6af70390b660ae184ecdc5182c068e0bde2371392",
-      "heading": "Presentation Layer",
-      "position": 12,
-      "section_id": "dl-pcvk7x"
     },
     {
       "content_hash": "ea10349eea8ba5f6db95e73d766d00ae71cb40438ad9751c21d2a0893dd9f6cb",
@@ -120,14 +125,19 @@
     }
   ],
   "summary": [
-    "ディレクトリ構成",
-    "レイヤーの境界",
-    "依存方向",
-    "Composition Root",
-    "例外処理"
+    "apps、packages、任意の OpenAPI 関連ディレクトリの構成を示す。",
+    "layers.yaml からレイヤー図を生成し、tools/layer_lint が dart analyze と CI で依存方向を検査する。",
+    "Clean Architecture と Composition Root を組み合わせ、データソース、リポジトリ、ユースケースの依存性注入を集約する。",
+    "各レイヤーの責務を、テーマ設定の UI、ユースケース、永続化、ドメインモデルの実装例で示す。",
+    "単純な CRUD では Composition Root の Provider からリポジトリを取得でき、複雑な処理ではユースケースを使う。",
+    "Infrastructure では Exception を DomainException に変換し、Application では DomainException を適切なデータに変換する基本方針を示す。",
+    "リリースビルドから Debug を、組み込み無効時のビルドからモックサーバーを除外できるよう、参照元を限定する。"
   ],
   "tasks": [
-    "アプリ構造と依存方向の把握"
+    "機能追加時にコードの配置先と import の依存方向を判断する",
+    "Composition Root で Provider、リポジトリ、ユースケースを組み立てる",
+    "レイヤー構成を変更し、依存方向の図と検査を更新する",
+    "エラー変換やデバッグ・モックサーバーの参照箇所を見直す"
   ],
   "title": "アーキテクチャ"
 }

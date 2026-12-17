@@ -1,43 +1,51 @@
 {
-  "applied_hash": "70c480d447b4254e62a3c5c6a5363cf96bd083fcc6277452d77a4f3c6c41f943",
-  "content_hash": "70c480d447b4254e62a3c5c6a5363cf96bd083fcc6277452d77a4f3c6c41f943",
+  "applied_hash": "fbb4985eb81f8f33281b1a45a11c99221d8a769de5fc5aae04f47d8f81c74056",
+  "content_hash": "fbb4985eb81f8f33281b1a45a11c99221d8a769de5fc5aae04f47d8f81c74056",
   "doc_link_id": "dl-79gra9",
   "keywords": [
-    "Flutter",
-    "SDK",
-    "バージョン",
-    "アップグレード",
-    "mise"
+    "Flutter SDK",
+    "Dart SDK",
+    "mise.lock",
+    "Melos bootstrap",
+    "yumemi_lints",
+    "analysis_options.yaml",
+    "layer_lint",
+    "riverpod_lint",
+    "analysis_server_plugin",
+    "実機確認"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/UPGRADE_FLUTTER.md",
-  "purpose": "Flutter SDK の更新",
+  "purpose": "Flutter SDK を更新するときに、mise、Dart SDK 制約、解析プラグイン、lint 設定を揃え、iOS と Android での動作を確認する手順を示す。",
   "references": [],
   "sections": [
+    {
+      "content_hash": "09c62b1188c192befc6219fbf97938f2275543ee03ba6dcc0e8b2bbce011a73a",
+      "heading": "手順",
+      "position": 0,
+      "section_id": "dl-5vvgky"
+    },
     {
       "content_hash": "73ae6c13f878bc4289fa6ad61f85a638eab5537eb410a59f1474545fa91c85e2",
       "heading": "注意ポイント",
       "position": 1,
       "section_id": "dl-j6gqya"
-    },
-    {
-      "content_hash": "fc9bd846fc7949037bcbba9b360a6fa104aee0be471462f4834fd92c95f2d048",
-      "heading": "手順",
-      "position": 0,
-      "section_id": "dl-5vvgky"
     }
   ],
   "summary": [
-    "更新前の確認",
-    "Flutter SDK の更新手順",
-    "更新する設定",
-    "更新後の確認",
-    "更新時の注意点"
+    "mise でプロジェクトとグローバルの Flutter SDK を更新し、mise.toml と mise.lock をコミットする。VS Code を使う場合はウィンドウをリロードする。",
+    "ルートの pubspec.yaml の sdk と Melos bootstrap の sdk・flutter 制約を更新する。",
+    "tools/layer_lint の SDK 制約と固定した解析依存を確認し、riverpod_lint 側の制約も満たすバージョンに揃える。",
+    "mise run bootstrap でルートと tools/layer_lint の pubspec.lock を更新し、yumemi_lints の更新コマンドで対象の analysis_options.yaml を更新する。",
+    "mise run check:layer_lint で新 SDK での動作を確認し、未対応の場合にプラグインと CI の検査を一時的に外して戻す手順を示す。",
+    "iOS・Android の起動をシミュレータやエミュレータに加えて実機で確認し、移行ガイドに沿った非推奨箇所の修正やネイティブ側の依存更新の要否を確認する。"
   ],
   "tasks": [
-    "Flutter のバージョンを更新する"
+    "mise で管理する Flutter SDK とワークスペースの SDK 制約を更新する",
+    "SDK 更新後の analyzer プラグイン互換性や CI の diff-gen 失敗を調べる",
+    "SDK 更新後に iOS・Android の起動とネイティブ依存の互換性を確認する"
   ],
-  "title": "Flutter SDK の更新"
+  "title": "Flutter SDK のアップグレード手順"
 }
