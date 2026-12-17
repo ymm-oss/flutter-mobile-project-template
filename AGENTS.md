@@ -6,7 +6,7 @@
 ## 環境
 
 - Flutter SDK は mise で管理している。
-- clone や worktree を新しく作ったら `mise bs` を実行する。実行しないと依存が入らず、コミット時のフック（husky）も動かない。
+- clone や worktree を新しく作ったら `mise bs` を実行する。実行しないと依存と公式スキルが入らず、コミット時のフック（husky）も動かない。
 - 複数のパッケージを Melos でまとめて管理している。
   - 共通の依存（ルートの `pubspec.yaml` の `melos.command.bootstrap`）のバージョンは、ルートだけで変える。
   - 共通の依存をパッケージに足すときは、そのパッケージの `pubspec.yaml` にもルートと同じバージョンで書く。ルートに書いただけでは、パッケージに入らない。
@@ -53,6 +53,7 @@
 
 - 公式の Dart / Flutter スキルとこのリポジトリの決まりが違うときは、このリポジトリの決まりを優先する。
 - 公式スキルは原則として書き換えない。
+- 公式スキル（`.agents/skills/` の `dart-*`、`flutter-*`）は `mise.toml` の `[skills]` で管理し、`mise bs` が symlink を作る。リンク先は直接編集せず、コミットもしない。追加と更新の手順は [docs/AI_SKILLS.md](docs/AI_SKILLS.md) を見る。
 
 ## コミットとブランチ
 
