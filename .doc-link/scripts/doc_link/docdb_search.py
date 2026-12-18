@@ -5,8 +5,8 @@ DES-011 §7.2〜§7.4、REQ-006 FR-025・AC-044 を実装する。入口 script 
 
 ## 検索（DES-011 §7.2）
 
-検索の文は、検索のタスクをそのまま渡す。モードは `rerank` である。[doc-db]でリランクに失敗した場合は、元の順序で
-返された結果を使う。上位の件数 `TOP_N` は暫定値であり、実測で決める。検索の失敗は
+検索の文は、検索のタスクをそのまま `rerank` モードで渡す。リランクに失敗して元の順序で返った場合は、
+検索を失敗とする。上位の件数 `TOP_N` は暫定値であり、実測で決める。検索の失敗は
 `docdb_contract.classify_tool_error` で分類する。
 
 ## 対応づけ（DES-011 §7.3）
@@ -15,10 +15,9 @@ DES-011 §7.2〜§7.4、REQ-006 FR-025・AC-044 を実装する。入口 script 
 
 1. 文書: `path` を、同期した一覧のパスと照合し、一致した[文書 ID]を文書とする。一致しない結果は、文書に含めず、
    `unmapped` の件数に数える
-2. セクション: `heading_path` の末尾の[DLID]（見出しの行の末尾の[セクション ID]）を取り出し、その[文書 ID]の
-   セクションエントリにあれば、該当セクションにする。無ければ、文書だけを返す。[doc-db]の分割は、コードブロックの
-   内側の `#` の行も見出しとして扱うので、`heading_path` は実際の見出しと食い違いうる。管理状態との照合が、食い違いを
-   文書だけの結果に落とす。見出しの無い先頭のチャンク（`heading_path` が空）は、文書だけの結果とする
+2. セクション: `heading_path` の末尾からコメント形式または旧形式の[セクション ID]を読み、その[文書 ID]の
+   セクションエントリにあれば、該当セクションにする。[doc-db]の分割と Markdown の見出し解析が
+   食い違うことがあるため、照合できなければ文書だけを返す。`heading_path` が空の場合も文書だけを返す
 3. 同じ文書の複数のチャンクは 1 件にまとめる。順位は、その文書の最上位のチャンクの順位（1 から）で、該当セクションは、
    順位の順に重複なく集める
 
@@ -35,9 +34,10 @@ from . import docdb_client
 from . import docdb_contract
 from . import docdb_identity
 from . import docdb_sync
-from .markdown_reader import find_dlid_at_end
+from .markdown_reader import find_heading_dlid
 
 MODE = "rerank"
+RERANK_FAILURE_WARNING = "rerank failed, kept merged order:"
 #: 検索の上位の件数。TBD: 実測で決める値の暫定
 TOP_N = 20
 
@@ -130,7 +130,7 @@ def map_results(
         chunks[doc_id] += 1
         heading_path = hit.get("heading_path")
         if isinstance(heading_path, str):
-            section_id = find_dlid_at_end(heading_path)
+            section_id = find_heading_dlid(heading_path.strip())
             if (
                 section_id is not None
                 and section_id in sections.get(doc_id, {})
@@ -199,6 +199,11 @@ def search(
             stop=False, errors=[f"doc-db の検索が失敗した（{exc.detail}）"]
         ) from exc
     try:
+        warnings = response.get("warnings", []) if isinstance(response, dict) else []
+        if not isinstance(warnings, list) or not all(isinstance(item, str) for item in warnings):
+            raise ValueError("doc-db の検索の応答の warnings が文字列の配列でない")
+        if any(item.startswith(RERANK_FAILURE_WARNING) for item in warnings):
+            raise ValueError("doc-db のリランクが失敗したため、検索結果を返さなかった")
         return map_results(response, path_to_doc, paths, sections)
     except ValueError as exc:
         raise DocdbSearchError(stop=False, errors=[str(exc)]) from exc

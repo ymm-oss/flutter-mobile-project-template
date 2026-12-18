@@ -288,10 +288,9 @@ class GatewayTest(unittest.TestCase):
         build = self.assert_action(initial, "specs", "invoke_toc_updater")
         text = source.read_text(encoding="utf-8")
         self.assertIn("\n- 項目\n", text)
-        section_id = next(line for line in text.splitlines() if line.startswith("# ")).split()[-1]
-        self.assertRegex(section_id, r"^dl-[0-9a-hjkmnp-tv-z]{6}$")
+        self.assertRegex(text, r"(?m)^# 追加の仕様 <!-- dl-[0-9a-hjkmnp-tv-z]{6} -->$")
         self.assertEqual(inbound.read_text(encoding="utf-8"),
-                         f"*   [参照]({ADDED}#追加の仕様-{section_id})\n")
+                         f"*   [参照]({ADDED}#追加の仕様)\n")
         self.assertEqual(rule.read_text(encoding="utf-8"), raw_rule)
         self.assertEqual(excluded.read_bytes(), original_excluded)
         prepared_spec = source.read_bytes()
@@ -347,33 +346,53 @@ class GatewayTest(unittest.TestCase):
         self.assertTrue(any(toc_path in message for message in error["errors"]), error)
         self.assertEqual(self.snapshot(), before)
 
-    def test_embedding_updates_existing_anchors_and_links_in_other_documents(self):
-        source = self.write(ADDED, "# Example\n\n[Same](#example)\n")
+    def test_reissue_updates_inbound_links_even_when_the_old_anchor_still_exists(self):
+        old_anchor = f"example-{dlid(2).lower()}"
+        source = self.write(
+            ADDED, f"# Example {dlid(2)}\n\n[Same](#{old_anchor})\n\n## Example\n",
+        )
         inbound = self.write(
             "README.md",
-            f"[Inline]({ADDED}#example)\n\n[Reference][target]\n\n"
+            f"[Inline]({ADDED}?view=1#{old_anchor})\n\n[Reference][target]\n\n"
             f'[target]: <{ADDED}#example> "title"\n\n'
-            f"`[Code]({ADDED}#example)`\n\n[External](https://example.invalid/#example)\n",
+            f"`[Code]({ADDED}#{old_anchor})`\n\n[External](https://example.invalid/#example)\n",
         )
-        self.cli("embed-dlid", "--key", "changed", "--paths", ADDED)
+        self.cli(
+            "embed-dlid", "--key", "changed", "--paths", ADDED, SPEC,
+            "--origin", dlid(2), SPEC, "section", "5",
+        )
         text = source.read_text(encoding="utf-8")
-        section_id = next(line for line in text.splitlines() if line.startswith("# ")).split()[-1]
-        anchor = f"example-{section_id}"
-        self.assertIn(f"[Same](#{anchor})", text)
+        self.assertIn("[Same](#example)", text)
         updated = inbound.read_text(encoding="utf-8")
-        self.assertIn(f"[Inline]({ADDED}#{anchor})", updated)
-        self.assertIn(f'[target]: <{ADDED}#{anchor}> "title"', updated)
-        self.assertIn(f"`[Code]({ADDED}#example)`", updated)
+        self.assertIn(f"[Inline]({ADDED}?view=1#example)", updated)
+        self.assertIn(f'[target]: <{ADDED}#example-1> "title"', updated)
+        self.assertIn(f"`[Code]({ADDED}#{old_anchor})`", updated)
         self.assertIn("[External](https://example.invalid/#example)", updated)
         self.cli("embed-dlid", "--key", "changed", "--paths", ADDED)
         self.assertEqual(inbound.read_text(encoding="utf-8"), updated)
 
     def test_unrewritable_anchor_stops_embedding_before_writing(self):
-        source = self.write(ADDED, "# Example\n")
-        inbound = self.write("README.md", f"[Link]({ADDED}#ex&#97;mple)\n")
+        source = self.write(ADDED, f"# Example {dlid(2)}\n")
+        inbound = self.write(
+            "README.md", f"[Link]({ADDED}#ex&#97;mple-{dlid(2).lower()})\n",
+        )
         originals = (source.read_bytes(), inbound.read_bytes())
-        result = self.cli("embed-dlid", "--key", "changed", "--paths", ADDED, status=4)
+        result = self.cli(
+            "embed-dlid", "--key", "changed", "--paths", ADDED, SPEC,
+            "--origin", dlid(2), SPEC, "section", "5", status=4,
+        )
         self.assertIn("安全に更新できない", result["scopes"]["changed"]["errors"][0])
+        self.assertEqual((source.read_bytes(), inbound.read_bytes()), originals)
+
+    def test_explicit_anchor_collision_blocks_legacy_reissue(self):
+        source = self.write(ADDED, f'<a id="example"></a>\n\n# Example {dlid(2)}\n')
+        inbound = self.write("README.md", f"[Link]({ADDED}#example-{dlid(2).lower()})\n")
+        originals = source.read_bytes(), inbound.read_bytes()
+        result = self.cli(
+            "embed-dlid", "--key", "changed", "--paths", ADDED, SPEC,
+            "--origin", dlid(2), SPEC, "section", "5", status=4,
+        )
+        self.assertIn("明示アンカーと競合", result["scopes"]["changed"]["errors"][0])
         self.assertEqual((source.read_bytes(), inbound.read_bytes()), originals)
 
     def test_build_only_excludes_unmanaged_documents_and_explicit_prepare_adds_ids(self):
@@ -438,6 +457,27 @@ class GatewayTest(unittest.TestCase):
         self.assertIn("dlid_format", result["errors"][0])
         self.assertEqual(source.read_bytes(), original)
 
+    def test_rerank_failure_discards_results_without_retrying_or_switching(self):
+        with FakeMcp() as fake:
+            self.connect(fake)
+            self.assert_action(self.cli("build", "--scope", "specs"), "specs", "done")
+            key = fake.requests_for("sync_documents")[-1]["key"]
+            fake.query_results[key] = [{"path": SPEC, "heading_path": f"Requirements {dlid(2)}"}]
+            fake.query_warnings[key] = ["rerank failed, kept merged order: service detail"]
+            response = self.query("--scope", "specs", status=1)["scopes"]["specs"]
+            self.assertIn("リランクが失敗", response["errors"][0])
+            self.assertNotIn("service detail", str(response))
+            self.assertNotIn("documents", response)
+            self.assertEqual(len(fake.requests_for("query")), 1)
+
+            fake.query_warnings[key] = ["rerank fell back to local: HTTP 500"]
+            successful = self.assert_action(self.query("--scope", "specs"), "specs", "docdb_result")
+            self.assertEqual([item["doc_link_id"] for item in successful["documents"]], [dlid(1)])
+
+            fake.query_warnings[key] = [None]
+            invalid = self.query("--scope", "specs", status=1)["scopes"]["specs"]
+            self.assertIn("warnings が文字列の配列でない", invalid["errors"][0])
+
     def test_short_ids_can_be_issued_indexed_checked_and_resolved_alongside_long_ids(self):
         source = self.write(ADDED, "# 追加の仕様\n")
         original_rule = (self.root / RULE).read_bytes()
@@ -449,13 +489,13 @@ class GatewayTest(unittest.TestCase):
             text = source.read_text(encoding="utf-8")
             _, doc_id, _, _, heading = text.splitlines()
             doc_id = doc_id.split(": ", 1)[1]
-            section_id = heading.split()[-1]
+            section_id = heading.removesuffix(" -->").rsplit("<!-- ", 1)[1]
             for value in (doc_id, section_id):
                 self.assertRegex(value, r"^dl-[0-9a-hjkmnp-tv-z]{6}$")
             self.assertEqual((self.root / RULE).read_bytes(), original_rule)
             results = self.cli("resolve-dlid", dlid(1), doc_id, section_id)["results"]
             self.assertEqual([item["path"] for item in results], [SPEC, ADDED, ADDED])
-            anchor = f"追加の仕様-{section_id}"
+            anchor = "追加の仕様"
             self.assertEqual(results[-1]["anchor"], anchor)
             sync = fake.requests_for("sync_documents")[-1]
             fake.query_results[sync["key"]] = [{"path": ADDED, "heading_path": heading[2:]}]

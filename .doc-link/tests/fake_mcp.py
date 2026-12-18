@@ -20,6 +20,7 @@ class FakeMcp:
         self.sync_errors = {}
         self.query_errors = {}
         self.query_results = {}
+        self.query_warnings = {}
         self.unavailable = False
 
     def requests_for(self, name):
@@ -70,7 +71,10 @@ class FakeMcp:
                 raise ToolError("KEY_NOT_FOUND")
             if key in self.query_errors:
                 raise ToolError(self.query_errors[key])
-            return {"results": self.query_results.get(key, [])}
+            response = {"results": self.query_results.get(key, [])}
+            if key in self.query_warnings:
+                response["warnings"] = self.query_warnings[key]
+            return response
         if name == "delete_series":
             del self.indexes[key][series]
             return {"key": key, "series": series}

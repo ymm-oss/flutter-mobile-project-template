@@ -1,113 +1,114 @@
 {
-  "applied_hash": "80ea6b83be3fc0b8b32c135b01f806fd238b9abc0c6f912fb485dca5b4f3911b",
-  "content_hash": "80ea6b83be3fc0b8b32c135b01f806fd238b9abc0c6f912fb485dca5b4f3911b",
+  "applied_hash": "30038c3a9baa7d81afecf06be1aab46d99dfb670e4064f6d694672d56f66897a",
+  "content_hash": "30038c3a9baa7d81afecf06be1aab46d99dfb670e4064f6d694672d56f66897a",
   "doc_link_id": "dl-467q09",
   "keywords": [
     "GitHub Actions",
+    "check-pr",
     "merge queue",
-    "check-pr.yaml",
     "wc-changes.yml",
     "status-check",
     "check-secrets",
     "diff-gen",
     "yumemi_lints",
-    "build_runner",
+    "キャッシュ",
     "mise audit"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/CI.md",
-  "purpose": "GitHub Actions のワークフロー全体と PR・merge queue で異なる検査を説明し、CI の保守や失敗原因の切り分けに必要な設定を示す。",
+  "purpose": "GitHub Actions のワークフロー全体像と、PR と merge queue で検査を使い分ける理由を説明し、CI の保守に必要な設定箇所を示す。",
   "references": [],
   "sections": [
     {
-      "content_hash": "0d2f2c7250b4eca92c3bc7f3d1ced1f56d8de8c0f004a31f6d6d5ba80692a447",
-      "heading": "check-secrets の範囲",
-      "position": 5,
-      "section_id": "dl-hzmmgc"
-    },
-    {
-      "content_hash": "14138b98af84de548105ccad8cc7787f49f8c88c1509cc4032d7b62fa5034c61",
-      "heading": "実行するジョブを決める条件",
-      "position": 2,
-      "section_id": "dl-nnsrwh"
-    },
-    {
-      "content_hash": "2ce907cef33a0404e361cc98105d836c83dbc254bb7f4cd3a399fb491296d404",
+      "content_hash": "26f7accb0d3d3406aa86fda005ed0ffb0fc3c1c1153eac9877186512ad0b80e6",
       "heading": "merge queue で実行しないジョブ",
       "position": 4,
       "section_id": "dl-0mdezz"
     },
     {
-      "content_hash": "34d58e78b0c729cfc4d575937e4dd9dc23f363eb465ac0d45c52319a7f2ac3b3",
-      "heading": "PR のコードを実行するジョブ",
-      "position": 10,
-      "section_id": "dl-3nv54v"
-    },
-    {
-      "content_hash": "666d331850b8315c346915753cb0c9a7112f694e9c0974f86608ecc149bde6f3",
-      "heading": "check-pr と merge queue の違い",
-      "position": 3,
-      "section_id": "dl-enx2vr"
-    },
-    {
-      "content_hash": "845ab964411c7e94ed2368667dc796dd4f81b18125279a26a2687e32030b640d",
-      "heading": "diff-gen の対象",
-      "position": 6,
-      "section_id": "dl-p661mc"
-    },
-    {
-      "content_hash": "891668fe5a9c00f2756745b17e42c69dae3616976ec37519fa6801aea52873ec",
-      "heading": "CI",
-      "position": 0,
-      "section_id": "dl-mqa1f3"
-    },
-    {
-      "content_hash": "8f63823a2b982ae75420f61b79a1aab97457918a5385396bc0ad73278cba88da",
+      "content_hash": "37830959d3e921495fe5c897d1dc115b4a466fc08e4424740541416b5b319b1b",
       "heading": "キャッシュ",
       "position": 9,
       "section_id": "dl-534tb4"
     },
     {
-      "content_hash": "988d133efd86558b39e06791ed58eb4240db0049782e131e35d12a88cb7b8156",
-      "heading": "ルートも melos のパッケージにする",
-      "position": 8,
-      "section_id": "dl-tygy32"
+      "content_hash": "3aaf52ff46c706cd14187beabd576e4cb11abf3827d53d740587dcccf5f46ece",
+      "heading": "PR のコードを実行するジョブ",
+      "position": 10,
+      "section_id": "dl-3nv54v"
     },
     {
-      "content_hash": "b0cd0d05ceb92956257d81f9477ac5a0b9e1d0447ad534853bb8586edf494e3e",
+      "content_hash": "7280b5097fb02dc42f87bdef0c53da307928a7e20d66f779b87f7cd57b5aa0bb",
+      "heading": "CI",
+      "position": 0,
+      "section_id": "dl-mqa1f3"
+    },
+    {
+      "content_hash": "7b64bf460567cade86431d6b0593ceb280494872c0e22b21e92230180e645d7d",
       "heading": "mise audit が調べられないツール",
       "position": 11,
       "section_id": "dl-5ehbnn"
     },
     {
-      "content_hash": "c0fb387a178faa23ff4941e72c27c89258f48ff4dd78dc2b82a465b7c56306b5",
+      "content_hash": "bf04d861ea04dc8f6c85ab4b7cb6a1925c24afe08a2ef303e381000bac9d8b25",
+      "heading": "diff-gen の対象",
+      "position": 6,
+      "section_id": "dl-p661mc"
+    },
+    {
+      "content_hash": "c01ad628f6903de9772fc91143e89664463f78e5fbdd4c2096d1117c5363a157",
+      "heading": "check-secrets の範囲",
+      "position": 5,
+      "section_id": "dl-hzmmgc"
+    },
+    {
+      "content_hash": "c0fd96210e03c6d5d1bd2368744d208bd6e97a6fb1dfa47205c99b4dbd9416f7",
+      "heading": "実行するジョブを決める条件",
+      "position": 2,
+      "section_id": "dl-nnsrwh"
+    },
+    {
+      "content_hash": "c801ef6898c55a10bc20c2d34522d2d030ac85d6c6d2e6c911ca49099274fbb0",
+      "heading": "ルートも melos のパッケージにする",
+      "position": 8,
+      "section_id": "dl-tygy32"
+    },
+    {
+      "content_hash": "f089a440c53012a82c3d36c0a4c128884fbefd12d9433847b4942d6274d6bd09",
       "heading": "ワークフロー",
       "position": 1,
       "section_id": "dl-1pm33a"
     },
     {
-      "content_hash": "c61f952ea6983a85da9a821d79f680c75548ba902d134976fab5243a0d87d323",
+      "content_hash": "f98c7a75506f9aab952095bfc6dad0925edefea38ee9f0b5b8e246a5f6fd45c4",
+      "heading": "check-pr と merge queue の違い",
+      "position": 3,
+      "section_id": "dl-enx2vr"
+    },
+    {
+      "content_hash": "feedb4a86bffd018584497182640894914288fb1e25424f6e7711702c4b470c8",
       "heading": "melos bootstrap と yumemi_lints",
       "position": 7,
       "section_id": "dl-3gy7pm"
     }
   ],
   "summary": [
-    "PR と merge queue の検査、キャッシュ作成、レビュアー割り当て、ラベル同期、脆弱性の Issue 化などの主要ワークフローを一覧化する。",
-    "wc-changes.yml の変更フィルタでジョブを選び、必須の status-check で結果を集約する。",
-    "PR と merge queue で実行するジョブの違いと、check-secrets がそれぞれ検査するコミット範囲を示す。",
-    "diff-gen の slang 生成範囲は PR では差分パッケージ、merge queue では全パッケージで、build_runner とレイヤー図は両方で生成する。",
-    "melos bootstrap、yumemi_lints の include 更新、ルートを Melos パッケージとして扱う設定の影響を説明する。",
-    "既定ブランチで作る mise、pub、build_runner のキャッシュを PR と merge queue が復元する仕組みと、キーの変更時に揃える設定を示す。",
-    "PR のコードを実行するジョブの権限・ランナー設定と、mise audit が未検査とするツールの扱いを説明する。"
+    "主要なワークフローの役割と、workflow_call で呼び出す wc- ワークフローの関係。",
+    "wc-changes.yml の変更フィルタによるジョブ選択、常時実行ジョブ、必須チェック status-check の集約条件。",
+    "check-pr と merge queue で実行するジョブの違いと、check-secrets が検査するコミット範囲。",
+    "diff-gen における slang の生成範囲の違いと、build_runner のワークスペース生成。",
+    "melos bootstrap 後の yumemi_lints 設定差分の検証と、useRootAsPackage が Melos コマンドに与える影響。",
+    "既定ブランチでの mise、pub、build_runner のキャッシュ作成と、PR・merge queue での復元。",
+    "PR のコードを実行するジョブのイベント、権限、ランナーの安全条件と、mise audit の検査対象。"
   ],
   "tasks": [
-    "CI ジョブや変更フィルタ、必須ステータスチェックを追加・変更する",
-    "PR と merge queue で検査結果や生成差分が異なる原因を調べる",
-    "CI のキャッシュや Melos のセットアップを変更する",
-    "PR コードを実行するジョブの権限やツールの脆弱性検査を見直す"
+    "CI ジョブの追加・変更時に、変更フィルタと status-check の依存関係を更新する。",
+    "PR と merge queue の検査結果や生成差分が異なる理由を調べる。",
+    "analysis_options.yaml や yumemi_lints の更新漏れを調べる。",
+    "CI のキャッシュキー、保存条件、復元先を変更する。",
+    "PR ジョブの権限・ランナー設定や、mise audit の検査対象をレビューする。"
   ],
   "title": "CI"
 }

@@ -11,8 +11,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".doc-link" / "scripts"))
 
 from doc_link import dlid_writer, embed_plan
-from doc_link.dlid import issue_dlid
-from doc_link.markdown_reader import find_dlid_at_end, is_dlid, read_document, strip_dlids
+from doc_link.dlid import find_duplicates, issue_dlid
+from doc_link.markdown_reader import (
+    find_dlid_at_end, find_heading_dlid, is_dlid, read_document, split_destination, strip_dlids,
+)
 
 
 class DlidFormatsTest(unittest.TestCase):
@@ -91,6 +93,28 @@ class DlidFormatsTest(unittest.TestCase):
             ["Example", "", "Another heading"],
         )
 
+    def test_heading_comments_and_legacy_ids_can_coexist(self):
+        source = (
+            "# 概要 <!-- dl-000001 --> ##\n"
+            "## 概要 <!-- DLID-000000000002 -->\n"
+            "## 旧形式 dl-000003\n"
+            "## `<!-- dl-000004 -->`\n"
+            "## <!-- dl-000005 --> 本文\n"
+        )
+        headings = read_document(source).headings
+        self.assertEqual(
+            [h.section_id for h in headings],
+            ["dl-000001", "DLID-000000000002", "dl-000003", None, None],
+        )
+        self.assertEqual([h.anchor for h in headings[:3]], ["概要", "概要-1", "旧形式-dl-000003"])
+        self.assertEqual(headings[0].text_without_id, "概要")
+        self.assertEqual(find_heading_dlid("題 > 概要 <!-- dl-000001 --> ##"), "dl-000001")
+        self.assertIsNone(find_heading_dlid("題 > `<!-- dl-000004 -->`"))
+
+    def test_query_is_split_before_decoding_the_path(self):
+        self.assertEqual(split_destination("a%3Fb.md?view=1#概要"), ("a?b.md", "概要"))
+        self.assertEqual(split_destination("?view=1#概要"), ("", "概要"))
+
     def test_edit_before_replace_is_preserved_and_other_documents_are_written(self):
         original = b"# Example\n"
         edited = original + b"\nNew text\n"
@@ -138,10 +162,16 @@ class DlidFormatsTest(unittest.TestCase):
     def test_batch_rolls_back_ids_when_inbound_link_cannot_be_written(self):
         target = self.root / "example.md"
         inbound = self.root / "README.md"
-        target.write_bytes(b"# Example\n")
-        inbound.write_bytes(b"[Example](example.md#example)\n")
+        original = self.root / "original.md"
+        duplicate = "# Example dl-000001\n"
+        target.write_text(duplicate, encoding="utf-8")
+        original.write_text(duplicate, encoding="utf-8")
+        inbound.write_bytes(b"[Example](example.md#example-dl-000001)\n")
         originals = (target.read_bytes(), inbound.read_bytes())
-        plan = embed_plan.build_plan(self.root, [target.name])
+        [report] = find_duplicates([(original.name, duplicate), (target.name, duplicate)])
+        plan = embed_plan.build_plan(
+            self.root, [original.name, target.name], origins={report.dlid: report.locations[0]},
+        )
         atomic_write = dlid_writer._atomic_write
 
         def fail_inbound(root, path, data, *, expected):

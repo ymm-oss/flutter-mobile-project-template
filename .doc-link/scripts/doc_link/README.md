@@ -32,6 +32,12 @@
 
 - [文書の参照用ハッシュを修正するコミット `46cebb15`](https://github.com/BlueEventHorizon/doc-link/commit/46cebb15)：`resolve-dlid` は要約生成時ではなく、索引構築を確定した時点のハッシュを返します。旧形式では確定 ToC の記録から一意に決まる場合だけ補完します。索引の保存形式やセクションの解決方法は変更しません。
 
+### 0.2.12 までの追加取り込み
+
+- [0.2.11 のリランク修正](https://github.com/BlueEventHorizon/doc-link/commit/b18f27245e)：検索はリランクを要求し、並べ替え前の結果しか得られなかった場合は失敗を返します。管理 CLI の汎用検索や ToC 検索は変更しません。
+- [0.2.12 の見出し形式変更](https://github.com/BlueEventHorizon/doc-link/compare/0.2.11...0.2.12)：新旧両形式を読み、新規付与・再発行は HTML コメント形式で書きます。付与と同じ操作でリンクを検査・更新するテンプレートの処理は残しています。
+- 既存文書の一度限りの変換には [0.2.12 の移行ツール](https://github.com/BlueEventHorizon/doc-link/tree/0.2.12/tools/migrations) を使用しました。Markdown と索引はテンプレート内で更新し、移行ツール自体は同梱していません。
+
 ## 1. 新旧の差分を調べる
 
 1. 更新前の状態を再現できるよう、専用の作業ブランチまたは worktree で作業します。新しい clone・worktree では `mise bs` を実行します。更新前に `mise run docs:test` を実行し、共有索引の鮮度と既存リンクの状態を記録します。更新前からある問題と取り込みによる回帰を分けます。

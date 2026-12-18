@@ -8,7 +8,7 @@ description: >-
 
 ## Contents
 * [1. Core Architecture & Process Lifecycle](#1-core-architecture--process-lifecycle)
-* [2. Streams, Diagnostics & Formatting](#2-streams-diagnostics--formatting)
+* [2. Output, Diagnostics & Formatting](#2-output-diagnostics--formatting)
 * [3. Project Configuration & Packaging](#3-project-configuration--packaging)
 * [4. Argument Parsing & Command Routing](#4-argument-parsing--command-routing)
 * [5. Native Async & Modern Stack Traces](#5-native-async--modern-stack-traces)
