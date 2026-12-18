@@ -24,8 +24,7 @@ markdown-it-py の解析結果を使い、独自の正規表現で判定しな�
 - 見出しは、引用ブロックやリストの中のものも、markdown-it-py が見出しとして解析したものはすべて見出しとする。
   セクションの範囲は、文書内の出現順で、その見出し以後の最初の「同じ階層以上（レベルの数字が同じか小さい）」の
   見出しの直前まで（なければ文書の末尾まで）とする
-- 見出しの[セクション ID]は、見出しのテキスト（ATX の閉じの `#` を除いたもの。setext は複数行の全体）を空白で
-  区切った最後の語が DLID 形式のときのその語とする
+- 見出しの[セクション ID]は、末尾にある DLID 専用の HTML コメント、または旧形式の末尾の平文 DLID から読む
 - 見出しのアンカーの元になる表示文字列は、テキスト・コード・文字参照の展開結果・画像の代替テキストを連結し、
   行内の改行（setext の複数行）は `\\n` のまま残す。`\\n` は制御文字（Cc）なので取り除かれる。HTML のタグ
   （行内 HTML）は文字列に含めない
@@ -56,6 +55,7 @@ _DLID_ALTERNATIVES = "|".join(
     for prefix, length in DLID_FORMATS.values()
 )
 _DLID_PATTERN = re.compile(f"(?:{_DLID_ALTERNATIVES})")
+_DLID_COMMENT_PATTERN = re.compile(rf"<!--[ \t]*({_DLID_ALTERNATIVES})[ \t]*-->")
 _DLID_STRIP_PATTERN = re.compile(
     f"(?<![0-9A-Za-z])(?:{_DLID_ALTERNATIVES})(?![0-9A-Za-z])"
 )
@@ -101,6 +101,32 @@ def strip_dlids(text: str) -> str:
     return _DLID_STRIP_PATTERN.sub("", text)
 
 
+def heading_id_comment(dlid: str) -> str:
+    return f"<!-- {dlid} -->"
+
+
+def _heading_id(inline: Token) -> tuple[str | None, str]:
+    content = inline.content.rstrip()
+    children = inline.children or ()
+    if children and children[-1].type == "html_inline":
+        comment = children[-1].content
+        match = _DLID_COMMENT_PATTERN.fullmatch(comment)
+        if match and content.endswith(comment):
+            prefix = content[:-len(comment)]
+            if not prefix or prefix.endswith((" ", "\t")):
+                return match[1], comment
+    legacy = find_dlid_at_end(content)
+    return legacy, legacy or ""
+
+
+def find_heading_dlid(text: str) -> str | None:
+    """doc-db の見出しパスの末尾から新旧どちらの節 ID も読み取る。"""
+    tokens, _ = parse_markdown(f"# {text}")
+    if not tokens or tokens[0].type != "heading_open":
+        return None
+    return _heading_id(tokens[1])[0]
+
+
 @dataclass(frozen=True)
 class Frontmatter:
     """frontmatter の判定結果。`present` が偽なら、ほかのフィールドは意味を持たない。"""
@@ -130,13 +156,14 @@ class Heading:
     section_id: str | None
     anchor: str
     anchor_before_id: str
+    id_markup: str = ""
 
     @property
     def text_without_id(self) -> str:
         """末尾のセクション ID と前後の空白を除いた見出し。"""
         text = self.text.rstrip()
-        if self.section_id is not None:
-            text = text[: -len(self.section_id)]
+        if self.id_markup:
+            text = text[:-len(self.id_markup)]
         return text.strip()
 
 
@@ -323,7 +350,7 @@ def read_document(text: str) -> MarkdownDocument:
 def _read_headings(
     tokens: list[Token], offset: int, line_count: int
 ) -> tuple[Heading, ...]:
-    raw: list[tuple[int, str, int, int, str]] = []
+    raw: list[tuple[int, Token, int, int]] = []
     for index, token in enumerate(tokens):
         if token.type != "heading_open":
             continue
@@ -332,34 +359,40 @@ def _read_headings(
         raw.append(
             (
                 int(token.tag[1:]),
-                inline.content,
+                inline,
                 start + offset,
                 end + offset,
-                _display_text(inline),
             )
         )
 
     anchors = AnchorGenerator()
     anchors_before_id = AnchorGenerator()
     headings = []
-    for position, (level, content, start, end, display) in enumerate(raw):
+    for position, (level, inline, start, end) in enumerate(raw):
         section_end = line_count
-        for later_level, _content, later_start, _end, _display in raw[position + 1 :]:
+        for later_level, _inline, later_start, _end in raw[position + 1 :]:
             if later_level <= level:
                 section_end = later_start
                 break
-        section_id = find_dlid_at_end(content)
+        section_id, id_markup = _heading_id(inline)
+        display = _display_text(inline)
+        if id_markup.startswith("<!--"):
+            prefix = inline.content.rstrip()[:-len(id_markup)]
+            separation = prefix[len(prefix.rstrip(" \t")):]
+            if separation:
+                display = display.removesuffix(separation)
         shown = display.rstrip()
-        if section_id is not None:
+        if section_id is not None and id_markup == section_id:
             shown = shown.removesuffix(section_id).rstrip()
         headings.append(
             Heading(
                 level=level,
-                text=content,
+                text=inline.content,
                 start_line=start,
                 end_line=end,
                 section_end_line=section_end,
                 section_id=section_id,
+                id_markup=id_markup,
                 anchor=anchors.slug(display),
                 anchor_before_id=anchors_before_id.slug(shown),
             )
@@ -455,7 +488,7 @@ def split_destination(href: str) -> tuple[str, str | None]:
     `#` が無ければフラグメントは `None`。パスが空なら参照元の文書自身を指す（規則 7・8）。
     """
     path, separator, fragment = href.partition("#")
-    return unquote(path), (unquote(fragment) if separator else None)
+    return unquote(path.partition("?")[0]), (unquote(fragment) if separator else None)
 
 
 class AnchorGenerator:

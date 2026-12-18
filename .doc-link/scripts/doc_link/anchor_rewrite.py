@@ -18,7 +18,7 @@ def _links(document: MarkdownDocument) -> Counter:
 
 
 def rewrite(
-    source: Path, text: str, changes: dict[Path, dict[str, str]],
+    source: Path, text: str, changes: dict[Path, dict[str, str | None]],
 ) -> tuple[str, int]:
     """相対 Markdown リンクだけを更新する。判断できない書式はエラーにする。"""
     document = read_document(text)
@@ -29,11 +29,15 @@ def rewrite(
         if fragment is None or has_scheme(href) or path.startswith("/"):
             continue
         target = (source.parent / path).resolve() if path else source
-        new = changes.get(target, {}).get(fragment)
-        if new is not None:
-            replacements[(kind, href, title)] = (
-                kind, href.partition("#")[0] + "#" + quote(new), title,
-            )
+        mapping = changes.get(target, {})
+        if fragment not in mapping:
+            continue
+        new = mapping[fragment]
+        if new is None:
+            raise ValueError(f"明示アンカーと競合する見出しリンクを更新できない: {href}")
+        replacements[(kind, href, title)] = (
+            kind, href.partition("#")[0] + "#" + quote(new), title,
+        )
     if not replacements:
         return text, 0
 
@@ -50,7 +54,10 @@ def rewrite(
         fragment = unquote(matched.group()[1:])
         if fragment not in fragments:
             continue
-        for new in sorted({mapping[fragment] for mapping in changes.values() if fragment in mapping}):
+        for new in sorted({
+            anchor for mapping in changes.values()
+            if (anchor := mapping.get(fragment)) is not None
+        }):
             raw = matched.group()[1:]
             replacement = quote(new) if "%" in raw else new
             trial = text[:matched.start()] + "#" + replacement + text[matched.end():]
