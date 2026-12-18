@@ -1,0 +1,93 @@
+{
+  "applied_hash": "86b647b83023cb362cdc348e7d17e63e5c31472acfd83c811a5871d99eb216d2",
+  "content_hash": "86b647b83023cb362cdc348e7d17e63e5c31472acfd83c811a5871d99eb216d2",
+  "doc_link_id": "dl-sfa7sn",
+  "keywords": [
+    "ドメインモデル",
+    "値オブジェクト",
+    "集約ルート",
+    "エンティティ",
+    "イミュータブル",
+    "リッチドメインモデル",
+    "OperationalSettings",
+    "ForceUpdatePolicy",
+    "MaintenancePolicy",
+    "User"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/MODELING.md",
+  "purpose": "ドメインモデルの設計原則と、運用設定およびユーザーを題材にした集約のクラス設計を示す。",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "35b7f8ec3988a1a76439c615b121c28fd53156eef4f693fafe3f2f87ca4252c3",
+      "heading": "ドメインロジックの内包（リッチドメインモデル）",
+      "position": 5,
+      "section_id": "dl-1za7my"
+    },
+    {
+      "content_hash": "48e76cc661ef0897b7abe1f5364816123090296a88694daeb1cd6092e1f14394",
+      "heading": "レイヤードアーキテクチャの遵守",
+      "position": 2,
+      "section_id": "dl-xc7kem"
+    },
+    {
+      "content_hash": "80f8517a87f8b282542373d046ccb425ed527fc08040500228f187ea4e2dbafc",
+      "heading": "イミュータブル（不変）設計",
+      "position": 3,
+      "section_id": "dl-tfzdya"
+    },
+    {
+      "content_hash": "b074c4e9abaf279cb130a8b13106c73597591f64ca90cbb5216bc6e701d50a2b",
+      "heading": "参考例：ユーザー (User)",
+      "position": 8,
+      "section_id": "dl-n0jz5n"
+    },
+    {
+      "content_hash": "bc3c1a6e93dbed403c1c3f3c0b89bb43d295ecd7c0b04fc825205c29ad23be41",
+      "heading": "ドメインモデル設計方針",
+      "position": 1,
+      "section_id": "dl-qpxkt5"
+    },
+    {
+      "content_hash": "c65d971b74fcfd6d2b61b69e2d8201419f6fe1268fe4631ff8b6a0c9c668a05b",
+      "heading": "運用設定 (OperationalSettings)",
+      "position": 7,
+      "section_id": "dl-kyj4zf"
+    },
+    {
+      "content_hash": "cd23b179baf5230b8b999af70a849aafe4e957b44f2e23af2a38ee26f3b52f84",
+      "heading": "値オブジェクトと集約ルート/エンティティの区別",
+      "position": 4,
+      "section_id": "dl-24q5hw"
+    },
+    {
+      "content_hash": "ddc8610e34e1bc7d5ad650287e39afd07c6a225d0ada7cf3fd80572c06e61ca1",
+      "heading": "モデリング",
+      "position": 0,
+      "section_id": "dl-cd5dtk"
+    },
+    {
+      "content_hash": "e5247883076558e1f3a2bad7243f0d03c5483c6c1ccf2507e2d4b74a14a6cd05",
+      "heading": "各領域（集約）ごとのクラス設計",
+      "position": 6,
+      "section_id": "dl-3srmp2"
+    }
+  ],
+  "summary": [
+    "packages/domain_model と packages/domain_logic の役割と一方向の依存関係を定める。",
+    "状態変更を新しいインスタンスで表す不変設計を原則とし、freezed や Extension types の活用を示す。",
+    "属性で等価性を判断する値オブジェクトと、識別子で同一性を保つエンティティ・集約ルートを区別する。",
+    "モデル固有のロジックをモデルに内包し、集約横断や永続化に関わる処理はサービスへ分ける。",
+    "OperationalSettings におけるメンテナンスと強制アップデートのポリシー、最低要求バージョンの構成をクラス図で示す。",
+    "User を参考例とし、識別子、名前、メールアドレス、プロフィール、状態の値オブジェクトとの関係をクラス図で示す。"
+  ],
+  "tasks": [
+    "値オブジェクト・エンティティ・集約ルートを設計する。",
+    "モデルに内包するロジックとサービスに分離するロジックを判断する。",
+    "メンテナンスモードや強制アップデートのドメインモデルを変更する。"
+  ],
+  "title": "モデリング"
+}

@@ -7,6 +7,10 @@
   "toml": {},
   "yaml": {},
   "excludes": [
+    ".temp/",
+    ".doc-link/documents/",
+    ".doc-link/local/",
+    ".doc-link/tocs/",
     "**/ios/Runner/",
     "**/macos/Runner/",
     // dart run skills@ が管理する公式スキルと設定ファイル

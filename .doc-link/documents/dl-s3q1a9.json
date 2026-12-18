@@ -1,0 +1,90 @@
+{
+  "applied_hash": "ec7c6f2bd248457b963b0b656284d79426af5c55b19cf37c8fa8361557872bd9",
+  "content_hash": "ec7c6f2bd248457b963b0b656284d79426af5c55b19cf37c8fa8361557872bd9",
+  "doc_link_id": "dl-s3q1a9",
+  "keywords": [
+    ".doc_structure.yaml",
+    "doc-resolve-dir",
+    "docs-build-index",
+    "docs-query",
+    "DLID",
+    "確定 ToC",
+    "doc-db",
+    "内容ハッシュ",
+    "check-links",
+    "check-impact"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/DOC_TOOLS.md",
+  "purpose": "必要な仕様・設計判断・開発ルールを探し、文書変更後に索引や参照を見直すための文書ツールの仕組みと運用を案内する。",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "52989a8e068bc32e74574a647a5fb3bd3b08e52ee8bbf86b6745c81898ebacf3",
+      "heading": "できること",
+      "position": 1,
+      "section_id": "dl-p73070"
+    },
+    {
+      "content_hash": "622923cf0db1a1c1f4c32a66a739d5fe12a09f477b3bdc215fd46df36b411238",
+      "heading": "仕組み",
+      "position": 2,
+      "section_id": "dl-xv8q03"
+    },
+    {
+      "content_hash": "73e0dd7843962d73233c0ce42b07b38c18da07c5e93a9ce259e6c35dc195b8cc",
+      "heading": "文書を識別・参照するスキル",
+      "position": 4,
+      "section_id": "dl-b720c4"
+    },
+    {
+      "content_hash": "7541d871f3204b5d7becfbe5d2d65735b3e65d96c0b0064c459d9dc0efc951c8",
+      "heading": "文書の配置・検索・変更検出",
+      "position": 0,
+      "section_id": "dl-vhnhqe"
+    },
+    {
+      "content_hash": "98e6a66db03f74cc716e679fa19bd9494c003ebc67bc4dfae1c808f4b0ff91ab",
+      "heading": "セットアップ",
+      "position": 6,
+      "section_id": "dl-ghcfsd"
+    },
+    {
+      "content_hash": "ab7c081bf2f29ad63b5199f417e332238bd736ab00ac11b63c75f836906be4c4",
+      "heading": "操作",
+      "position": 5,
+      "section_id": "dl-68sny8"
+    },
+    {
+      "content_hash": "cdc2d8b44ec36c0d56046f7a7a919ccaa0b96b60a01792ce632c6fd6362be8f9",
+      "heading": "文書の配置ルール",
+      "position": 3,
+      "section_id": "dl-a803hd"
+    },
+    {
+      "content_hash": "f9fed3ca741efc4d2855aa930d4c6dd32285a4f0dab8ff7a02723c7887616bcc",
+      "heading": "更新と検証",
+      "position": 7,
+      "section_id": "dl-136prb"
+    }
+  ],
+  "summary": [
+    ".doc_structure.yaml が文書の配置・索引対象・除外範囲を定め、doc-resolve-dir がその設定から対象を解決する。",
+    "DLID は文書と見出しの識別に使い、内容ハッシュの差は索引の鮮度や見直し候補の参照元を調べる手がかりになる。",
+    "docs-build-index は通常 Markdown を変更せず索引を構築し、--prepare-documents を明示した場合に整形と DLID 付与も行う。",
+    "docs-query は仕様・ADR・開発ルールを検索し、索引の未構築、鮮度不足、検索結果が 0 件の場合を区別する。",
+    "確定 ToC は doc-db の同期対象と鮮度の管理にも使われ、doc-db を導入しない場合は ToC をサブエージェントで検索できる。",
+    "新規 clone・worktree で mise bs と mise run docs:setup を実行し、doc-db のローカル推論または ToC 検索を設定する。",
+    "check-toc、check-links、check-impact による更新確認と、文書ツールの自動テストおよび検証専用ブランチでの手動検証を説明する。"
+  ],
+  "tasks": [
+    "要件・設計・ADR・開発ルールの置き場所や検索対象範囲を調べる。",
+    "作業の根拠になる仕様・判断・開発ルールを検索する。",
+    "索引を構築・更新し、DLID や参照リンクを検査する。",
+    "文書変更の影響を受ける参照元を特定する。",
+    "doc-db または ToC モードをセットアップし、構築と検索を検証する。"
+  ],
+  "title": "文書の配置・検索・変更検出"
+}

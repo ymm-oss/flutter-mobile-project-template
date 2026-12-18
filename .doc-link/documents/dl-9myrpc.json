@@ -1,0 +1,95 @@
+{
+  "applied_hash": "fd232da335f7dcb6f753f1c00117289ae67d0da87fdacbedfd06301627e04094",
+  "content_hash": "fd232da335f7dcb6f753f1c00117289ae67d0da87fdacbedfd06301627e04094",
+  "doc_link_id": "dl-9myrpc",
+  "keywords": [
+    "GitHub Flow",
+    "main",
+    "ブランチ命名",
+    "Issue 番号",
+    "プルリクエスト",
+    "リリースタグ",
+    "リリースブランチ",
+    "ブランチ保護ルール",
+    "status-check",
+    "マージキュー"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/BRANCH.md",
+  "purpose": "複数アプリを管理するリポジトリで、GitHub Flow を基本に短期ブランチでの開発、柔軟な Issue の紐付け、アプリ別のリリース管理を行うための運用ルールを示す。",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "6ff11f86e2a5240b1e5ec745d3606e87ccc4213786960e4948f17ed6b369118a",
+      "heading": "ステータスチェック",
+      "position": 7,
+      "section_id": "dl-hwbkzq"
+    },
+    {
+      "content_hash": "8851a3e541026f5843e520f9246a14d4b5ee3d765d62da6492f240ef379c443b",
+      "heading": "ブランチ運用ルール",
+      "position": 0,
+      "section_id": "dl-6agvsc"
+    },
+    {
+      "content_hash": "9c8508e62f847db2afbfbaaa1a610ded2d57c0aae25717156412c370f423391f",
+      "heading": "基本原則",
+      "position": 1,
+      "section_id": "dl-hsh9vy"
+    },
+    {
+      "content_hash": "b995c52c4e62db223964d1e43da651677b204e04c75fa41da3d2a1d0444630b9",
+      "heading": "ブランチ命名規則",
+      "position": 2,
+      "section_id": "dl-sjjhdz"
+    },
+    {
+      "content_hash": "cea308b3cf616a95178fc7769995ed2fb57859d67851b6ab48381f59fd5b3883",
+      "heading": "例外事項",
+      "position": 5,
+      "section_id": "dl-zsjetm"
+    },
+    {
+      "content_hash": "dde46f28c731a57a4f13a923bb1907bf4798fedc56a08564d27bfeb5c3799b0b",
+      "heading": "マージキュー",
+      "position": 8,
+      "section_id": "dl-68wwqd"
+    },
+    {
+      "content_hash": "de5a1ca84cc9ccb212dce99c47cff992d52699491615b927d2adede0b3184732",
+      "heading": "リリース戦略",
+      "position": 4,
+      "section_id": "dl-hqf9jy"
+    },
+    {
+      "content_hash": "f16922c59cb27908c9158a5d62e9dec4a7dde8066cb65b59187cf9a6cd1f0a95",
+      "heading": "種別",
+      "position": 3,
+      "section_id": "dl-d9x820"
+    },
+    {
+      "content_hash": "f9e00990a33de92ca3ef39a54c846999cc8526030279616e717b48ecc49c6c48",
+      "heading": "ブランチ保護ルール",
+      "position": 6,
+      "section_id": "dl-n2h4w8"
+    }
+  ],
+  "summary": [
+    "main を最新の開発版とし、main から派生した作業ブランチは原則1週間以内にマージすることを目標とする。",
+    "1つの Issue に複数ブランチを作らないよう必要に応じて Issue を分割し、作業完了後はプルリクエストでレビューを受けてから main にマージする。",
+    "種別、GH- 付きの Issue 番号、目的や関連キーワードを組み合わせる推奨命名形式と、省略した例や種別一覧を示す。",
+    "リリース済みの版はアプリ名とバージョン番号を含むタグで管理し、必要ならタグとリリースブランチを併用する。",
+    "緊急バグ修正などで例外が必要な場合は、チームで協議し、品質と main の安定性を優先する。",
+    "ブランチ保護では check-pr.yaml の集約ジョブ status-check を必須ステータスチェックに設定し、マージキューの検査は CI.md を参照する。"
+  ],
+  "tasks": [
+    "作業ブランチを作成・命名し、Issue との紐付けや分割を判断する。",
+    "プルリクエスト、レビュー、main へのマージの運用を確認する。",
+    "アプリのリリースタグやリリースブランチを作成する。",
+    "緊急修正時の例外運用を確認する。",
+    "ブランチ保護の必須チェックを設定し、マージキューの検査の参照先を調べる。"
+  ],
+  "title": "ブランチ運用ルール"
+}

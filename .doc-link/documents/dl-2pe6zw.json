@@ -1,0 +1,113 @@
+{
+  "applied_hash": "20d61e8fc5dceed819a632dd110292da39281b6d74229a53e9cdc6f235071c6e",
+  "content_hash": "20d61e8fc5dceed819a632dd110292da39281b6d74229a53e9cdc6f235071c6e",
+  "doc_link_id": "dl-2pe6zw",
+  "keywords": [
+    "GitHub Copilot",
+    "生成AI",
+    "著作権",
+    "プライバシー",
+    "VSCode",
+    "Xcode",
+    ".vscode/settings.json",
+    "github.copilot.enable",
+    "Exception List",
+    ".agents/skills/"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/COPILOT.md",
+  "purpose": "生成 AI と GitHub Copilot の利用リスクを説明し、対象プロジェクトに限って Copilot を有効にする方法とプロジェクトのスキルの読み込み先を案内する。",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "21bfa440790e83fc2a2d2c2ac4679d71418a823011bc4548ccd0e9c93df93d29",
+      "heading": "参考",
+      "position": 11,
+      "section_id": "dl-xrqbdg"
+    },
+    {
+      "content_hash": "25b1e72ca5f1641ecec81d367b3a5bba5d0c3ab292d2c5d4dd3ca887cb4b8f93",
+      "heading": "Xcode",
+      "position": 9,
+      "section_id": "dl-qq3wpf"
+    },
+    {
+      "content_hash": "295c66cba573347cb8009dd56c2d1a0c5d9b28ef3dbb946c1b568af554e2a2db",
+      "heading": "IDEの拡張機能としてのリスク",
+      "position": 6,
+      "section_id": "dl-am26m3"
+    },
+    {
+      "content_hash": "867774f506bbd575a26d5e2935a32ac57944d7a9d0f5da81dc6ba5ad3617273c",
+      "heading": "VSCode",
+      "position": 8,
+      "section_id": "dl-nrm4z9"
+    },
+    {
+      "content_hash": "9fce79cc18263d318668c8996dee63481387dea861c287375fc2beb588bc36b9",
+      "heading": "プロジェクトのスキル",
+      "position": 10,
+      "section_id": "dl-dcde6v"
+    },
+    {
+      "content_hash": "a571615402df233aa8adc46a65602da649f496bd6809e35d175ac62f30290963",
+      "heading": "著作権法上のリスク",
+      "position": 2,
+      "section_id": "dl-98fyyr"
+    },
+    {
+      "content_hash": "a93cc73e1dc4fdfd8eac061ce5a867af9b0572ce43e8f9f61db1cb592453795b",
+      "heading": "GitHub Copilotのリスク",
+      "position": 5,
+      "section_id": "dl-g38ah1"
+    },
+    {
+      "content_hash": "b19115720f00f388847eda0cdaad9501f5a12146317e713f4afaaeaf353c1a3d",
+      "heading": "Copilotの使い方",
+      "position": 7,
+      "section_id": "dl-32het6"
+    },
+    {
+      "content_hash": "b65e13fc4566102dd6a795fe2b40e1b134190e94ed083915118fd8e149f43a5e",
+      "heading": "GitHub Copilot",
+      "position": 0,
+      "section_id": "dl-6nr56z"
+    },
+    {
+      "content_hash": "dd2bb44caa909e482e10e0064de527220822f33fe2a5e1daadd3591b00ea8a2b",
+      "heading": "セキュリティ上のリスク",
+      "position": 3,
+      "section_id": "dl-2f2whg"
+    },
+    {
+      "content_hash": "e26be2ca166c026c54f00559b2a7ec2e5c869d56a3db8347de42ff203d81dbed",
+      "heading": "プライバシー上のリスク",
+      "position": 4,
+      "section_id": "dl-w7pkh8"
+    },
+    {
+      "content_hash": "e6c0d3b8c30b318baa0eea7b865d91d0091244529061caf528bd82a4512b8148",
+      "heading": "生成AI全般のリスク",
+      "position": 1,
+      "section_id": "dl-6yvx00"
+    }
+  ],
+  "summary": [
+    "生成 AI の利用前に関係者と認識を合わせる必要性と、著作権・セキュリティ・プライバシー上のリスク。",
+    "GitHub Copilot の個人用と組織用のサブスクリプションではプライバシーポリシーが異なること。",
+    "IDE ごとに拡張機能を有効化できる範囲が異なり、意図しないプロジェクトでの動作に注意が必要なこと。",
+    "VSCode で拡張機能をワークスペースだけで有効にし、.vscode/settings.json で Dart に限定する手順。",
+    "GitHub のテンプレート機能からリポジトリを作るときに、ワークフローが Copilot の設定を無効にすること。",
+    "Xcode で提案機能を全体では無効にし、Exception List で対象プロジェクトを指定する手順。",
+    "GitHub Copilot は追加設定なしで .agents/skills/ を読み込み、スキルの追加と Claude Code との共有は別文書で案内すること。"
+  ],
+  "tasks": [
+    "GitHub Copilot の導入前に、契約区分や情報の取り扱いを確認する。",
+    "VSCode のワークスペースで Dart 向けに Copilot を有効化する。",
+    "Xcode で特定のプロジェクトだけ Copilot を有効化する。",
+    "GitHub Copilot に読み込ませるプロジェクトのスキルの配置先を確認する。"
+  ],
+  "title": "GitHub Copilot"
+}

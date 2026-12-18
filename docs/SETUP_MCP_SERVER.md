@@ -1,6 +1,10 @@
-# Model Context Protocol (MCP) Server
+---
+doc_link_id: dl-jc9nes
+---
 
-## 概要
+# Model Context Protocol (MCP) Server <!-- dl-05ejv3 -->
+
+## 概要 <!-- dl-x4dwyg -->
 
 Model Context Protocol (MCP) は、AIアシスタントがローカル環境やクラウドサービスと安全に対話するためのプロトコルです。以下のような特徴があります：
 
@@ -17,7 +21,7 @@ MCPサーバーは、特定のドメインやサービス（Flutterアプリの�
 
 の設定方法を記載する。
 
-## 前提条件
+## 前提条件 <!-- dl-twkp3c -->
 
 > [!Note]
 > Claude Code で使用されることを想定しています。
@@ -32,20 +36,20 @@ Cursor を使う場合は、`.mcp.json` と同じ内容を `.cursor/mcp.json` �
 
 Codex 用の設定例は、このドキュメントでは扱いません。
 
-## 利用上の注意点
+## 利用上の注意点 <!-- dl-jhbfzh -->
 
-### プライバシーとセキュリティ
+### プライバシーとセキュリティ <!-- dl-y8s3q7 -->
 
 - AIアシスタントとのやり取りでも機密情報の共有は避けてください
 
-### コミュニケーションのベストプラクティス
+### コミュニケーションのベストプラクティス <!-- dl-h9ebhs -->
 
 - 明確で具体的な指示を出すことで、意図した操作が行われやすくなります
 - 複雑な操作は、段階的に指示することをおすすめします
 
-## Marionette MCP Server
+## Marionette MCP Server <!-- dl-rgt9f8 -->
 
-### Marionette MCP Server 概要
+### Marionette MCP Server 概要 <!-- dl-hkafkq -->
 
 [Marionette MCP]は、DebugまたはProfileモードで実行中のFlutterアプリにVM Service経由で接続し、AIアシスタントから次の操作を可能にします。
 
@@ -56,7 +60,7 @@ Codex 用の設定例は、このドキュメントでは扱いません。
 
 Releaseビルドや自動回帰テストの代替には使用しません。再現性が必要なシナリオはWidget testまたはIntegration testとして実装してください。
 
-### セットアップ
+### セットアップ <!-- dl-rwstwk -->
 
 [前提条件](#前提条件)のとおり `.mcp.json` を用意し、`marionette` を残してください。
 
@@ -64,7 +68,7 @@ MCP Server の `marionette_mcp` は、ルートの `pubspec.yaml` の `dev_depen
 
 `marionette_mcp` と `marionette_flutter`（`apps/app` と `apps/catalog`）は、パッチまで同じバージョンにしてください。`connect` のときにバージョンが完全に一致するかを確かめ、違うと接続できません。片方のバージョンを変えるときは、ルートの `pubspec.yaml` とアプリの `pubspec.yaml` の両方を変え、`pubspec.lock` でも 2 つが同じバージョンになっていることを確かめてください。
 
-### アプリの起動
+### アプリの起動 <!-- dl-zqpwyx -->
 
 VS CodeまたはIntelliJ IDEAでは、次のRun Configurationを使用できます。
 
@@ -89,7 +93,7 @@ mise exec -- flutter run \
 
 起動ログに表示されるVM Service URIを、AIアシスタントからMarionetteの`connect`へ渡します。接続後は`get_interactive_elements`で要素を取得してから操作してください。
 
-### Bindingの制約
+### Bindingの制約 <!-- dl-f6vytj -->
 
 - `MarionetteBinding`はFlutterプロセスで最初に初期化する必要があります。
 - 通常起動は`main.dart`、Marionetteを使用する場合だけ`main_marionette.dart`を選択してください。
@@ -97,9 +101,9 @@ mise exec -- flutter run \
 - Marionette用entrypointはDebug/Profile確認専用です。Release buildには通常の`main.dart`を使用してください。
 - セッションレポートは`.marionette/sessions/`へ出力されます。
 
-## Dart and Flutter MCP Server
+## Dart and Flutter MCP Server <!-- dl-h19rgb -->
 
-### Dart and Flutter MCP Server 概要
+### Dart and Flutter MCP Server 概要 <!-- dl-nh7hm0 -->
 
 [Dart and Flutter MCP Server]は、Dart SDK に含まれる MCP Server です。mise で管理している Dart SDK の `dart mcp-server` で起動するため、追加のインストールは不要です。AI アシスタントから次の操作ができます。
 
@@ -113,7 +117,7 @@ mise exec -- flutter run \
 
 一部の公式スキルは、この Server のツールを前提にしています。対象のスキルは [AI スキルの配置] を見てください。
 
-### Dart and Flutter MCP Server 有効化
+### Dart and Flutter MCP Server 有効化 <!-- dl-yctn52 -->
 
 [前提条件](#前提条件)のとおり `.mcp.json` を用意し、`dart` を残してください。追加のインストールは不要です。
 
@@ -127,20 +131,20 @@ mise exec -- flutter run \
 
 `dart_fix`、`dart_format`、`run_tests`、`create_project` も既定では無効です。フォーマットとテストは [AGENTS.md] のとおり `mise run` のタスクで実行するため、有効にしません。`analyze_files` は既定で有効ですが、作業を終える前の検査は `mise run check` で行ってください。
 
-### 実行中のアプリへの接続
+### 実行中のアプリへの接続 <!-- dl-k1s1wh -->
 
 ランタイムエラーや Widget ツリーの取得など、実行中のアプリを扱うツールは、Dart Tooling Daemon（DTD）への接続が必要です。AI アシスタントが `dtd` ツールで DTD を探し、接続します。
 
 `flutter run` や IDE で起動したアプリに接続できます。`flutter run` に追加の引数は不要です。`launch_app` を有効にした場合は、`launch_app` で起動したアプリにも接続できます。
 
-### Flutter Driver の制約
+### Flutter Driver の制約 <!-- dl-kwbb82 -->
 
 `flutter_driver_command`（`tap`、`enter_text` など）を使うには、アプリで `enableFlutterDriverExtension()` を呼び出す必要があります。呼び出していないアプリでは、このツールはエラーになります。
 
 - `enableFlutterDriverExtension()` は Flutter Driver 用の Binding を初期化します。Flutter のアプリが持てる Binding は 1 つだけのため、`MarionetteBinding` を使う `main_marionette.dart` とは同時に使えません。
 - テンプレートには Flutter Driver 用の entrypoint がありません。使う場合は、`flutter_driver` を `dev_dependencies` に追加し、別の entrypoint を用意してください。`lib/` の下の entrypoint から `dev_dependencies` のパッケージを import すると `depend_on_referenced_packages` のエラーになるため、`main_marionette.dart` と同じく `// ignore_for_file: depend_on_referenced_packages` を付け、その直前の行に理由のコメントを書きます。理由のコメントがないと、`document_ignores` で解析が失敗します。
 
-### Marionette MCP との使い分け
+### Marionette MCP との使い分け <!-- dl-vs5dgq -->
 
 | 目的                                                 | 使う Server                 |
 | ---------------------------------------------------- | --------------------------- |
@@ -154,7 +158,7 @@ mise exec -- flutter run \
 - Dart and Flutter MCP Server でランタイムエラーや Widget ツリーの取得、Hot reload、Hot restart が使えるのは Debug モードのアプリだけです。Profile モードのアプリでは、Flutter のエラーや Widget ツリーは取得できず、Hot reload と Hot restart も実行できません。
 - どちらの Server も、OS のネイティブ UI（許可ダイアログなど）は操作できません。
 
-## 参考
+## 参考 <!-- dl-6j065f -->
 
 - [Marionette MCP]
 - [Dart and Flutter MCP Server]
