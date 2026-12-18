@@ -1,6 +1,6 @@
 {
-  "applied_hash": "f22882afed4adcaf7d5b0e2c01787f2955490d653eef879c9267dffe0f569320",
-  "content_hash": "f22882afed4adcaf7d5b0e2c01787f2955490d653eef879c9267dffe0f569320",
+  "applied_hash": "ec7c6f2bd248457b963b0b656284d79426af5c55b19cf37c8fa8361557872bd9",
+  "content_hash": "ec7c6f2bd248457b963b0b656284d79426af5c55b19cf37c8fa8361557872bd9",
   "doc_link_id": "dl-s3q1a9",
   "keywords": [
     ".doc_structure.yaml",
@@ -8,85 +8,83 @@
     "docs-build-index",
     "docs-query",
     "DLID",
-    "確定索引（ToC）",
+    "確定 ToC",
     "doc-db",
-    "セマンティック検索",
     "内容ハッシュ",
-    "参照元の変更影響"
+    "check-links",
+    "check-impact"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/DOC_TOOLS.md",
-  "purpose": "要件・設計・ADR・開発ルールの置き場所を確認し、作業の根拠となる文書や見出しを検索し、変更後に索引の更新や参照元の見直しが必要かを調べるための文書ツールの使い方を案内する。",
+  "purpose": "必要な仕様・設計判断・開発ルールを探し、文書変更後に索引や参照を見直すための文書ツールの仕組みと運用を案内する。",
   "references": [],
   "sections": [
     {
-      "content_hash": "1d672211159c30dd7e64ebf4edc0ce9d44f496e77fd88e3b84332916aa6cbd7a",
-      "heading": "文書を識別・参照するスキル",
-      "position": 4,
-      "section_id": "dl-b720c4"
-    },
-    {
-      "content_hash": "3cd8af27a4f0be2dc170154b2982c3757652eab694ee98824a1bfc78c0567a7e",
+      "content_hash": "52989a8e068bc32e74574a647a5fb3bd3b08e52ee8bbf86b6745c81898ebacf3",
       "heading": "できること",
       "position": 1,
       "section_id": "dl-p73070"
     },
     {
-      "content_hash": "4c6a7a2a4ff81268bf15eb7b7dea66f01c14bf129b705f9e8f3e0345258178bf",
-      "heading": "更新と検証",
-      "position": 7,
-      "section_id": "dl-136prb"
-    },
-    {
-      "content_hash": "817f34e68a9c8f3f46a8d0ad9b98377ed5f622a8d0a8788f5ce52881e435cbdd",
-      "heading": "文書の配置・検索・変更検出",
-      "position": 0,
-      "section_id": "dl-vhnhqe"
-    },
-    {
-      "content_hash": "8d6bd3e8e3bc0e6305df4eb306b47b12747308b483e4f10c56d4c1a5b27112b2",
-      "heading": "セットアップ",
-      "position": 6,
-      "section_id": "dl-ghcfsd"
-    },
-    {
-      "content_hash": "bf640da46b7adf4940e99ba16748bfc678b202d80008bfce768ec98ef0b89144",
-      "heading": "操作",
-      "position": 5,
-      "section_id": "dl-68sny8"
-    },
-    {
-      "content_hash": "ea2cae4819aa6f3ec36a82cce3db9589a5cc52024f02afa064464154cffd593d",
+      "content_hash": "622923cf0db1a1c1f4c32a66a739d5fe12a09f477b3bdc215fd46df36b411238",
       "heading": "仕組み",
       "position": 2,
       "section_id": "dl-xv8q03"
     },
     {
-      "content_hash": "fcdb1ae39b3b9aa86d78310515ac9c6872d882b9672acd04355e794881dfae6a",
+      "content_hash": "73e0dd7843962d73233c0ce42b07b38c18da07c5e93a9ce259e6c35dc195b8cc",
+      "heading": "文書を識別・参照するスキル",
+      "position": 4,
+      "section_id": "dl-b720c4"
+    },
+    {
+      "content_hash": "7541d871f3204b5d7becfbe5d2d65735b3e65d96c0b0064c459d9dc0efc951c8",
+      "heading": "文書の配置・検索・変更検出",
+      "position": 0,
+      "section_id": "dl-vhnhqe"
+    },
+    {
+      "content_hash": "98e6a66db03f74cc716e679fa19bd9494c003ebc67bc4dfae1c808f4b0ff91ab",
+      "heading": "セットアップ",
+      "position": 6,
+      "section_id": "dl-ghcfsd"
+    },
+    {
+      "content_hash": "ab7c081bf2f29ad63b5199f417e332238bd736ab00ac11b63c75f836906be4c4",
+      "heading": "操作",
+      "position": 5,
+      "section_id": "dl-68sny8"
+    },
+    {
+      "content_hash": "cdc2d8b44ec36c0d56046f7a7a919ccaa0b96b60a01792ce632c6fd6362be8f9",
       "heading": "文書の配置ルール",
       "position": 3,
       "section_id": "dl-a803hd"
+    },
+    {
+      "content_hash": "f9fed3ca741efc4d2855aa930d4c6dd32285a4f0dab8ff7a02723c7887616bcc",
+      "heading": "更新と検証",
+      "position": 7,
+      "section_id": "dl-136prb"
     }
   ],
   "summary": [
-    ".doc_structure.yaml が文書の種類ごとの配置と索引対象を定め、doc-resolve-dir が作成先や検索範囲を案内する。",
-    "DLID はファイル名や見出しが変わっても文書や節を追跡できる識別子で、内容ハッシュの差は参照元を見直す手がかりになる。",
-    "docs-build-index は通常 Markdown を変更せず索引を構築し、--prepare-documents を明示した場合は整形と DLID 付与も行う。DLID 付与でアンカーが変わる場合は旧アンカーを指す相対 Markdown リンクも更新する。",
-    "docs-query は仕様・ADR・開発ルールの検索結果を文書・見出しに結び付け、未構築・古い索引・検索結果の 0 件を区別する。",
-    "確定索引（ToC）は doc-db の同期対象と鮮度の管理にも使う。ToC モードでは doc-db や Embedding API を使わず、AI クライアントのサブエージェントが検索する。",
-    "新しい clone や worktree での Python 環境準備と、Apple Silicon Mac での doc-db のローカル推論、サーバー不要の ToC モードの設定を案内する。",
-    "更新後は check-toc で索引の鮮度、check-links でリンク、check-impact で変更の影響を受ける参照を調べる。",
-    "mise run docs:test の自動テストに加え、検証専用ブランチで ToC の構築と検索、doc-db の同期と検索、明示した検査対象や空の索引を手動で確かめる。"
+    ".doc_structure.yaml が文書の配置・索引対象・除外範囲を定め、doc-resolve-dir がその設定から対象を解決する。",
+    "DLID は文書と見出しの識別に使い、内容ハッシュの差は索引の鮮度や見直し候補の参照元を調べる手がかりになる。",
+    "docs-build-index は通常 Markdown を変更せず索引を構築し、--prepare-documents を明示した場合に整形と DLID 付与も行う。",
+    "docs-query は仕様・ADR・開発ルールを検索し、索引の未構築、鮮度不足、検索結果が 0 件の場合を区別する。",
+    "確定 ToC は doc-db の同期対象と鮮度の管理にも使われ、doc-db を導入しない場合は ToC をサブエージェントで検索できる。",
+    "新規 clone・worktree で mise bs と mise run docs:setup を実行し、doc-db のローカル推論または ToC 検索を設定する。",
+    "check-toc、check-links、check-impact による更新確認と、文書ツールの自動テストおよび検証専用ブランチでの手動検証を説明する。"
   ],
   "tasks": [
-    "要件・設計・ADR・開発ルールの作成先や検索対象範囲を確認する",
-    "自然文の問い合わせから関連する仕様・判断・開発ルールとその見出しを探す",
-    "DLID を付与し、文書索引を構築または更新する",
-    "索引の鮮度、リンクの整合性、文書変更の影響を受ける参照元を確認する",
-    "新しい作業ツリーで文書ツールをセットアップし、検索基盤を選ぶ",
-    "ToC の構築・検索や doc-db の同期・検索を検証する"
+    "要件・設計・ADR・開発ルールの置き場所や検索対象範囲を調べる。",
+    "作業の根拠になる仕様・判断・開発ルールを検索する。",
+    "索引を構築・更新し、DLID や参照リンクを検査する。",
+    "文書変更の影響を受ける参照元を特定する。",
+    "doc-db または ToC モードをセットアップし、構築と検索を検証する。"
   ],
   "title": "文書の配置・検索・変更検出"
 }

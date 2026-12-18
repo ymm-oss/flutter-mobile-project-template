@@ -1,103 +1,112 @@
 {
-  "applied_hash": "cbf9dc4f3a6d59d98dcd698ccbf8146eb50243a01e834c69a9c35d16c8b1eb61",
-  "content_hash": "cbf9dc4f3a6d59d98dcd698ccbf8146eb50243a01e834c69a9c35d16c8b1eb61",
+  "applied_hash": "49464e6e1d5b53af190a6bf210ec175341bfae052896e2f28a0b2fa4d5bee6e6",
+  "content_hash": "49464e6e1d5b53af190a6bf210ec175341bfae052896e2f28a0b2fa4d5bee6e6",
   "doc_link_id": "dl-vwrat6",
   "keywords": [
+    ".agents/skills/",
+    "SKILL.md",
+    "AGENTS.md",
     "Claude Code",
-    "Codex",
-    "Cursor",
-    "MCP",
-    "AI スキル"
+    "symlink",
+    "scripts/sync-ai-skills.sh",
+    "公式 Dart / Flutter スキル",
+    "skills_config.json",
+    "contentHash",
+    "Dart and Flutter MCP Server"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/AI_SKILLS.md",
-  "purpose": "AI スキルの共有",
+  "purpose": "複数のAIツールで同じスキルを使えるよう、共有スキルの配置と読み取り方、および公式 Dart / Flutter スキルの取り込み・更新方針を定める。",
   "references": [],
   "sections": [
     {
-      "content_hash": "00642cbb9b100c9f12a8e713e566b1c01e8e04c25be62dd51e71515121a96d33",
-      "heading": "AGENTS.md と Cursor Rules との境界",
-      "position": 3,
-      "section_id": "dl-yadwt6"
-    },
-    {
-      "content_hash": "2173766913c0edbb13ae823dc2c82c0cea98a4c876e00387a5b18272aa5dbf22",
-      "heading": "AI スキルの配置",
-      "position": 0,
-      "section_id": "dl-gsd2sf"
-    },
-    {
-      "content_hash": "2da82edefd14dda6d9eef391ec131a2543ea63477b688292f4fddb78c0c0b7ef",
-      "heading": "Windows",
-      "position": 11,
-      "section_id": "dl-kapbes"
-    },
-    {
-      "content_hash": "35b75f2638593ac00a0d51fc3d3f2ac210adadb2edbef374eec69c5046b13464",
-      "heading": "Dart and Flutter MCP Server を前提にするスキル",
-      "position": 9,
-      "section_id": "dl-m2t10z"
-    },
-    {
-      "content_hash": "46a2634d5c3eceb96099ca69b15369b86980d966be92f345bb7b3b90711895c8",
-      "heading": "検査の対象外",
-      "position": 10,
-      "section_id": "dl-xvxps1"
-    },
-    {
-      "content_hash": "4c937dc9b62ac31daf9b3fd7b144a9d2fe4f7bb9c9ec06a12d53b49ce49dafc5",
-      "heading": "更新",
-      "position": 7,
-      "section_id": "dl-g2vxbj"
-    },
-    {
-      "content_hash": "4fdd0ef7e6d0b7a97a8eb8bc13bd14da3d7d4d4f3964810477a0b98a6d9648c9",
-      "heading": "スキルの追加と削除",
-      "position": 4,
-      "section_id": "dl-27p93y"
-    },
-    {
-      "content_hash": "a29376592e3417c34eee276180faa81d1bf39149282f83ebc863ba3d309f9cca",
-      "heading": "外した公式スキル",
-      "position": 8,
-      "section_id": "dl-a96yqe"
-    },
-    {
-      "content_hash": "b21e9b884c057d288dfcbaac30178218c2bd27021352da838dde3ffec432a1fd",
+      "content_hash": "2a0e98cce9ccc6729865054e07f822c851c3e5947933813d08acfaf0c663b1ab",
       "heading": "公式の Dart / Flutter スキル",
       "position": 5,
       "section_id": "dl-xwtrj1"
     },
     {
-      "content_hash": "baa4f600a2a960e005b864fc34042fae00c0659d82fd71f2087ed5e4836d66eb",
-      "heading": "ツールごとの読み取り",
-      "position": 1,
-      "section_id": "dl-8y8eeq"
+      "content_hash": "2deff033252ae8cd26b2ce93b4c80c031491ed6622ff6d6af0bc6afa9e63961d",
+      "heading": "スキルの追加と削除",
+      "position": 4,
+      "section_id": "dl-27p93y"
     },
     {
-      "content_hash": "f66a8cb576b4abfc0e52b8f754e3ad38722242d2af414bb5d1e65cbb8522c408",
+      "content_hash": "2e4d3d1d342a3f84062b9a701940d460ebb3268871b6ef285502f3e06398c57c",
+      "heading": "AI スキルの配置",
+      "position": 0,
+      "section_id": "dl-gsd2sf"
+    },
+    {
+      "content_hash": "435f9fcf0395cca3a5c91e480c2ff430e56450ea0c62d8c7c6f56fd80e4553c4",
       "heading": "ディレクトリ",
       "position": 2,
       "section_id": "dl-f4t3zd"
     },
     {
-      "content_hash": "fabd2cc4df5624b4d4a09f7e75c55cc3ce15d93466ae78925e8fc513e8edf22f",
+      "content_hash": "7feab3d79d86be8e4610fbbe533a4faf338e97d96748ca0f12a3ea86b076437f",
+      "heading": "Windows",
+      "position": 11,
+      "section_id": "dl-kapbes"
+    },
+    {
+      "content_hash": "85f3c4240285cf45fd3797544c53a6ef1110146cb7b6a90de74dc35e9e33ba87",
       "heading": "設定ファイル",
       "position": 6,
       "section_id": "dl-r2q6yd"
+    },
+    {
+      "content_hash": "8876f8c1ff0848029f009f4a23fdc609d3c9b11678f2d98f4345beba30423ba9",
+      "heading": "ツールごとの読み取り",
+      "position": 1,
+      "section_id": "dl-8y8eeq"
+    },
+    {
+      "content_hash": "a8c574941ecc6dcd7780a7721b2d94414f220c8af0e76688ad50b81b84f7290b",
+      "heading": "Dart and Flutter MCP Server を前提にするスキル",
+      "position": 9,
+      "section_id": "dl-m2t10z"
+    },
+    {
+      "content_hash": "c322c405f9c73ba333ac1a575974aecba50951b016a8a8a0a42bedb184cfd217",
+      "heading": "外した公式スキル",
+      "position": 8,
+      "section_id": "dl-a96yqe"
+    },
+    {
+      "content_hash": "d6e6a96e70775f4d6d8f61d0c61acc42450ffea6b0acd6792aa54f275e1d1757",
+      "heading": "更新",
+      "position": 7,
+      "section_id": "dl-g2vxbj"
+    },
+    {
+      "content_hash": "ee414c7a7a7df55e32c07afd9835e4f5603dff930afd69cba46b9131a12fe3d7",
+      "heading": "AGENTS.md と Cursor Rules との境界",
+      "position": 3,
+      "section_id": "dl-yadwt6"
+    },
+    {
+      "content_hash": "f900b8b32d1c0761795ca7aa4e5b24917921cb40e13ee143ff3ed26a9411ece8",
+      "heading": "検査の対象外",
+      "position": 10,
+      "section_id": "dl-xvxps1"
     }
   ],
   "summary": [
-    "クライアント別読取先",
-    "ディレクトリ配置",
-    "規約との境界",
-    "スキルの追加と削除",
-    "公式スキルの管理"
+    "共有スキルの実体を .agents/skills/ に置いてコミットし、Cursor、GitHub Copilot、OpenAI Codex は直接、Claude Code は .claude/skills の symlink 経由で読む。",
+    "リポジトリ固有の SKILL.md の命名と記述書式、常時適用する AGENTS.md および Cursor 固有ルールとの役割分担を示す。",
+    "スキルの追加・削除、symlink の復旧、scripts/sync-ai-skills.sh --check による CI 検査を説明する。",
+    "公式 Dart / Flutter スキルの取り込み元、バージョンを固定した skills パッケージによる選択更新、設定ファイルの管理と差分レビューの方針を示す。",
+    "このテンプレートに合わない公式スキルの除外理由と除外方法、Dart and Flutter MCP Server を前提にするスキルを整理する。",
+    "公式スキルに適用しない書式検査と contentHash の照合、Windows での symlink 設定やコピーによる一時復旧を説明する。"
   ],
   "tasks": [
-    "AI スキルの共有"
+    "共有スキルの追加・削除や、AI ツールごとのスキル配置を確認する。",
+    "常時適用する規約と依頼時に実行する作業手順の置き場を判断する。",
+    "公式 Dart / Flutter スキルの取り込み、更新、除外、レビューを行う。",
+    "スキル一覧の重複、symlink の不整合、CI 検査や MCP Server の前提条件を確認する。"
   ],
   "title": "AI スキルの配置"
 }
