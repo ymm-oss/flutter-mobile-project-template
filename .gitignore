@@ -25,7 +25,7 @@ node_modules
 /openapi/*/mock_profiles/local/
 
 # Per-developer MCP config (copy from .mcp.sample.json)
- /.mcp.json
+/.mcp.json
 
 # Git worktrees that Claude Code creates for parallel sessions
 .claude/worktrees/
