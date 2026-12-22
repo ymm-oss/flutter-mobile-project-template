@@ -72,8 +72,8 @@
 - `guidance`: 検出後の案内
 - `detail_path`: 明細ファイルの絶対パス。検出が 0 件でも書く
 
-明細ファイル（`.doc-link/local/work/check-links/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]の次の実行が
-置き換える。`--all` と引数なしは `all`）
+明細ファイル（`.doc-link/local/work/check-links/detail-<符号化した文書スコープのキー>.json`。同じキーの次の実行が
+置き換える）
 
 - `findings`・`unverified_links`・`unreadable_documents`: 上の検出事項と、検査できなかったものの全件
 - `directories`: 参照先を探して走査したディレクトリ
@@ -115,16 +115,14 @@
 
 import argparse
 import os
-import posixpath
 import sys
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
 from .. import detail_file
 from .. import reference_check
 from ..clock import utc_now
-from .. import script_output
+from .. import scope_registry, script_output
 from .. import target_spec
 from ..content_hash import (
     document_content_hash,
@@ -208,6 +206,7 @@ class _Targets:
     """リンク先の文書の `doc_link_id` を読む。同じリンク先は 1 回だけ読む。"""
 
     root: str
+    paths: frozenset[str]
 
     def __post_init__(self) -> None:
         self._cache: dict[str, tuple[str, str | None]] = {}
@@ -215,13 +214,7 @@ class _Targets:
 
     def resolve(self, source: str, link_path: str) -> str | None:
         """参照元を基準にリンク先を解決する。ルートの外に出るときは `None`。"""
-        link = unicodedata.normalize("NFC", link_path)
-        if link.startswith("/"):
-            return None
-        target = posixpath.normpath(posixpath.join(posixpath.dirname(source), link))
-        if target == ".." or target.startswith("../"):
-            return None
-        return target
+        return reference_check.resolve_link(source, link_path)
 
     def doc_link_id(self, target: str) -> tuple[str, str | None]:
         """（状態、値）を返す。状態は `skip`（対象外）・`read`（値は `doc_link_id`、無ければ `None`）・
@@ -231,7 +224,7 @@ class _Targets:
         return self._cache[target]
 
     def _read(self, target: str) -> tuple[str, str | None]:
-        if not target_spec.is_markdown(target):
+        if target not in self.paths:
             return "skip", None
         absolute = os.path.join(self.root, target)
         if not os.path.isfile(absolute):
@@ -376,7 +369,7 @@ def _check_references(
     """参照元 1 文書の参照を検査する。一致した[正式な参照]の数を返す。
 
     指定ディレクトリ内に不在だった参照は、検出事項とともに `absent` へ控える。すべての参照元を読み終えた後に、
-    [Index 対象リスト]の文書の中から探し直すためである（`_relocate_absent`）。
+    読む範囲の文書の中から探し直すためである（`_relocate_absent`）。
     """
     matched = 0
     for reference in extract_from_document(document):
@@ -470,7 +463,7 @@ def _relocate_absent(
     index: reference_check.DlidIndex,
     scanner: reference_check.DirectoryScanner,
 ) -> None:
-    """指定ディレクトリ内に不在だった参照を、[Index 対象リスト]の文書の中から探し直す（要件 D-062）。
+    """指定ディレクトリ内に不在だった参照を、読む範囲の文書の中から探し直す（要件 D-062）。
 
     見つかった参照の検出事項を、その場で（並びを変えずに）パスの不一致・重複へ書き換える。
     """
@@ -519,13 +512,14 @@ def _warning_without_id(count: int) -> str:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
-    except target_spec.TargetSpecError as exc:
+        spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
+        expansion = target_spec.expand(spec, root)
+        read_scope = scope_registry.resolve(root, expansion.files)
+    except (target_spec.TargetSpecError, scope_registry.ScopeRegistryError) as exc:
         return script_output.emit_error(exc.errors)
 
-    expansion = target_spec.expand(spec, root)
-    scanner = reference_check.DirectoryScanner(root)
-    targets = _Targets(str(root))
+    scanner = reference_check.DirectoryScanner(root, read_scope.files)
+    targets = _Targets(str(root), scanner.paths)
     checked_at = utc_now()
 
     findings: list[dict] = []
@@ -557,9 +551,11 @@ def execute(args: argparse.Namespace) -> int:
             directories=directories,
             absent=absent,
         )
-    _relocate_absent(absent, index, scanner)
+    if absent:
+        reference_check.build_index(root, read_scope.outside, index)
+        _relocate_absent(absent, index, scanner)
 
-    warnings = list(expansion.warnings)
+    warnings = [*expansion.warnings, *read_scope.warnings]
     if without_id:
         warnings.append(_warning_without_id(len(without_id)))
 
@@ -593,7 +589,7 @@ def execute(args: argparse.Namespace) -> int:
         "documents_without_id": without_id,
     }
     return detail_file.emit_with_detail(
-        root, SKILL, target_spec.toc_key_of(spec), summary, detail
+        root, SKILL, target_spec.label_of(spec), summary, detail
     )
 
 

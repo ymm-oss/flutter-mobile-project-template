@@ -42,7 +42,10 @@ class IssuanceExhausted(Exception):
 
 
 class UniqueIssuer:
-    """最初の発行時にだけ既存 ID を集め、同じ呼び出し内での再利用も防ぐ。"""
+    """最初の発行時に対象文書と照合専用文書から既存 ID を集める。
+
+    管理状態の ID は照合せず、同じ呼び出し内で採用した候補の再利用も防ぐ。
+    """
 
     def __init__(
         self, root: Path, issue: Callable[[], str], *,
@@ -75,7 +78,9 @@ class UniqueIssuer:
         for path in self._reserved_files:
             try:
                 reserve(read_document((self._root / path).read_bytes().decode("utf-8")))
-            except (OSError, UnicodeDecodeError) as exc:
+            except UnicodeDecodeError as exc:
+                self._warnings.append(f"{path}: UTF-8 として読めないので照合から外した: {exc}")
+            except OSError as exc:
                 self._warnings.append(f"{path}: 読めないので照合から外した: {exc}")
         return used
 

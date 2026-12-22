@@ -1,9 +1,9 @@
-"""[正式な参照]を、指定ディレクトリの実走査で検査する共通モジュール（何も書き込まない）。
+"""[正式な参照]を、呼び出し側が確定した読む範囲内で検査する（何も書き込まない）。
 
 DES-007 §1、DES-009 §1 と REQ-005 FR-009・FR-010、REQ-001 D-025・D-048 を実装する。check-links・index-docs
 など複数の SKILL の script が import して使う。入口 script ではないので、PEP 723 とロックは持たない。
-参照の抽出は `references`、文書の解析・アンカーは `markdown_reader`、ディレクトリの走査は
-`target_spec.expand` を使う（固定の除外・シンボリックリンク・NFC・Markdown 判定を再実装しない）。
+参照の抽出は `references`、文書の解析・アンカーは `markdown_reader` を使う。
+呼び出し側で対象指定と除外を確定し、このモジュールではファイルを探す範囲を広げない。
 
 保存済みの[ToC]・管理状態・[ToC 識別キー]への所属は、判定に使わない（入力にも取らない）。
 検査は何も書き込まない。参照先の不在・パス不一致は、確定を妨げない検査結果として返す（例外にしない）。
@@ -15,27 +15,21 @@ DES-007 §1、DES-009 §1 と REQ-005 FR-009・FR-010、REQ-001 D-025・D-048 �
 - `path_mismatch`: 同じ指定ディレクトリ内の別パスに、その[DLID]を持つ文書が一意に見つかった（`current_path`）
 - `fragment_mismatch`: 一致したが、フラグメントが到達先に解決しない（`current_anchor` に、その[DLID]の
   セクションへ届く現在のアンカー。title が文書の[DLID]のときは `None`）
-- `absent`: 指定ディレクトリ内に見つからない。指定ディレクトリ自体が無い・ディレクトリを読めない・ディレクトリでない
-  ことも、いずれも不在として返す（`absent_reason` に区別を残す）
+- `absent`: 対象の文書に見つからない。リンク先が指定範囲外なら `absent_reason` に `outside_scope` を返す。
 - `duplicate`: 同じ[DLID]が複数見つかった。一意の現在パスを推定せず、`duplicate_paths` に見つけたものを並べる
 - `unresolved`: リンク先パスを参照元から解決できない（設計書が分類を定めていない入力。下の解釈を参照）
 
 不在の参照先を[Index 対象リスト]の中から探す（要件 D-062）
 
-- `check_reference` は、リンク先のパスが示すディレクトリだけを走査する。別のディレクトリへ移動した文書は、そこでは
-  `absent` になる
+- `check_reference` は、指定された文書のうちリンク先の親ディレクトリ配下にあるものを調べる。
 - `relocate` は、`absent` の結果を、`DlidIndex`（[Index 対象リスト]の文書を読んで作った、[DLID]と現在のパスの対応）で
   引き直す。一意に見つかれば `path_mismatch`（`current_path` に現在のパス）、複数見つかれば `duplicate`、見つからな
-  ければ `absent` のままにする。指定ディレクトリが無い・読めない場合の `absent` も引き直す（ディレクトリごと
-  移動した場合に当たる）
+  ければ `absent` のままにする。
 - `DlidIndex` は現物を読んだ結果だけを持つ。保存済みの[ToC]・管理状態は使わない。[Index 対象リスト]の外へ移動した
   文書は探さない
 
 仕様の解釈（設計書が値や形式を定めていない点）
 
-- 走査は、指定ディレクトリ（リンク先パスの親ディレクトリ）の配下を再帰的に行う。DES-005 §2 でディレクトリの指定が
-  配下を再帰的に集めるのと同じである。FR-010 が「指定ディレクトリの外へ移動した文書は発見できない」と述べるので、
-  配下の移動は発見できる前提とする。指定ディレクトリの外にある文書は、見つけても移動先を推測しない（不在）
 - 参照元のパス・リンク先は、プロジェクトルート相対（`/` 区切り、NFC）で扱う。リンク先パスが空なら参照元の文書自身
 - リンク先がプロジェクトルートの外に出るとき（絶対パスを含む）と、リンク先のパスが Markdown でないときは、
   `unresolved`（`unresolved_reason` は `outside_root`・`not_markdown`）とする。走査せず、別の結果に推測しない。
@@ -48,11 +42,6 @@ DES-007 §1、DES-009 §1 と REQ-005 FR-009・FR-010、REQ-001 D-025・D-048 �
 - 見つかった数は、（文書）＋（見出し）の合計で数える。同じ文書の中に同じ[セクション ID]が 2 つあるときも重複とする
 - 読めない・UTF-8 として復号できない文書は、走査から除き、`unreadable_files` に残す（結果の証拠）。
   その文書に[DLID]があっても、見つかったとは扱わない
-- `target_spec.expand` は、読めない下位ディレクトリを黙って飛ばす。指定ディレクトリ自体の読めなさだけを `absent` の
-  `directory_unreadable` として返し、下位ディレクトリの読めなさは検出しない。固定の除外の名前の指定ディレクトリ
-  （`build` など）は、参照が明示しているので走査する。その配下の固定の除外の名前は走査しない（要件 D-055）。
-  `*`・`?`・`[` を含む名前のディレクトリは、
-  `expand` がパターンとして扱うので、正しく扱えない
 - 走査の結果は、同じ `DirectoryScanner` の間は再利用する（同じ検査の中で同じディレクトリを何度も読まない）。
   検査の時点は、検査 1 回につき 1 つで、`checked_at`（呼び出し側から渡せる。省かれたら現在の UTC）
 """
@@ -60,6 +49,7 @@ DES-007 §1、DES-009 §1 と REQ-005 FR-009・FR-010、REQ-001 D-025・D-048 �
 import os
 import posixpath
 import unicodedata
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from html.parser import HTMLParser
 from pathlib import Path
@@ -67,18 +57,15 @@ from pathlib import Path
 from .clock import utc_now
 from .markdown_reader import (
     Heading,
+    has_scheme,
     parse_markdown,
     read_document,
     read_frontmatter,
+    split_destination,
     split_lines,
 )
 from .references import FormalReference, extract_from_document
-from .target_spec import (
-    MODE_TARGETS,
-    TargetSpec,
-    expand,
-    is_markdown,
-)
+from .target_spec import is_markdown
 
 STATUS_MATCH = "match"
 STATUS_PATH_MISMATCH = "path_mismatch"
@@ -88,9 +75,7 @@ STATUS_DUPLICATE = "duplicate"
 STATUS_UNRESOLVED = "unresolved"
 
 ABSENT_NOT_FOUND = "not_found"
-ABSENT_DIRECTORY_MISSING = "directory_missing"
-ABSENT_DIRECTORY_UNREADABLE = "directory_unreadable"
-ABSENT_NOT_DIRECTORY = "not_directory"
+ABSENT_OUTSIDE_SCOPE = "outside_scope"
 
 UNRESOLVED_OUTSIDE_ROOT = "outside_root"
 UNRESOLVED_NOT_MARKDOWN = "not_markdown"
@@ -113,12 +98,11 @@ class ScannedDocument:
 
 @dataclass(frozen=True)
 class ScannedDirectory:
-    """実走査の結果。`absent_reason` が値を持つときは、走査できなかった（`documents` は空）。"""
+    """対象リストのうち、ディレクトリ内の文書を解析した結果。"""
 
     directory: str
     documents: dict[str, ScannedDocument] = field(default_factory=dict)
     unreadable_files: tuple[str, ...] = ()
-    absent_reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -197,10 +181,11 @@ def _read_text(path: str) -> str:
 
 
 class DirectoryScanner:
-    """指定ディレクトリ（プロジェクトルート相対）の配下を実走査して、文書の一覧を得る。結果は再利用する。"""
+    """対象文書と記録済みスコープのうち、参照先ディレクトリ配下の文書を読む。"""
 
-    def __init__(self, root: str | Path) -> None:
+    def __init__(self, root: str | Path, paths: Iterable[str]) -> None:
         self.root = os.path.abspath(root)
+        self.paths = frozenset(paths)
         self._cache: dict[str, ScannedDirectory] = {}
 
     def scan(self, directory: str) -> ScannedDirectory:
@@ -209,32 +194,10 @@ class DirectoryScanner:
         return self._cache[directory]
 
     def _scan(self, directory: str) -> ScannedDirectory:
-        absolute = self.root if directory == "." else os.path.join(self.root, directory)
-        try:
-            os.stat(absolute)
-        except (FileNotFoundError, NotADirectoryError):
-            return ScannedDirectory(directory, absent_reason=ABSENT_DIRECTORY_MISSING)
-        except OSError:
-            return ScannedDirectory(
-                directory, absent_reason=ABSENT_DIRECTORY_UNREADABLE
-            )
-        if not os.path.isdir(absolute):
-            return ScannedDirectory(directory, absent_reason=ABSENT_NOT_DIRECTORY)
-        try:
-            os.listdir(absolute)
-        except OSError:
-            return ScannedDirectory(
-                directory, absent_reason=ABSENT_DIRECTORY_UNREADABLE
-            )
-        # 参照の明示するディレクトリそのものは、固定の除外の名前でも走査する（要件 D-055）
-        expansion = expand(
-            TargetSpec(mode=MODE_TARGETS, dirs=(directory,)),
-            self.root,
-            scan_excluded_start=True,
-        )
+        prefix = "" if directory == "." else directory + "/"
         documents: dict[str, ScannedDocument] = {}
         unreadable: list[str] = []
-        for path in expansion.files:
+        for path in sorted(path for path in self.paths if path.startswith(prefix)):
             try:
                 text = _read_text(os.path.join(self.root, path))
             except (OSError, UnicodeDecodeError):
@@ -262,16 +225,69 @@ def _relative_to_root(root: str, path: str) -> str:
 
 
 def _resolve_target(source_path: str, reference: FormalReference) -> str | None:
+    return resolve_link(source_path, reference.path)
+
+
+def resolve_link(source_path: str, link_path: str) -> str | None:
     """参照元を基準にリンク先を解決する。ルートの外に出るときは `None`。"""
-    if reference.path == "":
+    if link_path == "":
         return source_path
-    link = _normalize(reference.path)
+    link = _normalize(link_path)
     if link.startswith("/"):
         return None
     target = posixpath.normpath(posixpath.join(posixpath.dirname(source_path), link))
     if target == ".." or target.startswith("../"):
         return None
     return target
+
+
+def broken_anchor_warnings(
+    root: Path, before: dict[str, str], read_files: Iterable[str],
+) -> list[str]:
+    """付与で元の見出しに届かなくなったリンクを、確定した読む範囲から報告する。"""
+    changes: dict[str, dict[str, str]] = {}
+    after: dict[str, str] = {}
+    warnings = []
+    for path, old in before.items():
+        try:
+            new = _read_text(str(root / path))
+        except (OSError, UnicodeDecodeError) as exc:
+            warnings.append(f"{path}: 付与前後のアンカーを比較できない: {exc}")
+            continue
+        after[path] = new
+        explicit = explicit_anchors(new)
+        moved = {
+            previous.anchor: current.anchor
+            for previous, current in zip(read_document(old).headings, read_document(new).headings)
+            if previous.anchor != current.anchor and previous.anchor not in explicit
+        }
+        if moved:
+            changes[path] = moved
+    if not changes:
+        return warnings
+    for path in read_files:
+        try:
+            text = after[path] if path in after else _read_text(str(root / path))
+        except (OSError, UnicodeDecodeError) as exc:
+            warnings.append(f"{path}: 付与で壊れたリンクを確認できない: {exc}")
+            continue
+        document = read_document(text)
+        links = [(ref.href, ref.start_line) for ref in document.references]
+        links.extend(
+            (link.href, link.line) for link in document.links
+            if link.kind == "link" and link.reference_label is None
+        )
+        for href, line in links:
+            if has_scheme(href):
+                continue
+            link_path, fragment = split_destination(href)
+            target = resolve_link(path, link_path)
+            if target in changes and fragment in changes[target]:
+                current = changes[target][fragment]
+                warnings.append(
+                    f"{path}:{line + 1}: 付与でリンク先のアンカーが変わった: {href} → #{current}"
+                )
+    return warnings
 
 
 @dataclass(frozen=True)
@@ -299,13 +315,12 @@ def check_reference(
     reference: FormalReference,
     *,
     checked_at: str | None = None,
-    scanner: DirectoryScanner | None = None,
+    scanner: DirectoryScanner,
 ) -> ReferenceCheckResult:
     """[正式な参照] 1 件を、リンク先の親ディレクトリの実走査で検査する。
 
     `source_path` は参照元の文書のプロジェクトルート相対パス。何も書き込まない。
     """
-    scanner = scanner or DirectoryScanner(root)
     when = checked_at or utc_now()
     source = _relative_to_root(scanner.root, source_path)
 
@@ -341,14 +356,10 @@ def check_reference(
         scanned_file_count=len(scanned.documents),
         unreadable_files=scanned.unreadable_files,
     )
-    if scanned.absent_reason is not None:
-        return result(
-            status=STATUS_ABSENT, absent_reason=scanned.absent_reason, **common
-        )
-
     hits = _find_hits(scanned, reference.dlid)
     if not hits:
-        return result(status=STATUS_ABSENT, absent_reason=ABSENT_NOT_FOUND, **common)
+        reason = ABSENT_NOT_FOUND if target in scanner.paths else ABSENT_OUTSIDE_SCOPE
+        return result(status=STATUS_ABSENT, absent_reason=reason, **common)
     if len(hits) > 1:
         return result(
             status=STATUS_DUPLICATE,
@@ -389,7 +400,7 @@ def check_reference(
 
 
 class DlidIndex:
-    """[Index 対象リスト]の文書から読んだ、[DLID]と現在のパスの対応（要件 D-062）。
+    """読む範囲の文書から読んだ、[DLID]と現在のパスの対応（要件 D-062）。
 
     現物を読んだ結果だけを持つ。保存済みの[ToC]・管理状態は入力に取らない。
     """
@@ -414,9 +425,12 @@ class DlidIndex:
         return tuple(self._hits.get(dlid, ()))
 
 
-def build_index(root: str | Path, paths) -> DlidIndex:
-    """[Index 対象リスト]の文書を読んで、対応を作る。読めない文書は、見つかったとは扱わない。"""
-    index = DlidIndex()
+def build_index(
+    root: str | Path, paths: Iterable[str], index: DlidIndex | None = None,
+) -> DlidIndex:
+    """読む範囲の文書を読み、対応を作るか、既存の対応に足す。"""
+    if index is None:
+        index = DlidIndex()
     base = os.path.abspath(root)
     for path in paths:
         try:
@@ -429,11 +443,11 @@ def build_index(root: str | Path, paths) -> DlidIndex:
 
 
 def relocate(result: ReferenceCheckResult, index: DlidIndex) -> ReferenceCheckResult:
-    """不在の参照先を、[Index 対象リスト]の文書の中から探す（要件 D-062）。
+    """不在の参照先を、読む範囲の文書の中から探す（要件 D-062）。
 
     リンク先のパスが示すディレクトリに参照先が無い（`absent`）ときだけ働く。一意に見つかればパスの不一致
     （`current_path` に現在のパス）、複数見つかれば重複にする。見つからなければ、不在のまま返す。
-    [Index 対象リスト]の外へ移動した文書は探さない。
+    読む範囲の外へ移動した文書は探さない。
     """
     if result.status != STATUS_ABSENT:
         return result
@@ -465,14 +479,15 @@ def check_document(
     source_path: str,
     *,
     checked_at: str | None = None,
-    scanner: DirectoryScanner | None = None,
+    scanner: DirectoryScanner,
 ) -> list[ReferenceCheckResult]:
     """参照元の文書の[正式な参照]をすべて検査する（定義の行の順）。
 
     参照元の文書を読めない（存在しない・UTF-8 として復号できない）ときは `ReferenceCheckError`。
     """
-    scanner = scanner or DirectoryScanner(root)
     source = _relative_to_root(scanner.root, source_path)
+    if source not in scanner.paths:
+        raise ReferenceCheckError(f"指定の範囲外にある参照元: {source}")
     try:
         text = _read_text(os.path.join(scanner.root, source))
     except (OSError, UnicodeDecodeError) as error:

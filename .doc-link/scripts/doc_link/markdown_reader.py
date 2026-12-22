@@ -24,7 +24,8 @@ markdown-it-py の解析結果を使い、独自の正規表現で判定しな�
 - 見出しは、引用ブロックやリストの中のものも、markdown-it-py が見出しとして解析したものはすべて見出しとする。
   セクションの範囲は、文書内の出現順で、その見出し以後の最初の「同じ階層以上（レベルの数字が同じか小さい）」の
   見出しの直前まで（なければ文書の末尾まで）とする
-- 見出しの[セクション ID]は、末尾にある DLID 専用の HTML コメント、または旧形式の末尾の平文 DLID から読む
+- 見出しの[セクション ID]は、末尾にある DLID 専用の HTML コメント（直前の空白の有無を問わない）、
+  または旧形式の末尾の平文 DLID から読む。GitHub と同じく、コメント直前の空白はアンカーに反映する
 - 見出しのアンカーの元になる表示文字列は、テキスト・コード・文字参照の展開結果・画像の代替テキストを連結し、
   行内の改行（setext の複数行）は `\\n` のまま残す。`\\n` は制御文字（Cc）なので取り除かれる。HTML のタグ
   （行内 HTML）は文字列に含めない
@@ -112,15 +113,13 @@ def _heading_id(inline: Token) -> tuple[str | None, str]:
         comment = children[-1].content
         match = _DLID_COMMENT_PATTERN.fullmatch(comment)
         if match and content.endswith(comment):
-            prefix = content[:-len(comment)]
-            if not prefix or prefix.endswith((" ", "\t")):
-                return match[1], comment
+            return match[1], comment
     legacy = find_dlid_at_end(content)
     return legacy, legacy or ""
 
 
 def find_heading_dlid(text: str) -> str | None:
-    """doc-db の見出しパスの末尾から新旧どちらの節 ID も読み取る。"""
+    """見出しの原文から新旧どちらの節 ID も読み取る。"""
     tokens, _ = parse_markdown(f"# {text}")
     if not tokens or tokens[0].type != "heading_open":
         return None
@@ -376,11 +375,7 @@ def _read_headings(
                 break
         section_id, id_markup = _heading_id(inline)
         display = _display_text(inline)
-        if id_markup.startswith("<!--"):
-            prefix = inline.content.rstrip()[:-len(id_markup)]
-            separation = prefix[len(prefix.rstrip(" \t")):]
-            if separation:
-                display = display.removesuffix(separation)
+        # HTML コメントは描画されないが、直前の空白は GitHub のアンカーに残る。
         shown = display.rstrip()
         if section_id is not None and id_markup == section_id:
             shown = shown.removesuffix(section_id).rstrip()

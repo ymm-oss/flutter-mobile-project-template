@@ -44,10 +44,8 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 - 重複の検出は `dlid.find_duplicates` による、対象文書の中の複数の箇所である。管理状態は、重複した[DLID]の
   「記録されたパス」を得るために読む。対象文書に 1 箇所しかない[DLID]は、管理状態の記録のパスと違っても
   重複とせず、報告しない（文書の移動・セクションの移動は変更集合の仕事であり、付与操作の対象ではない）
-- 管理状態の[DLID]の収集は、全キーの[確定 ToC]の `documents` の `doc_link_id` と `sections` の `section_id` である。
-  [セクション ID]のパスは、その `doc_link_id` の文書のパスである。パスは[文書情報]（`state_store.load_document_info`
-  の `path`）から得る。[文書情報]が無い（`missing`）か、記録の無い[DLID]は「記録されたパスが無い」とする。
-  それ以外の管理状態の読取りの失敗は、`kind` を保って失敗にする。管理状態のキーが 1 件も無いことは、失敗でない
+- 原本の候補を示すため、索引済みハッシュを持つ[DLID 索引]の記録から、各[DLID]のパスを得る。
+  記録の無い[DLID]は「記録されたパスが無い」とする。読取りに失敗した場合は、`kind` を保って失敗にする
 - 原本の候補は、記録されたパスのどれかと一致するパスの箇所である。候補が 1 つに絞れても、利用者が原本を指定する
   まで計画は確定しない（D-029、E-03 → E-04）。計画は候補を示すだけで、原本を決めない
 - 原本の指定が、重複していない[DLID]を指す、または重複の箇所のどれにも当たらないとき、`PlanFailure` で拒否する。
@@ -231,35 +229,25 @@ def _state_failure(exc: state_store.StateStoreError) -> PlanFailure:
     )
 
 
-def _recorded_owners(root: Path) -> dict[str, set[str]]:
-    """全キーの[確定 ToC]に記録された[DLID]から、所属する文書の[文書 ID]の集合への対応。"""
-    owners: dict[str, set[str]] = {}
+def _recorded_paths(root: Path) -> dict[str, set[str]]:
+    """確定した[DLID 索引]の記録から、各 ID を含む文書のパスを得る。"""
+    paths: dict[str, set[str]] = {}
     try:
-        for key in state_store.list_toc_keys(root):
-            toc = state_store.load_confirmed_toc(root, key)
-            for entry in toc["documents"]:
-                owners.setdefault(entry["doc_link_id"], set()).add(entry["doc_link_id"])
-            for entry in toc["sections"]:
-                owners.setdefault(entry["section_id"], set()).add(entry["doc_link_id"])
+        records = state_store.load_all_dlid_records(root)
     except state_store.StateStoreError as exc:
         raise _state_failure(exc) from exc
-    return owners
-
-
-def _recorded_paths(root: Path, owner_ids: set[str]) -> tuple[str, ...]:
-    paths: set[str] = set()
-    for doc_id in owner_ids:
-        try:
-            paths.add(state_store.load_document_info(root, doc_id)["path"])
-        except state_store.StateStoreError as exc:
-            if exc.kind == state_store.KIND_MISSING:
-                continue  # [文書情報]が無い[DLID]は、記録されたパスが無い
-            raise _state_failure(exc) from exc
-    return tuple(sorted(paths))
+    for record in records:
+        if record["indexed_hash"] is None:
+            continue
+        path = record["path"]
+        paths.setdefault(record["doc_link_id"], set()).add(path)
+        for section in record["sections"]:
+            paths.setdefault(section["section_id"], set()).add(path)
+    return paths
 
 
 def _report_duplicates(
-    root: Path, duplicates: list[DuplicateDlid], origins: dict[str, DlidLocation]
+    root: Path, duplicates: list[DuplicateDlid], origins: dict[str, DlidLocation],
 ) -> list[DuplicateReport]:
     by_dlid = {duplicate.dlid: duplicate for duplicate in duplicates}
     unknown = sorted(set(origins) - set(by_dlid))
@@ -282,14 +270,12 @@ def _report_duplicates(
                 ],
             )
     if not duplicates:
-        # 管理状態は重複の記録のパスを得るためだけに読む。重複が無いときも、読めないことは失敗にする。
-        _recorded_owners(root)
         return []
 
-    owners = _recorded_owners(root)
+    recorded = _recorded_paths(root)
     reports = []
     for duplicate in duplicates:
-        paths = _recorded_paths(root, owners.get(duplicate.dlid, set()))
+        paths = tuple(sorted(recorded.get(duplicate.dlid, ())))
         reports.append(
             DuplicateReport(
                 dlid=duplicate.dlid,

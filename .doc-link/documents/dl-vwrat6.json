@@ -1,112 +1,83 @@
 {
-  "applied_hash": "49464e6e1d5b53af190a6bf210ec175341bfae052896e2f28a0b2fa4d5bee6e6",
-  "content_hash": "49464e6e1d5b53af190a6bf210ec175341bfae052896e2f28a0b2fa4d5bee6e6",
   "doc_link_id": "dl-vwrat6",
-  "keywords": [
-    ".agents/skills/",
-    "SKILL.md",
-    "AGENTS.md",
-    "Claude Code",
-    "symlink",
-    "scripts/sync-ai-skills.sh",
-    "公式 Dart / Flutter スキル",
-    "skills_config.json",
-    "contentHash",
-    "Dart and Flutter MCP Server"
-  ],
+  "indexed_hash": "ab05253f879a091174a58cee0a7589a3657369e024d0307372bd4e655432a24c",
   "last_check": {
     "result": "success"
   },
   "path": "docs/AI_SKILLS.md",
-  "purpose": "複数のAIツールで同じスキルを使えるよう、共有スキルの配置と読み取り方、および公式 Dart / Flutter スキルの取り込み・更新方針を定める。",
   "references": [],
   "sections": [
     {
-      "content_hash": "2a0e98cce9ccc6729865054e07f822c851c3e5947933813d08acfaf0c663b1ab",
-      "heading": "公式の Dart / Flutter スキル",
-      "position": 5,
-      "section_id": "dl-xwtrj1"
-    },
-    {
-      "content_hash": "2deff033252ae8cd26b2ce93b4c80c031491ed6622ff6d6af0bc6afa9e63961d",
-      "heading": "スキルの追加と削除",
-      "position": 4,
-      "section_id": "dl-27p93y"
-    },
-    {
-      "content_hash": "2e4d3d1d342a3f84062b9a701940d460ebb3268871b6ef285502f3e06398c57c",
+      "content_hash": "2ab92f5ab172ce770971952d845117a163aa90eb1bbea42b8a1302031d0941ff",
       "heading": "AI スキルの配置",
       "position": 0,
       "section_id": "dl-gsd2sf"
     },
     {
-      "content_hash": "435f9fcf0395cca3a5c91e480c2ff430e56450ea0c62d8c7c6f56fd80e4553c4",
-      "heading": "ディレクトリ",
-      "position": 2,
-      "section_id": "dl-f4t3zd"
-    },
-    {
-      "content_hash": "7feab3d79d86be8e4610fbbe533a4faf338e97d96748ca0f12a3ea86b076437f",
-      "heading": "Windows",
-      "position": 11,
-      "section_id": "dl-kapbes"
-    },
-    {
-      "content_hash": "85f3c4240285cf45fd3797544c53a6ef1110146cb7b6a90de74dc35e9e33ba87",
-      "heading": "設定ファイル",
-      "position": 6,
-      "section_id": "dl-r2q6yd"
-    },
-    {
-      "content_hash": "8876f8c1ff0848029f009f4a23fdc609d3c9b11678f2d98f4345beba30423ba9",
-      "heading": "ツールごとの読み取り",
-      "position": 1,
-      "section_id": "dl-8y8eeq"
-    },
-    {
-      "content_hash": "a8c574941ecc6dcd7780a7721b2d94414f220c8af0e76688ad50b81b84f7290b",
-      "heading": "Dart and Flutter MCP Server を前提にするスキル",
-      "position": 9,
-      "section_id": "dl-m2t10z"
-    },
-    {
-      "content_hash": "c322c405f9c73ba333ac1a575974aecba50951b016a8a8a0a42bedb184cfd217",
+      "content_hash": "2bf18ce59a74579469358015641ef08231fc5c5403d43bef726f1a340d73189c",
       "heading": "外した公式スキル",
       "position": 8,
       "section_id": "dl-a96yqe"
     },
     {
-      "content_hash": "d6e6a96e70775f4d6d8f61d0c61acc42450ffea6b0acd6792aa54f275e1d1757",
-      "heading": "更新",
-      "position": 7,
-      "section_id": "dl-g2vxbj"
+      "content_hash": "470fe3b0d075f489c00df369cdaf993fab8423b03fa3ad0c19994509d60e0f40",
+      "heading": "Dart and Flutter MCP Server を前提にするスキル",
+      "position": 9,
+      "section_id": "dl-m2t10z"
     },
     {
-      "content_hash": "ee414c7a7a7df55e32c07afd9835e4f5603dff930afd69cba46b9131a12fe3d7",
+      "content_hash": "6b73f9581198e3b02a17770996eea7f81d687d1966b1db039da04e71c958f50e",
+      "heading": "設定ファイル",
+      "position": 6,
+      "section_id": "dl-r2q6yd"
+    },
+    {
+      "content_hash": "8674b523a094bb1d96d18ae357be7c2129c61f7b7ce87b824242c7ebb11b5723",
+      "heading": "公式の Dart / Flutter スキル",
+      "position": 5,
+      "section_id": "dl-xwtrj1"
+    },
+    {
+      "content_hash": "9b0ff95e6653dca5fcf65536dd40b6bef8e72ad84679ac3f787ba6c83108e95d",
+      "heading": "ツールごとの読み取り",
+      "position": 1,
+      "section_id": "dl-8y8eeq"
+    },
+    {
+      "content_hash": "af14cb86108df56abfb80ceeff6dd09683043c2ab6c2cbfa18558c5aa67cb38e",
+      "heading": "検査の対象外",
+      "position": 10,
+      "section_id": "dl-xvxps1"
+    },
+    {
+      "content_hash": "b1d17aa788e2fe44093e9475a668e9711f4aad138eec9320b77a3f343b36a7e8",
+      "heading": "スキルの追加と削除",
+      "position": 4,
+      "section_id": "dl-27p93y"
+    },
+    {
+      "content_hash": "b5440bab87f49782c84147121d54610807873442094c05e6d2d596e792f15221",
       "heading": "AGENTS.md と Cursor Rules との境界",
       "position": 3,
       "section_id": "dl-yadwt6"
     },
     {
-      "content_hash": "f900b8b32d1c0761795ca7aa4e5b24917921cb40e13ee143ff3ed26a9411ece8",
-      "heading": "検査の対象外",
-      "position": 10,
-      "section_id": "dl-xvxps1"
+      "content_hash": "bbfef61092a48d3f9dcbeedae0ae01067063fd9454094a739797bb8505a509c6",
+      "heading": "更新",
+      "position": 7,
+      "section_id": "dl-g2vxbj"
+    },
+    {
+      "content_hash": "c3898609bc01e68d3d1d6cf92692e17d567f9241ed1f68aac16ab63599f3871f",
+      "heading": "Windows",
+      "position": 11,
+      "section_id": "dl-kapbes"
+    },
+    {
+      "content_hash": "d5e5bff304b69b5c2bb7b62b532bd90f64ab31df78b29d2cf60af8af6bf2fa1b",
+      "heading": "ディレクトリ",
+      "position": 2,
+      "section_id": "dl-f4t3zd"
     }
-  ],
-  "summary": [
-    "共有スキルの実体を .agents/skills/ に置いてコミットし、Cursor、GitHub Copilot、OpenAI Codex は直接、Claude Code は .claude/skills の symlink 経由で読む。",
-    "リポジトリ固有の SKILL.md の命名と記述書式、常時適用する AGENTS.md および Cursor 固有ルールとの役割分担を示す。",
-    "スキルの追加・削除、symlink の復旧、scripts/sync-ai-skills.sh --check による CI 検査を説明する。",
-    "公式 Dart / Flutter スキルの取り込み元、バージョンを固定した skills パッケージによる選択更新、設定ファイルの管理と差分レビューの方針を示す。",
-    "このテンプレートに合わない公式スキルの除外理由と除外方法、Dart and Flutter MCP Server を前提にするスキルを整理する。",
-    "公式スキルに適用しない書式検査と contentHash の照合、Windows での symlink 設定やコピーによる一時復旧を説明する。"
-  ],
-  "tasks": [
-    "共有スキルの追加・削除や、AI ツールごとのスキル配置を確認する。",
-    "常時適用する規約と依頼時に実行する作業手順の置き場を判断する。",
-    "公式 Dart / Flutter スキルの取り込み、更新、除外、レビューを行う。",
-    "スキル一覧の重複、symlink の不整合、CI 検査や MCP Server の前提条件を確認する。"
-  ],
-  "title": "AI スキルの配置"
+  ]
 }

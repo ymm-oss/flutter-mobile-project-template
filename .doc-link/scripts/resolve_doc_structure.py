@@ -177,7 +177,7 @@ def parse_config(content):
     lines = content.split("\n")
 
     for i, line in enumerate(lines):
-        stripped = line.strip()
+        stripped = _without_inline_comment(line.strip())
 
         # コメント・空行をスキップ
         if not stripped or stripped.startswith("#"):
@@ -237,9 +237,6 @@ def parse_config(content):
                 current_dict[key] = _parse_value(value) if value else ""
         elif stripped.startswith("- ") and current_list is not None:
             item = stripped[2:].strip().strip("\"'")
-            # インラインコメント除去
-            if "  #" in item and not item.startswith('"'):
-                item = item[: item.index("  #")].strip()
             current_list.append(item)
 
     return result
@@ -275,13 +272,25 @@ def _lookahead_is_list(lines, start_idx, parent_indent=4):
     return True
 
 
+def _without_inline_comment(value):
+    """引用符の外で、空白に続く # から行末までを除く。"""
+    quote = None
+    for index, char in enumerate(value):
+        if quote is not None:
+            if char == quote:
+                escaped = index - len(value[:index].rstrip("\\"))
+                if quote == "'" or escaped % 2 == 0:
+                    quote = None
+        elif char in "\"'" and (index == 0 or value[index - 1] in " \t[,:-"):
+            quote = char
+        elif char == "#" and (index == 0 or value[index - 1].isspace()):
+            return value[:index].rstrip()
+    return value
+
+
 def _parse_value(value):
     """YAML 値をパースする（文字列、数値、真偽値、インライン配列）。"""
-    value = value.strip()
-
-    # インラインコメント除去（クォート外）
-    if not value.startswith('"') and "  #" in value:
-        value = value[: value.index("  #")].strip()
+    value = _without_inline_comment(value.strip())
 
     # インライン配列: [] or [a, b, c]
     if value.startswith("[") and value.endswith("]"):
@@ -364,12 +373,12 @@ def is_excluded(filepath, root_dir, exclude_patterns):
     rel_path = normalize_path(filepath.relative_to(root_dir))
     path_parts = rel_path.split("/")
     dir_parts = path_parts[:-1]  # ファイル名を除く
-    dir_path = "/".join(dir_parts)
 
     for pattern in exclude_patterns:
         normalized = normalize_path(pattern.strip("/"))
         if "/" in normalized:
-            if normalized in dir_path:
+            parts = normalized.split("/")
+            if any(dir_parts[start:start + len(parts)] == parts for start in range(len(dir_parts))):
                 return True
         else:
             if normalized in dir_parts:

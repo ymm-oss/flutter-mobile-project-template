@@ -1,108 +1,83 @@
 {
-  "applied_hash": "6f423984712757f4ce50970915ac9bbc7ea0b4e87f215c3468d604247d28ee4d",
-  "content_hash": "6f423984712757f4ce50970915ac9bbc7ea0b4e87f215c3468d604247d28ee4d",
   "doc_link_id": "dl-j03r85",
-  "keywords": [
-    "プルリクエスト",
-    "レビュー対応",
-    "コミット分割",
-    "rebase",
-    "force-push",
-    "マージコミット",
-    "synchronize",
-    "pr-rebase-detector.yaml"
-  ],
+  "indexed_hash": "ac6bd47c8ad8ccd2168ddc85602438f34678ebde479c13cdfadf853f5bea42d9",
   "last_check": {
     "result": "success"
   },
   "path": "docs/PR_GUIDELINES.md",
-  "purpose": "レビュー済みの差分を追いやすくし、レビュアーと開発者の確認負荷を下げるために、プルリクエストのレビュー対応と履歴管理の方針を定める。",
   "references": [],
   "sections": [
     {
-      "content_hash": "0583ada60baf42dd0473ce4bdf6c5f470c0fe9e65542e7a70546523186718d9b",
-      "heading": "補足",
-      "position": 11,
-      "section_id": "dl-e2nsfn"
-    },
-    {
-      "content_hash": "1bf7a9472137f36e3c49838127d4599173245baa6dece7a103bc28a5d2c867d7",
-      "heading": "基本方針",
-      "position": 3,
-      "section_id": "dl-h6g4v5"
-    },
-    {
-      "content_hash": "30750fcc948357d319683ee667d84e5f108e60d7684fbd46c1128e5af108e001",
-      "heading": "目的",
-      "position": 2,
-      "section_id": "dl-31st8z"
-    },
-    {
-      "content_hash": "423b17d469213202d5e179dc88ad00f2d9138fcb583eb1eea65543d46fce9ea2",
-      "heading": "リベース検出の自動化",
-      "position": 8,
-      "section_id": "dl-yfhx1v"
-    },
-    {
-      "content_hash": "42cc6125011811f9f808ddd79c1ed7b18cf12054b06c7e4f925dade065b258cd",
-      "heading": "運用例",
-      "position": 6,
-      "section_id": "dl-kxm049"
-    },
-    {
-      "content_hash": "4337683ce49f77becc84867b3c9414723def6dde879f0f181d313acb38ff37ae",
-      "heading": "2. コミットの分割",
-      "position": 5,
-      "section_id": "dl-82cxeq"
-    },
-    {
-      "content_hash": "49e77af522ede22f76677d336d210cb4f50dfa18d9262ece8745d61e97916eb3",
-      "heading": "検出の仕組み",
-      "position": 9,
-      "section_id": "dl-7pcbfn"
-    },
-    {
-      "content_hash": "72a30082228f9516deb881d61dcbf2ab5dddc0a7bdabcdf2d5a0a2dbed2c5b87",
-      "heading": "プルリクエストの運用方針について",
-      "position": 0,
-      "section_id": "dl-9e2n4q"
-    },
-    {
-      "content_hash": "79f320a733fbb14f2ba6296449017b1b94b643a436739aaf01347b033b64e878",
+      "content_hash": "0d0ac5d29bb6173dc3923938ff2bebc56d2096d8e1f4c63ed21118589ec39e34",
       "heading": "想定フロー",
       "position": 7,
       "section_id": "dl-mwpgmz"
     },
     {
-      "content_hash": "85c4b5b2b02b65fc437225ee7a89259474794f8fcef1e12e25b826229681ff61",
+      "content_hash": "14d78ade534f79f4b3803bc80339d70432690037baa298e84e52f2cf3ffbd52f",
+      "heading": "補足",
+      "position": 11,
+      "section_id": "dl-e2nsfn"
+    },
+    {
+      "content_hash": "355993539c7b313b2ceb41eab715dc5e10d89d357e3463e2510f58665c5c96df",
+      "heading": "運用例",
+      "position": 6,
+      "section_id": "dl-kxm049"
+    },
+    {
+      "content_hash": "4154b8ce5b8e3c9b6940b2ec006a9ef42dcd194050c889debef53b94e5830a93",
+      "heading": "1. リベース & 強制 PUSH の禁止",
+      "position": 4,
+      "section_id": "dl-zpra93"
+    },
+    {
+      "content_hash": "5317b4d5795dfb7ae898bf2a9f128f321272468ae3fe5886cfebebdeace89dd3",
+      "heading": "プルリクエストの運用方針について",
+      "position": 0,
+      "section_id": "dl-9e2n4q"
+    },
+    {
+      "content_hash": "5f14460ac6c3fa461e023900360147208659427cf20c97bf871ab21c98023a52",
+      "heading": "検出の仕組み",
+      "position": 9,
+      "section_id": "dl-7pcbfn"
+    },
+    {
+      "content_hash": "711087e74cacdc9379b4a45f92d919d77cb54cabb390d31cc7818c563064c150",
+      "heading": "基本方針",
+      "position": 3,
+      "section_id": "dl-h6g4v5"
+    },
+    {
+      "content_hash": "920ecf11e90f1b927e8991a8ecdae998a6e433d96c64fa55bb43044d88fb7c88",
+      "heading": "リベース検出の自動化",
+      "position": 8,
+      "section_id": "dl-yfhx1v"
+    },
+    {
+      "content_hash": "9cf716de727e9c2905b57068539308b543cbdcd7f5cba8a8c6ca624b94ca513a",
       "heading": "背景",
       "position": 1,
       "section_id": "dl-9j3d58"
     },
     {
-      "content_hash": "9263604c6a75301143b562742a3c91cac8a989f248b6e63a07ca81e6c37c5a11",
+      "content_hash": "ae3b46fb6875cfd82f2313e26c97305269267ea48a9cb589abcd54c59a71a35a",
       "heading": "警告が表示された場合の対応",
       "position": 10,
       "section_id": "dl-qckc4w"
     },
     {
-      "content_hash": "b4a1f926361166f93d7fc132b600d11c70f366861f7a44b64c886935d4e60ce8",
-      "heading": "1. リベース & 強制 PUSH の禁止",
-      "position": 4,
-      "section_id": "dl-zpra93"
+      "content_hash": "f40113650ddd7a5f02ca15736f05376a057536e485986405527ec3f1b45ed405",
+      "heading": "2. コミットの分割",
+      "position": 5,
+      "section_id": "dl-82cxeq"
+    },
+    {
+      "content_hash": "f62eeb179492c75a5d247290eb6418cdf9cd31dcfb1dce631fa805f8ca6bdd50",
+      "heading": "目的",
+      "position": 2,
+      "section_id": "dl-31st8z"
     }
-  ],
-  "summary": [
-    "レビュー開始後の rebase と force-push を原則禁止し、マージコミットや新規コミットの追加を推奨する。",
-    "レビュー対応は原則としてコメント 1 件につき 1 コミットに分ける。",
-    "各コメントへの対応後に再確認を依頼し、問題がなければプロジェクト方針に従ってマージする。",
-    "自動チェックは PR の synchronize イベントで push 前の先端が push 後の履歴に残っているかを確認し、残っていなければ PR にコメントで警告する。",
-    "警告後は追加コミットやマージコミットを検討し、やむを得ない rebase や複数指摘の一括対応は事前にレビュアーと相談する。"
-  ],
-  "tasks": [
-    "PR のレビューコメントに対応し、修正コミットを整理する。",
-    "レビュー後の PR で履歴やブランチを更新する。",
-    "PR のリベース検出警告を確認し、対応方針を判断する。"
-  ],
-  "title": "プルリクエストの運用方針について"
+  ]
 }

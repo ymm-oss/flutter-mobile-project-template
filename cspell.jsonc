@@ -14,14 +14,14 @@
     },
     {
       "filename": [
+        ".github/workflows/wc-changes.yml",
         "docs/DOC_TOOLS.md",
-        ".doc-link/{README.md,scripts/doc_link/README.md}",
-        ".{agents,claude}/skills/docs-{build-index,query}/**/*.md"
+        ".doc-link/**/README.md",
+        ".{agents,claude}/skills/doc-{dlid,make-structure,resolve-dir}/**/*.md"
       ],
       // 仕様上の略称と、固定のコマンド・オプション・応答値
       "ignoreRegExpList": [
-        "/(?:\\bDLID\\b|\\b(?:embed|check|resolve|issue)[_-]dlid\\b|--(?:dlid-format|dlids)\\b)/g",
-        "/(?:`--docdb-startup`|`(?:confirm_docdb_startup|docdb_startup_failed|docdb_failed|docdb_result)`)/g"
+        "/(?:\\bDLID\\b|\\b(?:doc|embed|check|index|resolve|issue)[_-]dlid\\b|--(?:dlid-format|dlids)\\b)/g"
       ]
     }
   ],
@@ -37,6 +37,8 @@
     // ローカルの作業ファイルや検証用コピー
     "/.doc-link/local/**",
     "/.temp/**",
+    // 不正な識別子などを意図的に含むテスト入力
+    "/.doc-link/tests/fixtures/**",
     // 自動生成ファイル
     "*.*.dart",
     // ラベル定義（カラーコードで警告が出るため）

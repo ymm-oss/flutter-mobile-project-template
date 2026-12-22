@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".doc-link" / "scripts"))
 
 from doc_link import dlid_writer, embed_plan
-from doc_link.dlid import find_duplicates, issue_dlid
+from doc_link.dlid import issue_dlid
 from doc_link.markdown_reader import (
     find_dlid_at_end, find_heading_dlid, is_dlid, read_document, split_destination, strip_dlids,
 )
@@ -95,21 +95,43 @@ class DlidFormatsTest(unittest.TestCase):
 
     def test_heading_comments_and_legacy_ids_can_coexist(self):
         source = (
-            "# 概要 <!-- dl-000001 --> ##\n"
+            "# 概要<!-- dl-000001 --> ##\n"
             "## 概要 <!-- DLID-000000000002 -->\n"
             "## 旧形式 dl-000003\n"
-            "## `<!-- dl-000004 -->`\n"
-            "## <!-- dl-000005 --> 本文\n"
+            "## `<!--dl-000004-->`\n"
+            "## <!--dl-000005--> 本文\n"
         )
         headings = read_document(source).headings
         self.assertEqual(
             [h.section_id for h in headings],
             ["dl-000001", "DLID-000000000002", "dl-000003", None, None],
         )
-        self.assertEqual([h.anchor for h in headings[:3]], ["概要", "概要-1", "旧形式-dl-000003"])
+        self.assertEqual([h.anchor for h in headings[:3]], ["概要", "概要-", "旧形式-dl-000003"])
         self.assertEqual(headings[0].text_without_id, "概要")
+        self.assertEqual(find_heading_dlid("題 > 概要<!-- dl-000001 --> ##"), "dl-000001")
         self.assertEqual(find_heading_dlid("題 > 概要 <!-- dl-000001 --> ##"), "dl-000001")
-        self.assertIsNone(find_heading_dlid("題 > `<!-- dl-000004 -->`"))
+        self.assertIsNone(find_heading_dlid("題 > `<!--dl-000004-->`"))
+
+    def test_embedding_adds_compact_comments_without_migrating_legacy_headings(self):
+        path = self.root / "example.md"
+        path.write_text(
+            "---\ndoc_link_id: dl-000001\n---\n"
+            "# Old comment <!-- dl-000002 -->\n"
+            "## Old suffix DLID-000000000003\n"
+            "## New ##\n",
+            encoding="utf-8",
+        )
+        plan = embed_plan.build_plan(self.root, [path.name])
+        item, = plan.items
+        result = dlid_writer.apply_plan(self.root, plan)
+        self.assertFalse(result.failed)
+        self.assertEqual(
+            path.read_text(encoding="utf-8"),
+            "---\ndoc_link_id: dl-000001\n---\n"
+            "# Old comment <!-- dl-000002 -->\n"
+            "## Old suffix DLID-000000000003\n"
+            f"## New<!-- {item.dlid} --> ##\n",
+        )
 
     def test_query_is_split_before_decoding_the_path(self):
         self.assertEqual(split_destination("a%3Fb.md?view=1#概要"), ("a?b.md", "概要"))
@@ -159,30 +181,27 @@ class DlidFormatsTest(unittest.TestCase):
         self.assertEqual(path.read_bytes(), edited)
         self.assertEqual(list(self.root.rglob("embed_*.tmp")), [])
 
-    def test_batch_rolls_back_ids_when_inbound_link_cannot_be_written(self):
-        target = self.root / "example.md"
-        inbound = self.root / "README.md"
-        original = self.root / "original.md"
-        duplicate = "# Example dl-000001\n"
-        target.write_text(duplicate, encoding="utf-8")
-        original.write_text(duplicate, encoding="utf-8")
-        inbound.write_bytes(b"[Example](example.md#example-dl-000001)\n")
-        originals = (target.read_bytes(), inbound.read_bytes())
-        [report] = find_duplicates([(original.name, duplicate), (target.name, duplicate)])
-        plan = embed_plan.build_plan(
-            self.root, [original.name, target.name], origins={report.dlid: report.locations[0]},
-        )
+    def test_scoped_batch_rolls_back_ids_when_a_selected_document_cannot_be_written(self):
+        first = self.root.resolve() / "first.md"
+        second = self.root.resolve() / "second.md"
+        first.write_bytes(b"# First\n")
+        second.write_bytes(b"# Second\n")
+        originals = first.read_bytes(), second.read_bytes()
+        plan = embed_plan.build_plan(self.root, [first.name, second.name])
         atomic_write = dlid_writer._atomic_write
 
-        def fail_inbound(root, path, data, *, expected):
-            if path == inbound:
+        def fail_second(root, path, data, *, expected):
+            if path == second:
                 raise OSError("書き込み失敗")
             return atomic_write(root, path, data, expected=expected)
 
-        with patch.object(dlid_writer, "_atomic_write", side_effect=fail_inbound):
-            result = dlid_writer.apply_with_links(self.root, plan, lambda: [inbound.name])
+        with patch.object(dlid_writer, "_atomic_write", side_effect=fail_second) as write:
+            result = dlid_writer.apply_scoped_plan(
+                self.root, plan, targets=[first.name, second.name],
+            )
         self.assertFalse(result.succeeded)
-        self.assertEqual((target.read_bytes(), inbound.read_bytes()), originals)
+        self.assertEqual([call.args[1] for call in write.call_args_list], [first, second, first])
+        self.assertEqual((first.read_bytes(), second.read_bytes()), originals)
 
     def test_failed_verification_restores_unchanged_written_bytes(self):
         path = self.root / "example.md"

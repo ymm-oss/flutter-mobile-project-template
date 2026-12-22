@@ -1,95 +1,65 @@
 {
-  "applied_hash": "c4993418507a1a9798bc03d4f80b6a7fc679b994f51355c737109a8cbabd3d9c",
-  "content_hash": "c4993418507a1a9798bc03d4f80b6a7fc679b994f51355c737109a8cbabd3d9c",
   "doc_link_id": "dl-zme6v7",
-  "keywords": [
-    "コミットメッセージ",
-    "@commitlint/config-conventional",
-    "commitlint",
-    "husky",
-    "BREAKING CHANGE",
-    "gitleaks",
-    ".gitleaks.toml",
-    "allowlist",
-    "誤検出",
-    "部分ステージ"
-  ],
+  "indexed_hash": "8e3809d3ea01ade709737da7481d37e9e21d2f601798bd39796df8951fd0cc45",
   "last_check": {
     "result": "success"
   },
   "path": "docs/COMMIT_CONVENTION.md",
-  "purpose": "プロジェクトのコミットメッセージの書き方と、自動検証で違反や秘密情報の誤検出が起きたときの対処を説明する。",
   "references": [],
   "sections": [
     {
-      "content_hash": "0a90f7d3ef5e254a8641fb4b04f047bcef7707e708ef959a3461ff8a2e7aabd5",
+      "content_hash": "0cc882d2cbb23c39adae8857e0fe2addc014a3153cad966c7ad5bbc3a2126057",
       "heading": "本文とフッターを使用した例",
       "position": 6,
       "section_id": "dl-3g3khn"
     },
     {
-      "content_hash": "13ad331a005669cae165032c1d469de44c97ad4f8296494f44ed368f1a634e86",
-      "heading": "フォーマット",
-      "position": 1,
-      "section_id": "dl-2kcf0r"
-    },
-    {
-      "content_hash": "242e7ee2afd7829fcc47df82a3b6a416fcba2b3d0d875cdaecbf4cd539be3afa",
+      "content_hash": "1ce620a03d9aea6c59739e24a7e44b4efc9cb95dc5d4af84fa7f550cba92dfc8",
       "heading": "自動検証",
       "position": 7,
       "section_id": "dl-p12erb"
     },
     {
-      "content_hash": "28b76b1607c4f16cfac5c6f3c65d918d7b47f729ad6ed83cc9e482419f52cbe5",
-      "heading": "コミットタイプ",
-      "position": 2,
-      "section_id": "dl-x13x4j"
-    },
-    {
-      "content_hash": "3a2c4f63218c910818a3c38949dc98ba1f03c1c52339fd19cfc87ac3b1110e9d",
-      "heading": "シンプルな例",
-      "position": 4,
-      "section_id": "dl-2bheje"
-    },
-    {
-      "content_hash": "5a667d51259f534122e8f444127f04d2dbbc761e0d55e2d8be21e53e974bfa5f",
+      "content_hash": "49018df333f5a17ee51ec7dfa45e70be29493f05385f03737dd14dab6ce83040",
       "heading": "コミットメッセージ規約",
       "position": 0,
       "section_id": "dl-evft9w"
     },
     {
-      "content_hash": "7b410e6f68714c0f11f65ffcfa965f3b3456d56cc462108329bbc8024c61b934",
-      "heading": "例",
-      "position": 3,
-      "section_id": "dl-n418v3"
+      "content_hash": "5cd0c068cad7215b054ebb2d55c22c4ed63a16053d5fa438c1cf14f121f8cba6",
+      "heading": "秘密情報ではない値が検出されたとき",
+      "position": 8,
+      "section_id": "dl-7g47c0"
     },
     {
-      "content_hash": "7d17108a20bf05e0cf6b5c68f5f676208c4a948dcbcdcac229e6c31c16ffd806",
+      "content_hash": "7634fa774a29d48c532c001dfe53b0831f11b8bb858be3cb56b3f395f8aa3dfa",
       "heading": "スコープを使用した例",
       "position": 5,
       "section_id": "dl-kcwp6g"
     },
     {
-      "content_hash": "8b6d0679f85b666536daebd6531eb9d0730f63c8513b174e1eb63fe1c0da95d8",
-      "heading": "秘密情報ではない値が検出されたとき",
-      "position": 8,
-      "section_id": "dl-7g47c0"
+      "content_hash": "ad231c93f829af00a15c8e443cc4dbc0808a0da23084ac67039bd422124e5c38",
+      "heading": "コミットタイプ",
+      "position": 2,
+      "section_id": "dl-x13x4j"
+    },
+    {
+      "content_hash": "b263c7f5a972bf5a92b902e27b22d5f27e01519ba309d25e2d357cb29c1696df",
+      "heading": "例",
+      "position": 3,
+      "section_id": "dl-n418v3"
+    },
+    {
+      "content_hash": "c06b00e4fd5d189d6857f91daf8732ba117ff01ef892a38e2e1c839206c10a1b",
+      "heading": "シンプルな例",
+      "position": 4,
+      "section_id": "dl-2bheje"
+    },
+    {
+      "content_hash": "f0f278ddabab1b5c5dc10b3ff000bb9702c7ea4cbd8d6a512a157c3e3711cd39",
+      "heading": "フォーマット",
+      "position": 1,
+      "section_id": "dl-2kcf0r"
     }
-  ],
-  "summary": [
-    "@commitlint/config-conventional に基づく件名の形式、任意の本文とフッター、件名の大文字小文字の扱い。",
-    "コミットタイプの一覧と、スコープの有無、本文、フッターを使った記述例。",
-    "husky による commitlint と、コミット前のフォーマット・スペル・秘密情報の検査。",
-    "部分的にステージしたファイルの検査で参照する内容と、ローカルおよび CI の検査範囲の違い。",
-    "ローカルと CI で gitleaks が参照する設定・除外の違いと、PR およびマージキューでの設定の参照元。",
-    "秘密情報ではない値が CI で検出されたときに、除外だけの別 PR を先にマージし、元の PR を更新する手順。",
-    ".gitleaks.toml の allowlist に除外を記述する方法と、既定ルールを維持する設定。"
-  ],
-  "tasks": [
-    "コミットのタイプやスコープを選び、件名・本文・フッターを書く。",
-    "コミット時の自動検証が失敗した原因を調べて修正する。",
-    "gitleaks のローカルと CI の検査結果の違いを調べる。",
-    "CI で検出されたダミー値の誤検出に対応する。"
-  ],
-  "title": "コミットメッセージ規約"
+  ]
 }

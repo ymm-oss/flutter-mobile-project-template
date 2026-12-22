@@ -1,8 +1,9 @@
 """対象文書へ[DLID]を付与する（embed-dlid の入口 script）。
 
 利用者の文書へ書き込む唯一の入口である。書き込むのは[DLID]だけで（frontmatter の `doc_link_id` と、見出しの
-行の末尾）、管理状態（`.doc-link/`）は書き換えない。対象は `index-docs` と同じ `--key` と[Index 対象指定]
-（`--paths`・`--dirs`・`--exclude`・`--all` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
+行の末尾）。成功した `apply` では `--key` の対象指定も記録する。書く対象は `--key` と[Index 対象指定]
+（`--paths`・`--dirs`・`--exclude` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
+記録済み範囲の文書は、候補の衝突照合とリンクの警告のためにだけ読む。
 付与計画は `embed_plan`、書き込みと検証・取消しは `dlid_writer`、遷移のガードは `embed_state_machine` を使う。
 
 ## 呼び出し方
@@ -42,7 +43,7 @@ ID の件数）・`replaced`（置き換えた[DLID]の件数。`document_ids`�
 | 1    | 区別のないエラー（対象指定の拒否、文書・管理状態を読めない、原本の指定が不正）                                               |
 | 2    | 引数を受理できない（`argparse`）                                                                                             |
 | 3    | `apply` で、原本の指定を求める重複が残っているので、何も書き込まなかった                                                     |
-| 4    | `apply` で、書き込めなかった文書がある（検証を通って書き込んだ[DLID]は戻らず、`written_counts` に発行済みとして含む）       |
+| 4    | `apply` で、書き込めなかった文書がある。途中まで書いた文書は、ほかの変更を上書きしない範囲で取り消す                       |
 """
 
 import argparse
@@ -54,13 +55,14 @@ from pathlib import Path
 from .. import backend_config, dlid_writer
 from .. import embed_plan
 from .. import embed_state_machine as sm
-from .. import script_output
+from .. import reference_check, scope_registry, script_output
 from .. import target_spec
 from ..dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid
 from ..markdown_reader import is_dlid
 
 EXIT_AWAITING_ORIGIN = 3
 EXIT_NOT_WRITTEN = 4
+SKILL = "embed-dlid"
 
 _KINDS = (KIND_DOCUMENT, KIND_SECTION)
 
@@ -113,12 +115,15 @@ def _parse_origins(root: Path, raw: list[list[str]] | None) -> dict[str, tuple]:
                 continue
             number = None
         else:
-            if not line.isdigit() or int(line) < 1:
-                errors.append(
-                    f"--origin の section の LINE は 1 以上の整数である: {line}"
-                )
+            try:
+                # int() の桁数制限も、入力の誤りとして返す。
+                line_number = int(line) if line.isdecimal() else 0
+            except ValueError:
+                line_number = 0
+            if line_number < 1:
+                errors.append("--origin の section の LINE は 1 以上の整数である")
                 continue
-            number = int(line) - 1
+            number = line_number - 1
         if dlid_value in origins:
             errors.append(f"同じ[DLID]の原本が複数指定された: {dlid_value}")
             continue
@@ -229,48 +234,48 @@ def _fail_run(run: sm.EmbedRun, errors: list[str], extra: dict | None = None) ->
     return payload
 
 
-def _reserved_files(root: Path, warnings: list[str]):
-    """未索引の Markdown や別の索引の対象も、候補との照合だけに使う。"""
-    expansion = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
-    warnings.extend(f"{problem.path}: {problem.reason}" for problem in expansion.problems)
-    yield from expansion.files
-
-
-def _link_sources(root: Path):
-    expansion = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
-    if expansion.problems:
-        raise ValueError("リンク参照元を検査できない: " + ", ".join(
-            problem.path for problem in expansion.problems
-        ))
-    return expansion.files
-
-
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     run = sm.EmbedRun()
 
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_writer_namespace(args, root)
         origins = _parse_origins(root, getattr(args, "origin", None))
         config = backend_config.load(root)
-    except (target_spec.TargetSpecError, InputRejected, backend_config.BackendConfigError) as exc:
+    except (
+        target_spec.TargetSpecError, scope_registry.ScopeRegistryError,
+        InputRejected, backend_config.BackendConfigError,
+    ) as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
         return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
 
     expansion = target_spec.expand(spec, root)
     run.apply(sm.EVENT_EXPAND, sm.Facts(scope_expanded=True))
+    if blockers := [
+        p.path for p in expansion.problems if p.reason == target_spec.PROBLEM_SYMLINK_SKIPPED
+    ]:
+        run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
+        return _emit(_fail_run(
+            run, ["シンボリックリンクは対象にできません: " + ", ".join(blockers)],
+            {"problems": [p.to_dict() for p in expansion.problems]},
+        ), script_output.EXIT_ERROR)
+    if args.command == "apply":
+        try:
+            dlid_writer.writable_paths(root, expansion.files)
+        except (OSError, ValueError, RuntimeError) as exc:
+            run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
+            return _emit(_fail_run(run, [str(exc)]), script_output.EXIT_ERROR)
 
     try:
+        read_scope = scope_registry.resolve(root, expansion.files)
         issue = partial(issue_dlid, config.dlid_format)
-        scan_warnings: list[str] = []
         plan = embed_plan.build_plan(
-            root, expansion.files, issue=issue, reserved_files=_reserved_files(root, scan_warnings)
+            root, expansion.files, issue=issue, reserved_files=read_scope.outside,
         )
         if origins:
-            scan_warnings.clear()
             plan = embed_plan.build_plan(
                 root, expansion.files, origins=_resolve_origins(plan, origins),
-                issue=issue, reserved_files=_reserved_files(root, scan_warnings),
+                issue=issue, reserved_files=read_scope.outside,
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
@@ -281,7 +286,7 @@ def execute(args: argparse.Namespace) -> int:
             ),
             script_output.EXIT_ERROR,
         )
-    except InputRejected as exc:
+    except (InputRejected, scope_registry.ScopeRegistryError) as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
         return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
 
@@ -295,7 +300,7 @@ def execute(args: argparse.Namespace) -> int:
 
     common = {
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": [*expansion.warnings, *scan_warnings, *plan.warnings],
+        "warnings": [*expansion.warnings, *read_scope.warnings, *plan.warnings],
         "duplicates": [_duplicate_to_dict(report) for report in plan.duplicates],
     }
 
@@ -327,13 +332,27 @@ def execute(args: argparse.Namespace) -> int:
             EXIT_AWAITING_ORIGIN,
         )
 
-    result = dlid_writer.apply_with_links(root, plan, lambda: _link_sources(root))
+    before = {}
+    for path in sorted({item.path for item in plan.items}):
+        try:
+            before[path] = (root / path).read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            # 書き込み側が文書を読み直し、失敗が続く場合は書き込まない。
+            continue
+    result = dlid_writer.apply_scoped_plan(root, plan, targets=expansion.files)
     written_counts = _counts(
         [item.kind for item in result.written],
         sum(1 for item in result.written if item.replaced is not None),
     )
     if result.succeeded:
         run.apply(sm.EVENT_WRITE, sm.Facts(written_and_verified=True))
+        scope = scope_registry.record(root, SKILL, spec)
+        common["warnings"].extend(
+            reference_check.broken_anchor_warnings(root, before, read_scope.files)
+        )
+        common["warnings"].extend(scope.warnings)
+        if scope.changed is not None:
+            common["scope_changed"] = scope.changed
         return _emit(
             {"state": run.state, "written_counts": written_counts, **common},
             script_output.EXIT_OK,

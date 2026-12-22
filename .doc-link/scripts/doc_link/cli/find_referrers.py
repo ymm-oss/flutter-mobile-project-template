@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .. import detail_file, script_output, target_spec
+from .. import detail_file, scope_registry, script_output, target_spec
 from ..clock import utc_now
 from ..markdown_reader import MarkdownDocument, has_scheme, is_dlid, read_document
 
@@ -44,8 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     if invalid := [dlid for dlid in found if not is_dlid(dlid)]:
         return script_output.emit_error([f"DLID として認識できない値: {v!r}" for v in invalid])
     try:
-        spec = target_spec.parse_namespace(args, root)
-    except target_spec.TargetSpecError as exc:
+        spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
+    except (target_spec.TargetSpecError, scope_registry.ScopeRegistryError) as exc:
         return script_output.emit_error(exc.errors)
     expansion = target_spec.expand(spec, root)
     checked_at = utc_now()
@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     if without_section:
         warnings.append(f"節の DLID が無い箇所が {without_section} 件ある")
     return detail_file.emit_with_detail(
-        root, "find-referrers", target_spec.toc_key_of(spec),
+        root, "find-referrers", target_spec.label_of(spec),
         {
             "summary": {
                 "dlids": len(found),

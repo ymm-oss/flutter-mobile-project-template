@@ -1,114 +1,83 @@
 {
-  "applied_hash": "9d7cccbbdb72aee90fd51ae5b4fe882042f4bb3889fdfb8aab14a3e29169e2c9",
-  "content_hash": "9d7cccbbdb72aee90fd51ae5b4fe882042f4bb3889fdfb8aab14a3e29169e2c9",
   "doc_link_id": "dl-s053g9",
-  "keywords": [
-    "Flutter SDK",
-    "mise bs",
-    "Melos",
-    "Android Studio",
-    "Xcode",
-    "husky",
-    "mock-debug",
-    ".agents/skills/",
-    "MISE_TASK_OUTPUT",
-    ".code-workspace"
-  ],
+  "indexed_hash": "580bda411ef7d92bfd38d1e5d709a964af0d5cb3d94504ba7d5f4e16c1fed951",
   "last_check": {
     "result": "success"
   },
   "path": "docs/GET_STARTED.md",
-  "purpose": "Flutter モバイルアプリの開発を始めるために、ツールと IDE の準備、初期セットアップ、アプリの起動、AI スキルとワークスペースの設定を案内する。",
   "references": [],
   "sections": [
     {
-      "content_hash": "292241c7c220827efa61a0210064e65feca1b85f22d493ab7c3de1b8ecbc0e58",
+      "content_hash": "219f69eb3f0fc425096d7af986986e4f6d758688544cf27d1d960e569ada7cf7",
+      "heading": "事前準備",
+      "position": 2,
+      "section_id": "dl-x6r47v"
+    },
+    {
+      "content_hash": "268dedbfbf08cdbe754822ae5086fc4cf5322a87b01b3cce26fb3b18f25ea54d",
       "heading": "開発環境のセットアップ",
       "position": 5,
       "section_id": "dl-ag96e9"
     },
     {
-      "content_hash": "3cb26b7ca81038f73430a583f9522394f67696b7839ef024ba4bd9c02be0dab7",
-      "heading": "`<workspace-name>.code-workspace` ファイルの作成",
-      "position": 10,
-      "section_id": "dl-psq8gr"
-    },
-    {
-      "content_hash": "3d1198f29a02aaab32aa71e91d3ec156d246da749764551e5a851012b63c1fee",
-      "heading": "はじめに",
-      "position": 0,
-      "section_id": "dl-gf6767"
-    },
-    {
-      "content_hash": "5c4ce069cd26f48b1a2cd94a5f20377863eb38d8f0c21671f9bef493eef4702c",
-      "heading": "ワークスペースの設定",
-      "position": 9,
-      "section_id": "dl-0yjm2r"
-    },
-    {
-      "content_hash": "60063ee3a159e25971e97054da70ceefbef5af6c8c1aa55025994c6d11e6b0f5",
-      "heading": "ワークスペースの読み込み",
-      "position": 11,
-      "section_id": "dl-s2tng4"
-    },
-    {
-      "content_hash": "60864684cd72a7f9d624ff4d6cc4e0740feeb207d1f6a59fb09de87ca0578ff9",
-      "heading": "AI コーディングツール",
-      "position": 8,
-      "section_id": "dl-1b0vxe"
-    },
-    {
-      "content_hash": "60ba05dcfaca85b892648496c48bb9c19028b37eee365a8b9d6ce190808493ba",
-      "heading": "アプリの実行",
-      "position": 6,
-      "section_id": "dl-s7jzzc"
-    },
-    {
-      "content_hash": "72bd377667e89d542fe3203f6992d5f01bc53e84c5667fff88bc53b160cfdf76",
-      "heading": "Mise を使用するように IDE を設定",
-      "position": 3,
-      "section_id": "dl-beb79a"
-    },
-    {
-      "content_hash": "7b7402367d267b27ca3aa249b1d9953c98f667acbd10bce0453fe5f4220e006d",
-      "heading": "モックサーバーの起動",
-      "position": 7,
-      "section_id": "dl-08v137"
-    },
-    {
-      "content_hash": "da5094e4425b80d52dbb276a687335ab5e70a18224ad03a43b919d907be389e6",
+      "content_hash": "37a65d21119000765092c19a8a1e79db51ba0231292521437a32d23bae2bdc26",
       "heading": "エディターの設定",
       "position": 4,
       "section_id": "dl-ty5092"
     },
     {
-      "content_hash": "f66b0e51852822ac21219d20195243cecefb90ab26ef1423d8117dbff605edc3",
+      "content_hash": "3b0396d82a36f55bc52a4706e94d3d229d518a358a592c058d1b98040af1a91c",
+      "heading": "ワークスペースの読み込み",
+      "position": 11,
+      "section_id": "dl-s2tng4"
+    },
+    {
+      "content_hash": "3b8d9c06056b185de02e7e6682f0f2663714826931dbcd0b6f524865dc5e4a1d",
+      "heading": "Mise を使用するように IDE を設定",
+      "position": 3,
+      "section_id": "dl-beb79a"
+    },
+    {
+      "content_hash": "720ec3f604843577e18d2bda490bd7a212434e48381b5ee2206465621748f53e",
+      "heading": "はじめに",
+      "position": 0,
+      "section_id": "dl-gf6767"
+    },
+    {
+      "content_hash": "8185c20cab20f3d7269925feee1ef53962875292f7038644eedb974e257ecd06",
+      "heading": "AI コーディングツール",
+      "position": 8,
+      "section_id": "dl-1b0vxe"
+    },
+    {
+      "content_hash": "8cb27e0227f627ad52ab6281f4c38cca09e76b4d8dda1b16ec4d50d2fa5e2013",
+      "heading": "ワークスペースの設定",
+      "position": 9,
+      "section_id": "dl-0yjm2r"
+    },
+    {
+      "content_hash": "a5a29d60392cacaf6f011d3d039c6aeabc770401df5cea4c3df033bb8404b58d",
       "heading": "IDE バージョン",
       "position": 1,
       "section_id": "dl-g4e7d8"
     },
     {
-      "content_hash": "fcc43a5ecb234bfea623eafe5e77e8497694b01c70f1eaebd258dc9812e7e948",
-      "heading": "事前準備",
-      "position": 2,
-      "section_id": "dl-x6r47v"
+      "content_hash": "ad9bf57f0df543115a8aeed2cb3c437f0e8dcf7a572bc703e3fb728e6846ccc0",
+      "heading": "モックサーバーの起動",
+      "position": 7,
+      "section_id": "dl-08v137"
+    },
+    {
+      "content_hash": "e71fc6de39a06b33f98207696b19f160c0f142029028c180650de3777c135d4f",
+      "heading": "`<workspace-name>.code-workspace` ファイルの作成",
+      "position": 10,
+      "section_id": "dl-psq8gr"
+    },
+    {
+      "content_hash": "f7aedfb5e588baf9cde6a645f624432a52f976d57aa54abb047007be2a2f18c4",
+      "heading": "アプリの実行",
+      "position": 6,
+      "section_id": "dl-s7jzzc"
     }
-  ],
-  "summary": [
-    "動作確認済みの Android Studio と Xcode のバージョン、および利用できる IDE を示す。",
-    "mise.toml で指定した Flutter SDK を mise で有効化し、ルートの開発依存にある Melos を dart run melos で実行する。",
-    "IDE ごとの Flutter SDK の読み込み方法と、推奨拡張機能や Conventional Commits の設定を案内する。",
-    "mise bs で開発環境の依存関係と husky をセットアップし、追加した git worktree でも同じ手順を実行する。",
-    "IDE ごとの実行構成と、mise run mock および mock-debug による OpenAPI モックサーバーへの接続を案内する。",
-    "AI スキルの共有配置、Windows でのシンボリックリンク復元、公式スキルの更新、Claude Code と Codex の mise タスク出力設定を説明する。",
-    "アプリと文書のフォルダを含む .code-workspace ファイルの作成と読み込みを説明する。"
-  ],
-  "tasks": [
-    "初回 clone や worktree の作成後に Flutter 開発環境をセットアップする。",
-    "IDE に Flutter SDK を設定し、アプリを実行する。",
-    "開発中のアプリを OpenAPI モックサーバーにつなぐ。",
-    "AI スキルの配置・復元・更新方法を確認する。",
-    "アプリと文書を一つの VS Code ワークスペースで開く。"
-  ],
-  "title": "はじめに"
+  ]
 }

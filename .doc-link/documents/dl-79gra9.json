@@ -1,51 +1,23 @@
 {
-  "applied_hash": "d3f83a459479124968952e747e17e64978cebc9cd14600e1f06ddff8507eeb09",
-  "content_hash": "d3f83a459479124968952e747e17e64978cebc9cd14600e1f06ddff8507eeb09",
   "doc_link_id": "dl-79gra9",
-  "keywords": [
-    "Flutter SDK",
-    "Dart SDK",
-    "mise",
-    "Melos",
-    "yumemi_lints",
-    "layer_lint",
-    "riverpod_lint",
-    "analysis_options.yaml",
-    "diff-gen",
-    "Migration Guide"
-  ],
+  "indexed_hash": "2e2e5ecdd2184aa93a3f268b8ae23e5ba42b25fffffa84155a0f2bc5ef7351f5",
   "last_check": {
     "result": "success"
   },
   "path": "docs/UPGRADE_FLUTTER.md",
-  "purpose": "テンプレートの Flutter SDK を更新し、Dart のバージョン制約や解析プラグインを新しい SDK に合わせ、iOS と Android で動作を確認する手順を示す。",
   "references": [],
   "sections": [
     {
-      "content_hash": "3912d1851f89a6a033267f0578ffe172b8bb02234954a2c28bc41a4d9a9e2484",
+      "content_hash": "1e7f69e987cf0f7e08477aadc0a05cc581d80cbd45d0936fc4ac516ec649bb19",
       "heading": "注意ポイント",
       "position": 1,
       "section_id": "dl-j6gqya"
     },
     {
-      "content_hash": "5fabae31fbd8e8f234267f1b6be2890b1ed035b8558af5c24d9f5bda48f6d539",
+      "content_hash": "295afaf5a7fa0c7a632e1dc567868345d4758d8330794cae30586763b07d07d4",
       "heading": "手順",
       "position": 0,
       "section_id": "dl-5vvgky"
     }
-  ],
-  "summary": [
-    "mise でプロジェクトとグローバルの Flutter を更新し、mise.toml と mise.lock をコミットする。VS Code を使う場合はウィンドウをリロードする。",
-    "ルートの pubspec.yaml の sdk と、Melos の bootstrap が使う sdk・flutter の制約を更新する。",
-    "ワークスペース外の tools/layer_lint の SDK・解析プラグイン依存の互換性を確認し、riverpod_lint 側の依存制約も満たすよう調整する。",
-    "mise run bootstrap でルートと tools/layer_lint の pubspec.lock を更新し、yumemi_lints の更新コマンドで対象の analysis_options.yaml を更新する。",
-    "mise run check:layer_lint で動作を確認し、プラグインの対応が間に合わない場合の一時的な無効化と復旧の手順も示す。",
-    "iOS と Android の実機でも動作を確認し、必要に応じて Migration Guide に沿って非推奨箇所を修正し、各 OS 側の依存も見直す。"
-  ],
-  "tasks": [
-    "mise が管理する Flutter SDK のバージョンを上げる。",
-    "SDK 更新に合わせて yumemi_lints や layer_lint の互換性を確認し、解析設定を更新する。",
-    "SDK 更新後に iOS と Android の起動確認と移行対応を行う。"
-  ],
-  "title": "Flutter SDK のアップグレード手順"
+  ]
 }

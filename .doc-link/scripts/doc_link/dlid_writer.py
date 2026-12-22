@@ -9,10 +9,12 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
 
 ## 入出力
 
-`apply_plan(project_root, plan, write=...)` が `WriteResult` を返す。
+`apply_scoped_plan(root, plan, targets=...)` は、明示された対象だけを一括更新する。
+書き込みの前に全体を検証し、途中で失敗した場合は既に書いたファイルの内容が変わっていない限り取り消す。
+`apply_plan(project_root, plan, write=...)` は文書単位で更新する。どちらも `WriteResult` を返す。
 
 - `plan.confirmed` が偽（利用者が原本を確定していない重複がある）とき、何も書き込まず `PlanNotConfirmed` を送出する
-- 文書ごとに「書き込み → 読み直して再解析 → 差分の検証」を行う。検証を通れば、その文書の[DLID]は
+- `apply_plan` は文書ごとに「書き込み → 読み直して再解析 → 差分の検証」を行う。検証を通れば、その文書の[DLID]は
   `WriteResult.written` に入り、ロールバックしない（発行済み）。検証を通らなければ、その文書を元のバイト列へ戻し
   （取消し）、`WriteResult.failed` に入れる。ある文書の失敗は、ほかの文書の書き込みを止めない
 - `WriteResult.failed` が 1 件でもあれば、操作は失敗である（`succeeded` が偽）。文書ごとに、パス・問題箇所・
@@ -29,7 +31,7 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
 
 - frontmatter の `doc_link_id`: キーがあればその行の値だけを[DLID]に置き換え、無ければ閉じる行の直前へ
   `doc_link_id: <DLID>` の行を足す。frontmatter が無い文書は、先頭に `doc_link_id` だけの frontmatter を新設する
-- 見出しの行の末尾: 見出しのテキストの末尾に、空白 1 つで区切って[DLID]だけの HTML コメントを置く。ATX 見出しに閉じの `#` の列が
+- 見出しの行の末尾: 見出しのテキストの直後に[DLID]だけの HTML コメントを置く。ATX 見出しに閉じの `#` の列が
   あればその前に置く。setext 見出しはテキストの最後の行の末尾に置く。再発行（`replaces` が値を持つ）では、見出しの
   末尾の ID 表記全体を置き換える
 
@@ -43,7 +45,7 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
 - 既存の `doc_link_id` の行は、値の部分だけを[DLID]に置き換える。キーの書き方（引用符で囲んだキーを含む）、
   `:` の前後の空白、行末のコメントは変えない（[DLID]以外を書き換えないため）。値の範囲は
   `markdown_reader.key_value_span` が決める。値が無い行では、値を置く位置に[DLID]を足す
-- 行末の空白: ATX 見出しは、見出しのテキストの直後に区切りと ID のコメントを挿入し、後続の空白・閉じの `#` はそのまま残す。
+- 行末の空白: ATX 見出しは、見出しのテキストの直後に ID のコメントを挿入し、後続の空白・閉じの `#` はそのまま残す。
   setext 見出しは、最後のテキスト行の末尾の空白を除いた位置の直後に挿入し、末尾の空白は残す
 - 閉じる行の無い frontmatter の文書には書き込まず、失敗として報告する。計画（`FrontmatterPosition`）は、
   frontmatter が無い場合と閉じる行が無い場合を区別できないので、原文の先頭の空行を除いた最初の行が `---` かで
@@ -53,7 +55,7 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
   別の frontmatter を足して文書を壊すからである
 - 計画の作成後に文書が変わり、計画の位置・既存の[DLID]・frontmatter の有無が今の文書と合わないときは、
   その文書に書き込まず、失敗として報告する（古い計画で[DLID]以外を壊さないため）
-- 書き込み先がシンボリックリンクのときは、リンクの実体へ置き換える（リンクを通常のファイルで置き換えない）。
+- 書き込み先がシンボリックリンクのときは、実体も対象に含まれる場合だけ更新する。ハードリンクは更新しない。
   読み取り専用（`os.access` で書き込めない）の文書には書き込まず、失敗として報告する
 - 原子的な置き換えは `state_store.write_if_changed` を使わず、このモジュールで持つ。理由は、`write_if_changed` が
   元のファイルの権限を保たない（一時ファイルの権限 0600 のまま置き換わる）ためである。一時ファイルは
@@ -72,7 +74,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import anchor_rewrite, reference_check, state_store
+from . import state_store
 from .dlid import KIND_DOCUMENT, KIND_SECTION
 from .embed_plan import EmbedPlan, FrontmatterPosition, HeadingPosition, IssueItem
 from .markdown_reader import (
@@ -93,6 +95,28 @@ _BOM = "﻿"
 _NEWLINES = ("\r\n", "\r", "\n")
 
 Writer = Callable[[Path, Path, bytes], None]
+
+
+def writable_paths(root: Path, paths: Iterable[str]) -> set[Path]:
+    """指定されたパスだけを許可し、リンクの実体が指定外なら拒否する。"""
+    root = root.resolve()
+    requested = {Path(os.path.abspath(root / path)): path for path in paths}
+    for candidate, path in requested.items():
+        target = candidate.resolve()
+        if not candidate.is_relative_to(root) or target not in requested:
+            raise ValueError(f"指定の範囲外にある文書は更新できない: {path}")
+        _writable_stat(root, target)
+    return set(requested)
+
+
+def _writable_stat(root: Path, target: Path) -> os.stat_result:
+    """置き換えでリンク関係を壊したり、指定外の実体を書いたりしない。"""
+    if not target.is_relative_to(root) or target.resolve() != target:
+        raise ValueError(f"指定の範囲外にある文書は更新できない: {target}")
+    info = target.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError(f"ハードリンクまたは通常のファイルではない文書は更新できない: {target}")
+    return info
 
 
 class PlanNotConfirmed(Exception):
@@ -149,7 +173,7 @@ def apply_plan(
             "原本が確定していない重複があるので、何も書き込まない: "
             + ", ".join(report.dlid for report in plan.unresolved)
         )
-    root = Path(project_root)
+    root = Path(project_root).resolve()
     by_path: OrderedDict[str, list[IssueItem]] = OrderedDict()
     for item in plan.items:
         by_path.setdefault(item.path, []).append(item)
@@ -170,26 +194,30 @@ def apply_plan(
     return WriteResult(written=tuple(written), failed=tuple(failed))
 
 
-def apply_with_links(
-    root: Path, plan: EmbedPlan, sources: Callable[[], Iterable[str]],
+def apply_scoped_plan(
+    root: Path, plan: EmbedPlan, *, targets: Iterable[str],
 ) -> WriteResult:
-    """付与後の文面とリンクを先に検証し、途中で失敗したら書き込んだ範囲を戻す。"""
+    """対象内の付与だけを先に検証し、途中で失敗したら書き込んだ範囲を戻す。"""
     if not plan.confirmed:
         raise PlanNotConfirmed("原本が確定していない付与計画")
     if not plan.items:
         return WriteResult(written=(), failed=())
+    root = root.resolve()
     planned: dict[str, list[IssueItem]] = {}
     for item in plan.items:
         planned.setdefault(item.path, []).append(item)
     pending: dict[Path, tuple[bytes, str]] = {}
-    anchors: dict[Path, dict[str, str | None]] = {}
     written: list[WrittenItem] = []
     current = root
     try:
+        allowed = writable_paths(root, targets)
         for path, items in planned.items():
+            candidate = Path(os.path.abspath(root / path))
             current = (root / path).resolve()
-            if not current.is_relative_to(root):
-                raise ValueError(f"プロジェクト外の文書は更新できない: {path}")
+            if candidate not in allowed or current not in allowed:
+                raise ValueError(f"指定の範囲外にある文書は更新できない: {path}")
+            if current in pending:
+                raise ValueError(f"同じ実体を複数のパスから更新できない: {path}")
             original = current.read_bytes()
             text = original.decode("utf-8")
             _check_writable_document(text, current)
@@ -198,42 +226,12 @@ def apply_with_links(
             if problems := verify_written(text, updated, items):
                 raise ValueError("; ".join(problems))
             after = read_document(updated)
-            mapping = {
-                old.anchor: new.anchor
-                for old, new in zip(before.headings, after.headings, strict=True)
-                if old.anchor != new.anchor
-            }
-            if mapping:
-                explicit = reference_check.explicit_anchors(text)
-                anchors[current] = {
-                    old: None if old in explicit or new in explicit else new
-                    for old, new in mapping.items()
-                }
             pending[current] = (original, updated)
             written.extend(_written_items(before, after, items))
-        if anchors:
-            paths = [*sources(), *planned]
-            for name in dict.fromkeys(paths):
-                current = (root / name).resolve()
-                if not current.is_relative_to(root):
-                    continue
-                if current in pending:
-                    original, text = pending[current]
-                else:
-                    original = current.read_bytes()
-                    try:
-                        text = original.decode("utf-8")
-                    except UnicodeDecodeError:
-                        # UTF-8 の Markdown として運用していない照合専用文書は対象外。
-                        continue
-                updated, count = anchor_rewrite.rewrite(current, text, anchors)
-                if count:
-                    _check_writable_document(text, current)
-                    pending[current] = (original, updated)
-    except (OSError, ValueError, _Refused) as exc:
+    except (OSError, ValueError, RuntimeError, _Refused) as exc:
         cause = exc.cause if isinstance(exc, _Refused) else str(exc)
         return WriteResult(written=(), failed=(DocumentFailure(
-            os.path.relpath(current, root), "DLID・リンクの準備", cause,
+            os.path.relpath(current, root), "DLID の準備", cause,
         ),))
 
     applied: list[tuple[Path, bytes, bytes]] = []
@@ -245,13 +243,13 @@ def apply_with_links(
         for current, _, updated in applied:
             if current.read_bytes() != updated:
                 raise _ConcurrentEdit
-    except (OSError, _ConcurrentEdit) as exc:
-        cause = str(exc) if isinstance(exc, OSError) else "処理中に文書が変更された"
-        failures = [DocumentFailure(os.path.relpath(current, root), "DLID・リンクの書き込み", cause)]
+    except (OSError, ValueError, _ConcurrentEdit) as exc:
+        cause = "処理中に文書が変更された" if isinstance(exc, _ConcurrentEdit) else str(exc)
+        failures = [DocumentFailure(os.path.relpath(current, root), "DLID の書き込み", cause)]
         for target, original, updated in reversed(applied):
             try:
                 _atomic_write(root, target, original, expected=updated)
-            except (OSError, _ConcurrentEdit):
+            except (OSError, ValueError, _ConcurrentEdit):
                 failures.append(DocumentFailure(
                     os.path.relpath(target, root), "取り消し", "文書を上書きせず残した。内容を確認してください",
                 ))
@@ -270,10 +268,11 @@ class _VerificationFailed(Exception):
 def _write_document(
     root: Path, path: str, items: list[IssueItem], write: Writer | None
 ) -> list[WrittenItem]:
-    target = Path(os.path.realpath(root / path))
     try:
+        allowed = writable_paths(root, [path])
+        target = next(iter(allowed))
         original = target.read_bytes()
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         raise _Refused("文書全体", f"読めない: {exc}") from exc
     try:
         before_text = original.decode("utf-8")
@@ -294,7 +293,7 @@ def _write_document(
             written = target.read_bytes()
     except _ConcurrentEdit as exc:
         raise _Refused("文書全体", "読み取り後に文書が変更されたため上書きしなかった") from exc
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         # 原子的な置き換えなので、書き込めなかったときは元のバイト列のまま残る
         raise _Refused("文書全体", f"書き込めない: {exc}") from exc
 
@@ -347,7 +346,7 @@ def _revert(
             f"{cause}。書き込み後に文書が変更されたため、取り消さず現在の内容を残した",
             reverted=False,
         )
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         return _VerificationFailed(
             location,
             f"{cause}。取り消しにも失敗した（文書を確認すること）: {exc}",
@@ -370,7 +369,8 @@ def _atomic_write(
     temp_path: Path | None = None
     try:
         temp_dir.mkdir(parents=True, exist_ok=True)
-        mode = stat.S_IMODE(target.stat().st_mode)
+        before = _writable_stat(project_root, target)
+        mode = stat.S_IMODE(before.st_mode)
         descriptor, name = tempfile.mkstemp(
             dir=temp_dir, prefix="embed_", suffix=".tmp"
         )
@@ -381,7 +381,9 @@ def _atomic_write(
             os.fsync(stream.fileno())
         os.chmod(temp_path, mode)
         # 一時ファイルの準備を済ませてから照合する。照合と replace の間は原子的ではない。
-        if target.read_bytes() != expected:
+        if target.read_bytes() != expected or not os.path.samestat(
+            before, _writable_stat(project_root, target)
+        ):
             raise _ConcurrentEdit
         os.replace(temp_path, target)
         temp_path = None
@@ -493,6 +495,7 @@ def _edit_heading(
         if not body.startswith(content, position):
             raise _Refused(location, "見出しのテキストを行から特定できない")
         end = position + len(content)
+        text_start = position
     else:
         index = heading.end_line - 2
         if index < heading.start_line:
@@ -500,12 +503,22 @@ def _edit_heading(
         body, newline = _split_newline(lines[index])
         end = len(body.rstrip(" \t"))
         content = body[:end]
+        text_start = 0
+    cut = end
     if heading.id_markup:
         if not content.endswith(heading.id_markup):
             raise _Refused(location, "見出しの末尾の ID 表記が計画と違う")
-        new_body = body[: end - len(heading.id_markup)] + comment + body[end:]
-    else:
-        new_body = body[:end] + " " + comment + body[end:]
+        cut -= len(heading.id_markup)
+        if heading.id_markup.startswith("<!--"):
+            # 古いコメントの区切りと内部の空白も残して、既存アンカーを変えない。
+            comment = heading.id_markup.replace(heading.section_id, dlid, 1)
+        else:
+            while cut > text_start and body[cut - 1] in " \t":
+                cut -= 1
+    before = body[:cut]
+    if (len(before) - len(before.rstrip("\\"))) % 2:
+        raise _Refused(location, "見出しの末尾の `\\` がコメントをエスケープするため書き込まない")
+    new_body = before + comment + body[end:]
     return index, new_body + newline
 
 
@@ -798,11 +811,14 @@ def _verify_structure(
             continue
         comment = heading_id_comment(item.dlid)
         if old.id_markup:
-            expected_text = old.text[:-len(old.id_markup)] + comment
-        elif old.text:
-            expected_text = old.text + " " + comment
+            prefix = old.text[:-len(old.id_markup)]
+            if old.id_markup.startswith("<!--"):
+                comment = old.id_markup.replace(old.section_id, item.dlid, 1)
+            else:
+                prefix = prefix.rstrip(" \t")
+            expected_text = prefix + comment
         else:
-            expected_text = comment
+            expected_text = old.text + comment
         if new.text != expected_text or new.section_id != item.dlid or new.id_markup != comment:
             problems.append(
                 f"見出し（{old.start_line + 1} 行目）の末尾のコメントが計画の[DLID]として読めない"

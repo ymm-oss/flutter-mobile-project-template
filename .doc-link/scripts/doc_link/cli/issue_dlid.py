@@ -4,7 +4,7 @@ import argparse
 from functools import partial
 from pathlib import Path
 
-from .. import backend_config, script_output, target_spec
+from .. import backend_config, scope_registry, script_output, target_spec
 from ..dlid import IssuanceExhausted, UniqueIssuer, issue_dlid
 
 
@@ -18,15 +18,18 @@ def positive_int(value: str) -> int:
     return number
 
 
-def execute(root: Path, count: int) -> int:
+def execute(root: Path, count: int, scopes: list[target_spec.Expansion]) -> int:
     try:
         config = backend_config.load(root)
-        scan = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
+        read_scope = scope_registry.resolve(
+            root, (path for scan in scopes for path in scan.files), require_scope=not scopes,
+        )
         issuer = UniqueIssuer(
-            root, partial(issue_dlid, config.dlid_format), reserved_files=scan.files,
+            root, partial(issue_dlid, config.dlid_format),
+            reserved_files=read_scope.files,
         )
         dlids = [issuer() for _ in range(count)]
-    except backend_config.BackendConfigError as exc:
+    except (backend_config.BackendConfigError, scope_registry.ScopeRegistryError) as exc:
         return script_output.emit_error(exc.errors)
     except IssuanceExhausted as exc:
         return script_output.emit_error([str(exc)])
@@ -34,8 +37,9 @@ def execute(root: Path, count: int) -> int:
         "dlids": dlids,
         "dlid_format": config.dlid_format,
         "warnings": [
+            *read_scope.warnings,
             *issuer.warnings,
-            *(f"{p.path}: ディレクトリを読めないので照合から外した"
-              for p in scan.problems if p.reason == target_spec.PROBLEM_UNREADABLE),
+            *(warning for scan in scopes for warning in scan.warnings),
+            *(f"{p.path}: {p.reason}" for scan in scopes for p in scan.problems),
         ],
     })

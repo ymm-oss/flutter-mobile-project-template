@@ -3,7 +3,7 @@
 [Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。読むだけである。書くのは、結果の明細の作業ファイル
 （`.doc-link/local/work/check-dlid/`）だけである。[文書 ID]の無い文書、[セクション ID]の無い見出し、重複する[DLID]を
 報告し、検出があれば `embed-dlid` の実行を案内する。
-対象は `index-docs` と同じ `--key` と[Index 対象指定]（`--paths`・`--dirs`・`--exclude`・`--all` など）で決め、
+対象は `index-docs` と同じ `--key` と[Index 対象指定]（`--paths`・`--dirs`・`--exclude` など）で決め、
 引数の検証と展開は共通モジュール `target_spec` を使う。検出は `embed_plan.build_plan`（付与計画。`embed-dlid`
 が書き込みの前に使うものと同じ）の結果から取り出す。検出の規則を別に実装しない。
 
@@ -30,7 +30,7 @@
 
 ## 明細ファイル
 
-`.doc-link/local/work/check-dlid/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]（`--all` と引数なしは `all`）
+`.doc-link/local/work/check-dlid/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]
 の次の実行が置き換える。行番号は 1 始まり。
 
 - `missing_document_id`: [文書 ID]が無い文書。`path`、`unclosed_frontmatter`
@@ -67,7 +67,7 @@ from pathlib import Path
 
 from .. import detail_file
 from .. import embed_plan
-from .. import script_output
+from .. import scope_registry, script_output
 from .. import target_spec
 from ..dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation
 from ..markdown_reader import has_unclosed_frontmatter, read_document
@@ -174,8 +174,8 @@ def detect(root: Path, files: list[str]) -> tuple[dict, dict]:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
-    except target_spec.TargetSpecError as exc:
+        spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
+    except (target_spec.TargetSpecError, scope_registry.ScopeRegistryError) as exc:
         return script_output.emit_error(exc.errors)
 
     expansion = target_spec.expand(spec, root)
@@ -188,12 +188,15 @@ def execute(args: argparse.Namespace) -> int:
     result["problems"] = [problem.to_dict() for problem in expansion.problems]
     result["warnings"] = list(expansion.warnings)
     if any(
-        problem.reason != target_spec.PROBLEM_EXCLUDED for problem in expansion.problems
+        problem.reason not in (
+            target_spec.PROBLEM_EXCLUDED, target_spec.PROBLEM_MISSING, target_spec.PROBLEM_NO_MATCH,
+        )
+        for problem in expansion.problems
     ):
         result["clean"] = False
         result["guidance"].append(GUIDANCE_UNCHECKED)
     return detail_file.emit_with_detail(
-        root, SKILL, target_spec.toc_key_of(spec), result, detail
+        root, SKILL, target_spec.label_of(spec), result, detail
     )
 
 

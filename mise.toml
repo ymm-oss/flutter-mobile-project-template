@@ -32,12 +32,9 @@ description = "Set up the project-local Python environment for documentation too
 run = 'python .doc-link/scripts/runtime/setup_python.py'
 
 [tasks."docs:test"]
-description = "Test the documentation CLI and MCP integration without external APIs."
+description = "Test document identifiers and references."
 depends = ["docs:setup"]
-run = [
-  'python .doc-link/scripts/runtime/run_python.py -m unittest discover -s .doc-link/tests -v',
-  'python .doc-link/scripts/runtime/run_python.py -m unittest discover -s .doc-link/scripts/admin -v',
-]
+run = 'python .doc-link/scripts/runtime/run_python.py -m unittest discover -s .doc-link/tests -v'
 
 # Runs bootstrap only when this workspace has no .dart_tool/package_config.json
 # or when tools/layer_lint/pubspec.yaml exists but tools/layer_lint/.dart_tool/package_config.json does not.

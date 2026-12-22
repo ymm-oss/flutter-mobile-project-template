@@ -1,104 +1,71 @@
 {
-  "applied_hash": "265aad1de62597d20185ade02c988bcf03743f4fb02bb8d044ad2736c3a068c3",
-  "content_hash": "265aad1de62597d20185ade02c988bcf03743f4fb02bb8d044ad2736c3a068c3",
   "doc_link_id": "dl-6eka72",
-  "keywords": [
-    "OpenAPI",
-    "mise run mock",
-    "mock-debug",
-    "BuildConfig.apiBaseUrl",
-    "adb reverse",
-    "example",
-    "管理画面",
-    "mock_profiles",
-    "embedMockServer",
-    "mise run check:debug_tree_shaking"
-  ],
+  "indexed_hash": "99870ac9d026fa77aeba8b7ffc10e380fd19c20b02b7fefaf0edd453b41d205e",
   "last_check": {
     "result": "success"
   },
   "path": "docs/MOCK_SERVER.md",
-  "purpose": "OpenAPI 仕様書の example を返すモックサーバーを起動し、アプリから接続して応答を検証する方法と、配布ビルドなどに組み込む方法を案内する。",
   "references": [],
   "sections": [
     {
-      "content_hash": "09fe115eeb2d33ae69922656daa1aad58b24727c5911870e65d46b661c6c61b8",
-      "heading": "起動",
-      "position": 1,
-      "section_id": "dl-kdq24s"
-    },
-    {
-      "content_hash": "0ccb2e8708e5dd211787d71c7613d647c4426fc9da417a9f360808ffc23060c2",
+      "content_hash": "25c87edb10038e7148b8670280d6914f4373995bc26c997948fc2ee276d59a6b",
       "heading": "通信タブ",
       "position": 7,
       "section_id": "dl-k1abza"
     },
     {
-      "content_hash": "29e9d9f5344af6ac79c0366ec6f53419b46532562553ed817f466e1ae1dc02c5",
-      "heading": "管理画面とパスが重なったとき",
-      "position": 8,
-      "section_id": "dl-4a2pr4"
-    },
-    {
-      "content_hash": "2de3362b6d291b5ef9176b58774bcd0c5cb1995b44869fa0f05e251bebce769a",
+      "content_hash": "37965e4343c86a5ba884a92c525ac866ca20107db373596a169140d6040530b6",
       "heading": "operation タブ",
       "position": 5,
       "section_id": "dl-fh2zss"
     },
     {
-      "content_hash": "442f52e932eb9057443492aa23fe5f081b3ab389e0162b5b0f05093b0cae2217",
-      "heading": "アプリからの接続",
-      "position": 2,
-      "section_id": "dl-0mt5yx"
+      "content_hash": "7bf1da858110b5782dabb8bd57478db5086e17d1f95fc716c737e04cb443d3d2",
+      "heading": "管理画面とパスが重なったとき",
+      "position": 8,
+      "section_id": "dl-4a2pr4"
     },
     {
-      "content_hash": "5a3e273fd8638430701f46b22e0bb85241e3d3100745f6fac708039773d42211",
-      "heading": "モックサーバー",
-      "position": 0,
-      "section_id": "dl-9zvya9"
-    },
-    {
-      "content_hash": "794825af3ce0497dbc811a49502cb7db4437e073cebb62f608886e509784140e",
+      "content_hash": "7ec9a45c0d552cf61dad9ce84e727883a8b2892fbb8b8327ffaffdd8ddb3b7d0",
       "heading": "応答",
       "position": 3,
       "section_id": "dl-6cpfhf"
     },
     {
-      "content_hash": "8103ab02fc90db79ff28eeb43bac3acc059f9e43e3683e5bbd3c95c1b8562734",
+      "content_hash": "b9941aff9f108f1e4e3679aba96f6677f59372cf4d33a5b20c4b6c7e410a6968",
       "heading": "プロファイル",
       "position": 6,
       "section_id": "dl-q8j58z"
     },
     {
-      "content_hash": "9e0b96ad750655086f84cdec02f485b270d7f240b97fb48a0eb8ffc74b33caa4",
+      "content_hash": "c4e58a889ed4d35d51781d26ff9e447ec08688ff4324cda5bfe991a5e7418fbe",
       "heading": "アプリへの組み込み",
       "position": 9,
       "section_id": "dl-acnpsc"
     },
     {
-      "content_hash": "afa2cf82adc0a30064689971888ee1dff6022524436a06e08404babb51a15cee",
+      "content_hash": "ed29b6add5a8cd59fad6792653951c243830342e38c2148d7c2f1bc6d4d66142",
+      "heading": "アプリからの接続",
+      "position": 2,
+      "section_id": "dl-0mt5yx"
+    },
+    {
+      "content_hash": "ef74e73e272a5e31679a0fbd9726adf0ff81c6b8e53c5dd01a2337071fcae726",
       "heading": "管理画面",
       "position": 4,
       "section_id": "dl-7y4562"
+    },
+    {
+      "content_hash": "f1c8daeb5f8ce2d76218f88fcb4fd800fcd1397707e28af34849e181ed64556f",
+      "heading": "モックサーバー",
+      "position": 0,
+      "section_id": "dl-9zvya9"
+    },
+    {
+      "content_hash": "f75b99f547174816686be47f4d45312e5238189ba594a9e47b552811c7f57700",
+      "heading": "起動",
+      "position": 1,
+      "section_id": "dl-kdq24s"
     }
-  ],
-  "summary": [
-    "mise run mock による起動、API が複数ある場合の API 名指定、ポート変更、仕様書変更後の再起動を説明する。",
-    "mock-debug と BuildConfig.apiBaseUrl による接続設定、servers の先頭 URL のパスの扱い、Android での adb reverse を説明する。",
-    "2xx・2XX・default の応答から example を選ぶ優先順位と、例の欠落や外部ファイルへの $ref などで 501 を返す条件を示す。",
-    "管理画面で operation ごとに正常・異常応答、ステータスコード、Content-Type、本文、遅延を設定する。",
-    "mock_profiles で共有・個人用の設定を保存して再現し、仕様書変更で無効になった設定は適用時に読み飛ばす。",
-    "通信タブではリクエストと応答の履歴を確認でき、管理画面のパスと仕様書のパスが重複した場合の回避策も説明する。",
-    "embedMockServer を有効にしたビルドでの起動と接続、iOS のバックグラウンド復帰時の動作、管理画面とプロファイルの制限を説明する。",
-    "組み込み仕様書の再生成と複数 API からの選択、tree shaking による非組み込みビルドからの除外と検査範囲を示す。"
-  ],
-  "tasks": [
-    "OpenAPI モックサーバーをローカルで起動し、iOS または Android のアプリから接続する。",
-    "期待した example が選ばれない原因や 501 応答を調べる。",
-    "管理画面で異常応答や遅延を再現し、プロファイルを保存・共有する。",
-    "モックサーバーが受けたリクエストと応答を確認する。",
-    "実機や配布用ビルドにモックサーバーを組み込み、仕様書を再生成する。",
-    "モックサーバーを組み込まないビルドからの除外を検査する。"
-  ],
-  "title": "モックサーバー"
+  ]
 }

@@ -1,7 +1,6 @@
 """結果の全件（明細）を作業ファイルへ書く共通モジュール。
 
-要件 D-059・D-061 を実装する。検査（`check-dlid`・`check-links`・`check-toc`・`check-impact`）、検索前検査
-（`query-docs`）、構築（`index-docs`）の入口 script が使う。入口 script ではないので、PEP 723 とロックは持たない。
+検査（`check-dlid`・`check-links`・`check-impact` など）と DLID 索引の構築が使う。
 
 標準出力には、呼び出し元（[プロジェクト管理 AI]）の判断に要る項目と件数だけを返し、件数に比例して大きくなる明細
 （検出事項、変更のある文書とセクション、変更影響候補など）は、ここで作業ファイルへ書く。文書を大量に移動・変更
@@ -9,7 +8,7 @@
 
 ## 置き場と名前
 
-`.doc-link/local/work/<SKILL の名前>/detail-<符号化した[ToC 識別キー]>.json`。SKILL と[ToC 識別キー]の組ごとに 1 つで、
+`.doc-link/local/work/<SKILL の名前>/detail-<符号化したスコープのキー>.json`。SKILL とスコープのキーの組ごとに 1 つで、
 同じ組の次の実行が置き換える。符号化は `state_store.encode_name`、直列化は `state_store.serialize`
 （同じ内容から同じバイト列）、置き換えは `state_store.write_if_changed`（一時ファイルへ書き終えてから 1 回）を使う。
 
@@ -34,7 +33,7 @@ DETAIL_PATH_FIELD = "detail_path"
 
 
 def detail_path(project_root: str | Path, skill: str, toc_key: str) -> Path:
-    """明細ファイルのパス。SKILL と[ToC 識別キー]の組ごとに 1 つである。"""
+    """明細ファイルのパス。SKILL とスコープのキーの組ごとに 1 つである。"""
     return Path(project_root).joinpath(
         *state_store.TEMP_ROOT,
         skill,
