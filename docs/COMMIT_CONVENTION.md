@@ -122,21 +122,23 @@ CI を無視してマージする必要はありません。
 検出される範囲は引用符やユーザー名を含むことがあり、値を手で切り出して指紋を作ると一致しない場合があります。
 
 ```bash
-mise exec -- betterleaks git --revision=origin/main..HEAD --include=merges --redact --no-banner -o -
+mise exec -- betterleaks git --revision=origin/main..HEAD --include=merges --config .betterleaks.toml --redact --no-banner -o -
 ```
 
-ファイルやディレクトリごと除外するときは、`.betterleaks.toml` の `prefilter` に書きます。
-`[extend] useDefault = true` は必ず書いてください。
-書かないと betterleaks の既定のルールが使われなくなり、ほかの秘密情報も検出されなくなります。
+特定のルールだけをパスで除外するときは、[`.betterleaks.toml`] の `filter` に条件を足します。
+ほかのルールの検査は続くので、同じファイルに混ざった別の秘密情報は検出されます。
+
+ファイルやディレクトリごと除外するときは、[`.betterleaks.toml`] の `[extend]` より前に `prefilter` を足します。
+除外したファイルでは、どの秘密情報も検出されなくなります。
 
 ```toml
 prefilter = '''
 matchesAny(attributes["path"], [`^test/fixtures/`])
 '''
-
-[extend]
-useDefault = true
 ```
+
+`[extend] useDefault = true` は消さないでください。
+消すと betterleaks の既定のルールが使われなくなり、ほかの秘密情報も検出されなくなります。
 
 <!-- Links -->
 
@@ -145,3 +147,4 @@ useDefault = true
 [`commitlint`]: https://commitlint.js.org/
 [`dprint.jsonc`]: ../dprint.jsonc
 [`cspell.jsonc`]: ../cspell.jsonc
+[`.betterleaks.toml`]: ../.betterleaks.toml
