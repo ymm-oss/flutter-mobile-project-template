@@ -16,14 +16,7 @@ class TalkerPage extends ConsumerWidget {
     final talker = ref.watch(talkerProvider);
 
     return Scaffold(
-      // talker_flutter は package:flutter/material.dart の Theme と
-      // Localizations を読むため、material_ui から橋渡しする。
-      // talker_flutter が material_ui に移ったら外す。
-      // https://github.com/Frezyx/talker/issues/514
-      // ignore: deprecated_member_use
-      body: MaterialUiCompatibilityBridge(
-        child: TalkerScreen(talker: talker),
-      ),
+      body: TalkerScreen(talker: talker),
     );
   }
 }

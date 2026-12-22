@@ -49,7 +49,11 @@ final class _DebugFeaturesImpl implements DebugFeatures {
 
   @override
   TransitionBuilder get appBuilder =>
-      (context, child) => _DebugApp(child: child ?? const SizedBox.shrink());
+      (context, child) => _DebugApp(
+        child: TalkerCompatibilityBridge(
+          child: child ?? const SizedBox.shrink(),
+        ),
+      );
 }
 
 class _DebugApp extends ConsumerWidget {
