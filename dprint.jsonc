@@ -7,6 +7,12 @@
   "toml": {},
   "yaml": {},
   "excludes": [
+    ".temp/",
+    ".doc-link/documents/",
+    ".doc-link/local/",
+    ".doc-link/scopes/",
+    // 空ファイル・見出し構文・リンク表記をそのまま解析するテスト入力
+    ".doc-link/tests/fixtures/",
     "**/ios/Runner/",
     "**/macos/Runner/",
     // dart run skills@ が管理する公式スキルと設定ファイル

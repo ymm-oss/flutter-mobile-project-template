@@ -1,0 +1,11 @@
+{
+  "dirs": [
+    "docs"
+  ],
+  "exclude": [
+    "docs/reference",
+    "docs/specs"
+  ],
+  "key": "rules",
+  "paths": []
+}

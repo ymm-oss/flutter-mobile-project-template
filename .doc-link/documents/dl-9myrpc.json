@@ -1,0 +1,65 @@
+{
+  "doc_link_id": "dl-9myrpc",
+  "indexed_hash": "e13ff92f44d2eba9dfe9fbe4de605dcaacbadeae17a584c390df9a04f1ec82a0",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/BRANCH.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "1f0c09174a75acb0a40adbe99f1e40ebaab2a9322e1830b7b0b644137ec07fb6",
+      "heading": "ブランチ運用ルール",
+      "position": 0,
+      "section_id": "dl-6agvsc"
+    },
+    {
+      "content_hash": "273e7fa5e2223b1a512c6eca3577be49d990ba89184a159ddfb73f3e6c96023b",
+      "heading": "リリース戦略",
+      "position": 4,
+      "section_id": "dl-hqf9jy"
+    },
+    {
+      "content_hash": "3f976a30400c14604b720c790ccde33b678d857bd7d271573b4a5bdda3a0a84e",
+      "heading": "ブランチ保護ルール",
+      "position": 6,
+      "section_id": "dl-n2h4w8"
+    },
+    {
+      "content_hash": "481a09c716fcbb236f217b26ff609c3ee0ccc40b5fb16c4f93741c357d197d22",
+      "heading": "種別",
+      "position": 3,
+      "section_id": "dl-d9x820"
+    },
+    {
+      "content_hash": "653f767e75c6a5e77b5e965d23b7c929dd5685f52698e2e9f5d72ff43a98b37d",
+      "heading": "基本原則",
+      "position": 1,
+      "section_id": "dl-hsh9vy"
+    },
+    {
+      "content_hash": "be92c2a8fccf8bf8875fec62e800076ff7d97a0dceb2e8a759f602b079c436d3",
+      "heading": "マージキュー",
+      "position": 8,
+      "section_id": "dl-68wwqd"
+    },
+    {
+      "content_hash": "bea2441ab47cba6614be674960ce3d3a2b12110d849a2878f53cbec08e2dcbb5",
+      "heading": "ステータスチェック",
+      "position": 7,
+      "section_id": "dl-hwbkzq"
+    },
+    {
+      "content_hash": "d17b6806ff18931663f7468d27b5460e6facc483a1c4fd9702cef2f3de453177",
+      "heading": "ブランチ命名規則",
+      "position": 2,
+      "section_id": "dl-sjjhdz"
+    },
+    {
+      "content_hash": "f00cec45102a27a9555c4df8316613ebbd73e37385d60aba645c11b9187ed15f",
+      "heading": "例外事項",
+      "position": 5,
+      "section_id": "dl-zsjetm"
+    }
+  ]
+}

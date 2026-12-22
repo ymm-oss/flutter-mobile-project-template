@@ -1,0 +1,71 @@
+{
+  "doc_link_id": "dl-6eka72",
+  "indexed_hash": "99870ac9d026fa77aeba8b7ffc10e380fd19c20b02b7fefaf0edd453b41d205e",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/MOCK_SERVER.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "25c87edb10038e7148b8670280d6914f4373995bc26c997948fc2ee276d59a6b",
+      "heading": "通信タブ",
+      "position": 7,
+      "section_id": "dl-k1abza"
+    },
+    {
+      "content_hash": "37965e4343c86a5ba884a92c525ac866ca20107db373596a169140d6040530b6",
+      "heading": "operation タブ",
+      "position": 5,
+      "section_id": "dl-fh2zss"
+    },
+    {
+      "content_hash": "7bf1da858110b5782dabb8bd57478db5086e17d1f95fc716c737e04cb443d3d2",
+      "heading": "管理画面とパスが重なったとき",
+      "position": 8,
+      "section_id": "dl-4a2pr4"
+    },
+    {
+      "content_hash": "7ec9a45c0d552cf61dad9ce84e727883a8b2892fbb8b8327ffaffdd8ddb3b7d0",
+      "heading": "応答",
+      "position": 3,
+      "section_id": "dl-6cpfhf"
+    },
+    {
+      "content_hash": "b9941aff9f108f1e4e3679aba96f6677f59372cf4d33a5b20c4b6c7e410a6968",
+      "heading": "プロファイル",
+      "position": 6,
+      "section_id": "dl-q8j58z"
+    },
+    {
+      "content_hash": "c4e58a889ed4d35d51781d26ff9e447ec08688ff4324cda5bfe991a5e7418fbe",
+      "heading": "アプリへの組み込み",
+      "position": 9,
+      "section_id": "dl-acnpsc"
+    },
+    {
+      "content_hash": "ed29b6add5a8cd59fad6792653951c243830342e38c2148d7c2f1bc6d4d66142",
+      "heading": "アプリからの接続",
+      "position": 2,
+      "section_id": "dl-0mt5yx"
+    },
+    {
+      "content_hash": "ef74e73e272a5e31679a0fbd9726adf0ff81c6b8e53c5dd01a2337071fcae726",
+      "heading": "管理画面",
+      "position": 4,
+      "section_id": "dl-7y4562"
+    },
+    {
+      "content_hash": "f1c8daeb5f8ce2d76218f88fcb4fd800fcd1397707e28af34849e181ed64556f",
+      "heading": "モックサーバー",
+      "position": 0,
+      "section_id": "dl-9zvya9"
+    },
+    {
+      "content_hash": "f75b99f547174816686be47f4d45312e5238189ba594a9e47b552811c7f57700",
+      "heading": "起動",
+      "position": 1,
+      "section_id": "dl-kdq24s"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "doc_link_id": "dl-79gra9",
+  "indexed_hash": "2e2e5ecdd2184aa93a3f268b8ae23e5ba42b25fffffa84155a0f2bc5ef7351f5",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/UPGRADE_FLUTTER.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "1e7f69e987cf0f7e08477aadc0a05cc581d80cbd45d0936fc4ac516ec649bb19",
+      "heading": "注意ポイント",
+      "position": 1,
+      "section_id": "dl-j6gqya"
+    },
+    {
+      "content_hash": "295afaf5a7fa0c7a632e1dc567868345d4758d8330794cae30586763b07d07d4",
+      "heading": "手順",
+      "position": 0,
+      "section_id": "dl-5vvgky"
+    }
+  ]
+}

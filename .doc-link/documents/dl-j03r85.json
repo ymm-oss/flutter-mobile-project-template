@@ -1,0 +1,83 @@
+{
+  "doc_link_id": "dl-j03r85",
+  "indexed_hash": "ac6bd47c8ad8ccd2168ddc85602438f34678ebde479c13cdfadf853f5bea42d9",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/PR_GUIDELINES.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "0d0ac5d29bb6173dc3923938ff2bebc56d2096d8e1f4c63ed21118589ec39e34",
+      "heading": "想定フロー",
+      "position": 7,
+      "section_id": "dl-mwpgmz"
+    },
+    {
+      "content_hash": "14d78ade534f79f4b3803bc80339d70432690037baa298e84e52f2cf3ffbd52f",
+      "heading": "補足",
+      "position": 11,
+      "section_id": "dl-e2nsfn"
+    },
+    {
+      "content_hash": "355993539c7b313b2ceb41eab715dc5e10d89d357e3463e2510f58665c5c96df",
+      "heading": "運用例",
+      "position": 6,
+      "section_id": "dl-kxm049"
+    },
+    {
+      "content_hash": "4154b8ce5b8e3c9b6940b2ec006a9ef42dcd194050c889debef53b94e5830a93",
+      "heading": "1. リベース & 強制 PUSH の禁止",
+      "position": 4,
+      "section_id": "dl-zpra93"
+    },
+    {
+      "content_hash": "5317b4d5795dfb7ae898bf2a9f128f321272468ae3fe5886cfebebdeace89dd3",
+      "heading": "プルリクエストの運用方針について",
+      "position": 0,
+      "section_id": "dl-9e2n4q"
+    },
+    {
+      "content_hash": "5f14460ac6c3fa461e023900360147208659427cf20c97bf871ab21c98023a52",
+      "heading": "検出の仕組み",
+      "position": 9,
+      "section_id": "dl-7pcbfn"
+    },
+    {
+      "content_hash": "711087e74cacdc9379b4a45f92d919d77cb54cabb390d31cc7818c563064c150",
+      "heading": "基本方針",
+      "position": 3,
+      "section_id": "dl-h6g4v5"
+    },
+    {
+      "content_hash": "920ecf11e90f1b927e8991a8ecdae998a6e433d96c64fa55bb43044d88fb7c88",
+      "heading": "リベース検出の自動化",
+      "position": 8,
+      "section_id": "dl-yfhx1v"
+    },
+    {
+      "content_hash": "9cf716de727e9c2905b57068539308b543cbdcd7f5cba8a8c6ca624b94ca513a",
+      "heading": "背景",
+      "position": 1,
+      "section_id": "dl-9j3d58"
+    },
+    {
+      "content_hash": "ae3b46fb6875cfd82f2313e26c97305269267ea48a9cb589abcd54c59a71a35a",
+      "heading": "警告が表示された場合の対応",
+      "position": 10,
+      "section_id": "dl-qckc4w"
+    },
+    {
+      "content_hash": "f40113650ddd7a5f02ca15736f05376a057536e485986405527ec3f1b45ed405",
+      "heading": "2. コミットの分割",
+      "position": 5,
+      "section_id": "dl-82cxeq"
+    },
+    {
+      "content_hash": "f62eeb179492c75a5d247290eb6418cdf9cd31dcfb1dce631fa805f8ca6bdd50",
+      "heading": "目的",
+      "position": 2,
+      "section_id": "dl-31st8z"
+    }
+  ]
+}

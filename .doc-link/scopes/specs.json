@@ -1,0 +1,14 @@
+{
+  "dirs": [
+    "docs/specs/**/adr",
+    "docs/specs/**/design",
+    "docs/specs/**/glossary",
+    "docs/specs/**/plan",
+    "docs/specs/**/requirements"
+  ],
+  "exclude": [
+    "plan"
+  ],
+  "key": "specs",
+  "paths": []
+}

@@ -1,0 +1,65 @@
+{
+  "doc_link_id": "dl-sfa7sn",
+  "indexed_hash": "64e0c871e4fcace26f74db6f04ee2a3f21850acf1377cc37a2116edc5e88a2d2",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/MODELING.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "002db44a3531fc6520a19b078906f4169a85fc9b2ca305ff006e5b48da0685c2",
+      "heading": "参考例：ユーザー (User)",
+      "position": 8,
+      "section_id": "dl-n0jz5n"
+    },
+    {
+      "content_hash": "1cdaa25b0f0308b4aad3b2d90db98623c964eb404c68ffa4ce244bfa8681be30",
+      "heading": "モデリング",
+      "position": 0,
+      "section_id": "dl-cd5dtk"
+    },
+    {
+      "content_hash": "1cf36d4a8e317b2f97b5ae3159017cb34d9dbe022f287beb153fec647fd9615d",
+      "heading": "運用設定 (OperationalSettings)",
+      "position": 7,
+      "section_id": "dl-kyj4zf"
+    },
+    {
+      "content_hash": "a1cc2421bfa401493ea2fce223ac2e164465522578930b57fa02658c559f26b9",
+      "heading": "レイヤードアーキテクチャの遵守",
+      "position": 2,
+      "section_id": "dl-xc7kem"
+    },
+    {
+      "content_hash": "bc29f624f15360012777e1568f0b96e9e62ef3a15b08a5d0533a61b904139d3c",
+      "heading": "値オブジェクトと集約ルート/エンティティの区別",
+      "position": 4,
+      "section_id": "dl-24q5hw"
+    },
+    {
+      "content_hash": "d7d30f18e6a6f3a387a07eb37f6d4c12edfa8a2f405a80088f55bbb28bae6708",
+      "heading": "ドメインロジックの内包（リッチドメインモデル）",
+      "position": 5,
+      "section_id": "dl-1za7my"
+    },
+    {
+      "content_hash": "f268113cf863437fd07ddb2861bbbe0937ce114695affddc4c9c6d8003f84a35",
+      "heading": "イミュータブル（不変）設計",
+      "position": 3,
+      "section_id": "dl-tfzdya"
+    },
+    {
+      "content_hash": "fb6d75efee590dce98d04087b1abda4acec7ae462281a3b52e2f305a7858d303",
+      "heading": "各領域（集約）ごとのクラス設計",
+      "position": 6,
+      "section_id": "dl-3srmp2"
+    },
+    {
+      "content_hash": "fc2f535ffc2d140b0dccb09bda6326c584ca4f8eb158175276b93cfb9855d6cd",
+      "heading": "ドメインモデル設計方針",
+      "position": 1,
+      "section_id": "dl-qpxkt5"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "doc_link_id": "dl-vwrat6",
+  "indexed_hash": "ab05253f879a091174a58cee0a7589a3657369e024d0307372bd4e655432a24c",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/AI_SKILLS.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "2ab92f5ab172ce770971952d845117a163aa90eb1bbea42b8a1302031d0941ff",
+      "heading": "AI スキルの配置",
+      "position": 0,
+      "section_id": "dl-gsd2sf"
+    },
+    {
+      "content_hash": "2bf18ce59a74579469358015641ef08231fc5c5403d43bef726f1a340d73189c",
+      "heading": "外した公式スキル",
+      "position": 8,
+      "section_id": "dl-a96yqe"
+    },
+    {
+      "content_hash": "470fe3b0d075f489c00df369cdaf993fab8423b03fa3ad0c19994509d60e0f40",
+      "heading": "Dart and Flutter MCP Server を前提にするスキル",
+      "position": 9,
+      "section_id": "dl-m2t10z"
+    },
+    {
+      "content_hash": "6b73f9581198e3b02a17770996eea7f81d687d1966b1db039da04e71c958f50e",
+      "heading": "設定ファイル",
+      "position": 6,
+      "section_id": "dl-r2q6yd"
+    },
+    {
+      "content_hash": "8674b523a094bb1d96d18ae357be7c2129c61f7b7ce87b824242c7ebb11b5723",
+      "heading": "公式の Dart / Flutter スキル",
+      "position": 5,
+      "section_id": "dl-xwtrj1"
+    },
+    {
+      "content_hash": "9b0ff95e6653dca5fcf65536dd40b6bef8e72ad84679ac3f787ba6c83108e95d",
+      "heading": "ツールごとの読み取り",
+      "position": 1,
+      "section_id": "dl-8y8eeq"
+    },
+    {
+      "content_hash": "af14cb86108df56abfb80ceeff6dd09683043c2ab6c2cbfa18558c5aa67cb38e",
+      "heading": "検査の対象外",
+      "position": 10,
+      "section_id": "dl-xvxps1"
+    },
+    {
+      "content_hash": "b1d17aa788e2fe44093e9475a668e9711f4aad138eec9320b77a3f343b36a7e8",
+      "heading": "スキルの追加と削除",
+      "position": 4,
+      "section_id": "dl-27p93y"
+    },
+    {
+      "content_hash": "b5440bab87f49782c84147121d54610807873442094c05e6d2d596e792f15221",
+      "heading": "AGENTS.md と Cursor Rules との境界",
+      "position": 3,
+      "section_id": "dl-yadwt6"
+    },
+    {
+      "content_hash": "bbfef61092a48d3f9dcbeedae0ae01067063fd9454094a739797bb8505a509c6",
+      "heading": "更新",
+      "position": 7,
+      "section_id": "dl-g2vxbj"
+    },
+    {
+      "content_hash": "c3898609bc01e68d3d1d6cf92692e17d567f9241ed1f68aac16ab63599f3871f",
+      "heading": "Windows",
+      "position": 11,
+      "section_id": "dl-kapbes"
+    },
+    {
+      "content_hash": "d5e5bff304b69b5c2bb7b62b532bd90f64ab31df78b29d2cf60af8af6bf2fa1b",
+      "heading": "ディレクトリ",
+      "position": 2,
+      "section_id": "dl-f4t3zd"
+    }
+  ]
+}

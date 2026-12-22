@@ -11,13 +11,34 @@
     {
       "filename": "**/*.{md,yaml,yml,dart}",
       "dictionaries": ["dart", "flutter"]
+    },
+    {
+      "filename": [
+        ".github/workflows/wc-changes.yml",
+        "docs/DOC_TOOLS.md",
+        ".doc-link/**/README.md",
+        ".{agents,claude}/skills/doc-{dlid,make-structure,resolve-dir}/**/*.md"
+      ],
+      // 仕様上の略称と、固定のコマンド・オプション・応答値
+      "ignoreRegExpList": [
+        "/(?:\\bDLID\\b|\\b(?:doc|embed|check|index|resolve|issue)[_-]dlid\\b|--(?:dlid-format|dlids)\\b)/g"
+      ]
     }
   ],
   "ignoreRegExpList": [
     // https://github.com/dart-lang/sdk/blob/main/pkg/analyzer/lib/src/dart/error/todo_codes.dart
-    "(TODO|FIXME|HACK|UNDONE)\\([^)]*\\)"
+    "(TODO|FIXME|HACK|UNDONE)\\([^)]*\\)",
+    // 見出し・frontmatter・参照先に含まれる生成済み DLID
+    "/\\b(?:dl-[0-9a-hjkmnp-tv-z]{6}|DLID-[0-9a-hjkmnp-tv-z]{12})\\b/g",
+    // 文書ツールの仮想環境パス
+    "/(?:\\.doc-link\\/local\\/venv\\b|`venv(?:\\/|\\.lock)`)/g"
   ],
   "ignorePaths": [
+    // ローカルの作業ファイルや検証用コピー
+    "/.doc-link/local/**",
+    "/.temp/**",
+    // 不正な識別子などを意図的に含むテスト入力
+    "/.doc-link/tests/fixtures/**",
     // 自動生成ファイル
     "*.*.dart",
     // ラベル定義（カラーコードで警告が出るため）

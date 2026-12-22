@@ -6,6 +6,7 @@ min_version = "2026.11.12"
 [tools]
 bun = "1.4.4"
 flutter = "3.47.9"
+python = "3.15.2"
 dprint = "0.49.1"
 jq = "1.8.2"
 zizmor = "1.32.0"
@@ -26,8 +27,17 @@ description = "Initialize the workspace."
 run = './tools/bootstrap.sh'
 alias = "bs"
 
+[tasks."docs:setup"]
+description = "Set up the project-local Python environment for documentation tools."
+run = 'python .doc-link/scripts/runtime/setup_python.py'
+
+[tasks."docs:test"]
+description = "Test document identifiers and references."
+depends = ["docs:setup"]
+run = 'python .doc-link/scripts/runtime/run_python.py -m unittest discover -s .doc-link/tests -v'
+
 # Runs bootstrap only when this workspace has no .dart_tool/package_config.json
-# or, when it has tools/layer_lint, no tools/layer_lint/.dart_tool/package_config.json.
+# or when tools/layer_lint/pubspec.yaml exists but tools/layer_lint/.dart_tool/package_config.json does not.
 # The tasks below depend on it: without that file, Dart resolves packages from a parent
 # directory, so a git worktree inside the repository would be checked against the main checkout.
 # It also fails when `mise run` was started in a worktree nested in this workspace: when

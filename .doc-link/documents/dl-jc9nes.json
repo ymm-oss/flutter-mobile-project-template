@@ -1,0 +1,119 @@
+{
+  "doc_link_id": "dl-jc9nes",
+  "indexed_hash": "a7cf8d68ee119d118ee18ea7be9879cd6e2858475340099d8af48dfbbdf77769",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/SETUP_MCP_SERVER.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "12158570b0fedb003d2ef21fac5987fda3d8dbd0ea89b6676c81808f4d9ae75f",
+      "heading": "参考",
+      "position": 17,
+      "section_id": "dl-6j065f"
+    },
+    {
+      "content_hash": "2d740ac2a99ea9199231e3e18a8214f7cc490e57ea45505320547edf20d44de8",
+      "heading": "利用上の注意点",
+      "position": 3,
+      "section_id": "dl-jhbfzh"
+    },
+    {
+      "content_hash": "2e8e3986b46d6a3e2096880781818af1216ff5239bb4d64ee551bafb71720426",
+      "heading": "アプリの起動",
+      "position": 9,
+      "section_id": "dl-zqpwyx"
+    },
+    {
+      "content_hash": "2f1851f25a180a2aa7d97265ac87b1b1be13afe7a800d138486bf96d9609ce13",
+      "heading": "Dart and Flutter MCP Server",
+      "position": 11,
+      "section_id": "dl-h19rgb"
+    },
+    {
+      "content_hash": "400634e21e799245af57cc97ff82e68139eb5fe6c54bb93930b76da98cde22f9",
+      "heading": "Bindingの制約",
+      "position": 10,
+      "section_id": "dl-f6vytj"
+    },
+    {
+      "content_hash": "473db572b27945f8d44cad229af0cc180992340edf677bec3365b8f25cc2ac38",
+      "heading": "Dart and Flutter MCP Server 有効化",
+      "position": 13,
+      "section_id": "dl-yctn52"
+    },
+    {
+      "content_hash": "47a45ff707f56141810e6e2fbb76f7066d0a4f7ff18d9b91f14aa2448b88ed91",
+      "heading": "Flutter Driver の制約",
+      "position": 15,
+      "section_id": "dl-kwbb82"
+    },
+    {
+      "content_hash": "650e0d1df7ddccbb8831c72f49ebe02b9c8e4e8b0e13444a2387cf1c0ecbd841",
+      "heading": "Marionette MCP Server",
+      "position": 6,
+      "section_id": "dl-rgt9f8"
+    },
+    {
+      "content_hash": "7001631732645e3fa2359455b827a96f25f2e5a522e1719d8d66f65f280b2fc7",
+      "heading": "コミュニケーションのベストプラクティス",
+      "position": 5,
+      "section_id": "dl-h9ebhs"
+    },
+    {
+      "content_hash": "8179430efc52e3f1715369032525b0e9f523d3a1b6d465dad37270b219ff21b1",
+      "heading": "実行中のアプリへの接続",
+      "position": 14,
+      "section_id": "dl-k1s1wh"
+    },
+    {
+      "content_hash": "82b652684b810cbd24f1a967a44215a0c2aa4a75b9866fbb999680b5786c6eea",
+      "heading": "Marionette MCP Server 概要",
+      "position": 7,
+      "section_id": "dl-hkafkq"
+    },
+    {
+      "content_hash": "991a07b6bc445c782c0b7f340dc88102948bc7a8b13de526757e1d39910918e2",
+      "heading": "プライバシーとセキュリティ",
+      "position": 4,
+      "section_id": "dl-y8s3q7"
+    },
+    {
+      "content_hash": "99201a0531e38ffcc004c240011ca822d9271001b93f2a1582d9661183e0226a",
+      "heading": "概要",
+      "position": 1,
+      "section_id": "dl-x4dwyg"
+    },
+    {
+      "content_hash": "d63ff0daf83d59b5d53873a5c607a349d1e3ff1b5efc517903a273f9e80c979a",
+      "heading": "Marionette MCP との使い分け",
+      "position": 16,
+      "section_id": "dl-vs5dgq"
+    },
+    {
+      "content_hash": "d9f81c93f63984251bc1cc23eb4cebecdc07f8bfe495fdc7d2c0d15c77bfc46c",
+      "heading": "セットアップ",
+      "position": 8,
+      "section_id": "dl-rwstwk"
+    },
+    {
+      "content_hash": "e6eef75844f928890e2c3888290a3329a8f9d207730e7bcd5c440182b80ebd10",
+      "heading": "Model Context Protocol (MCP) Server",
+      "position": 0,
+      "section_id": "dl-05ejv3"
+    },
+    {
+      "content_hash": "fb660ffefe620d66e120de0839f8de98d0aea80baf4fa7a7e0dbbbf63cca869c",
+      "heading": "Dart and Flutter MCP Server 概要",
+      "position": 12,
+      "section_id": "dl-nh7hm0"
+    },
+    {
+      "content_hash": "fc2e39918634f03607fc76a6d03a84241503eb7b3df08907226c8005ccce8dda",
+      "heading": "前提条件",
+      "position": 2,
+      "section_id": "dl-twkp3c"
+    }
+  ]
+}

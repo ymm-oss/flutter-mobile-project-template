@@ -1,0 +1,59 @@
+{
+  "doc_link_id": "dl-s3q1a9",
+  "indexed_hash": "ef5f3f5ba301393f9fc7a7bd353336bd693f3756c3b2768fd9119b9adcba01b7",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/DOC_TOOLS.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "0a057f57ec578741d5303674bc203ff0bc39d16d81624b83df45619b6a698c90",
+      "heading": "更新と検証",
+      "position": 7,
+      "section_id": "dl-136prb"
+    },
+    {
+      "content_hash": "0d33d5360e4aec81417c43ce1116a978ca668d54841c733aba42774210c0a23c",
+      "heading": "文書を識別・参照するスキル",
+      "position": 4,
+      "section_id": "dl-b720c4"
+    },
+    {
+      "content_hash": "27ad332ef5e53c70fd3c30e924312947f8a32340cd6f20d6ab2530bf5b7e9dcb",
+      "heading": "セットアップ",
+      "position": 6,
+      "section_id": "dl-ghcfsd"
+    },
+    {
+      "content_hash": "5e2d2fbf6e342a3591a9fa980b9faa3992c0baf9b8a146464d490637a891e7b9",
+      "heading": "仕組み",
+      "position": 2,
+      "section_id": "dl-xv8q03"
+    },
+    {
+      "content_hash": "6f473ba078297b4feb98ad46203182a9353211a712363dec68119079d062feda",
+      "heading": "操作",
+      "position": 5,
+      "section_id": "dl-68sny8"
+    },
+    {
+      "content_hash": "8c539aa710f02d926bc576d6b95b46ceeda2706995f1ba3b5b7491c6a2f1f284",
+      "heading": "文書の配置ルール",
+      "position": 3,
+      "section_id": "dl-a803hd"
+    },
+    {
+      "content_hash": "b27a16814453f0e6f2d4c85ac77417186e033e24e6958864645060b76b417700",
+      "heading": "できること",
+      "position": 1,
+      "section_id": "dl-p73070"
+    },
+    {
+      "content_hash": "de32ef1b7035cdb46ba49c8c2bb353dd53bd459af65eb0b9e3156a4bd4d9140f",
+      "heading": "文書の配置・識別・変更検出",
+      "position": 0,
+      "section_id": "dl-vhnhqe"
+    }
+  ]
+}

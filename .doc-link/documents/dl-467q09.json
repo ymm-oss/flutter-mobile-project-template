@@ -1,0 +1,83 @@
+{
+  "doc_link_id": "dl-467q09",
+  "indexed_hash": "221c98a74bfb05ba9e5e38f2e19473143ea92bd3f2767c53411976a0d938b668",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/CI.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "04371d9a62e7f226bf80cb07e32269b534120550e2236244678fc9f5a756f90f",
+      "heading": "キャッシュ",
+      "position": 9,
+      "section_id": "dl-534tb4"
+    },
+    {
+      "content_hash": "0b68727b25cce74b1421c5dc402b9df90b95ce4a3dd668b5816bcdd397cf3452",
+      "heading": "PR のコードを実行するジョブ",
+      "position": 10,
+      "section_id": "dl-3nv54v"
+    },
+    {
+      "content_hash": "277e124e975ceb5b3fca1723a48e1d789303d6c3a1c0a31973f584e06d0f94cf",
+      "heading": "mise audit が調べられないツール",
+      "position": 11,
+      "section_id": "dl-5ehbnn"
+    },
+    {
+      "content_hash": "2d96865007e0697bbc2d4fcc1d18bcd3b27020f4778170d4e539506315e8c13a",
+      "heading": "ルートも melos のパッケージにする",
+      "position": 8,
+      "section_id": "dl-tygy32"
+    },
+    {
+      "content_hash": "6522488fffcd0d76c1cd629dee968fc8ceedc9193220d1be24c0e7ae90ab0b43",
+      "heading": "CI",
+      "position": 0,
+      "section_id": "dl-mqa1f3"
+    },
+    {
+      "content_hash": "744f424f0831501ce5a5f8aa8d1565c061a29834108f3fa251a7730c1d5cf47c",
+      "heading": "ワークフロー",
+      "position": 1,
+      "section_id": "dl-1pm33a"
+    },
+    {
+      "content_hash": "9260ad45cd3b02bd43e606608f486906d055e7ed77c10d301ebb2e11060d16f1",
+      "heading": "melos bootstrap と yumemi_lints",
+      "position": 7,
+      "section_id": "dl-3gy7pm"
+    },
+    {
+      "content_hash": "b0a4ed4f6139ef451cbf94632429d98d72042a3ef6ed396c2f5306f69b3c77ca",
+      "heading": "check-pr と merge queue の違い",
+      "position": 3,
+      "section_id": "dl-enx2vr"
+    },
+    {
+      "content_hash": "d7acd972a1c90f88d0e4684d0ba5342ce97090788595deffa965de4e75be5d0a",
+      "heading": "diff-gen の対象",
+      "position": 6,
+      "section_id": "dl-p661mc"
+    },
+    {
+      "content_hash": "dc7821ceed34d26bd0ab42d2f620ecef5105897d1e08ef08b4ffc996d2c99f82",
+      "heading": "merge queue で実行しないジョブ",
+      "position": 4,
+      "section_id": "dl-0mdezz"
+    },
+    {
+      "content_hash": "dedfde7599b90973b546be59dead2d538731007e8e19251fb1818d9be5a11819",
+      "heading": "check-secrets の範囲",
+      "position": 5,
+      "section_id": "dl-hzmmgc"
+    },
+    {
+      "content_hash": "e5a7a9d0cd1204c1ee1a8cf753b4a0cfd2f7d721e6cde2b52dca510082a9d1e0",
+      "heading": "実行するジョブを決める条件",
+      "position": 2,
+      "section_id": "dl-nnsrwh"
+    }
+  ]
+}

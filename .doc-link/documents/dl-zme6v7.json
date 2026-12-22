@@ -1,0 +1,65 @@
+{
+  "doc_link_id": "dl-zme6v7",
+  "indexed_hash": "8e3809d3ea01ade709737da7481d37e9e21d2f601798bd39796df8951fd0cc45",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/COMMIT_CONVENTION.md",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "0cc882d2cbb23c39adae8857e0fe2addc014a3153cad966c7ad5bbc3a2126057",
+      "heading": "本文とフッターを使用した例",
+      "position": 6,
+      "section_id": "dl-3g3khn"
+    },
+    {
+      "content_hash": "1ce620a03d9aea6c59739e24a7e44b4efc9cb95dc5d4af84fa7f550cba92dfc8",
+      "heading": "自動検証",
+      "position": 7,
+      "section_id": "dl-p12erb"
+    },
+    {
+      "content_hash": "49018df333f5a17ee51ec7dfa45e70be29493f05385f03737dd14dab6ce83040",
+      "heading": "コミットメッセージ規約",
+      "position": 0,
+      "section_id": "dl-evft9w"
+    },
+    {
+      "content_hash": "5cd0c068cad7215b054ebb2d55c22c4ed63a16053d5fa438c1cf14f121f8cba6",
+      "heading": "秘密情報ではない値が検出されたとき",
+      "position": 8,
+      "section_id": "dl-7g47c0"
+    },
+    {
+      "content_hash": "7634fa774a29d48c532c001dfe53b0831f11b8bb858be3cb56b3f395f8aa3dfa",
+      "heading": "スコープを使用した例",
+      "position": 5,
+      "section_id": "dl-kcwp6g"
+    },
+    {
+      "content_hash": "ad231c93f829af00a15c8e443cc4dbc0808a0da23084ac67039bd422124e5c38",
+      "heading": "コミットタイプ",
+      "position": 2,
+      "section_id": "dl-x13x4j"
+    },
+    {
+      "content_hash": "b263c7f5a972bf5a92b902e27b22d5f27e01519ba309d25e2d357cb29c1696df",
+      "heading": "例",
+      "position": 3,
+      "section_id": "dl-n418v3"
+    },
+    {
+      "content_hash": "c06b00e4fd5d189d6857f91daf8732ba117ff01ef892a38e2e1c839206c10a1b",
+      "heading": "シンプルな例",
+      "position": 4,
+      "section_id": "dl-2bheje"
+    },
+    {
+      "content_hash": "f0f278ddabab1b5c5dc10b3ff000bb9702c7ea4cbd8d6a512a157c3e3711cd39",
+      "heading": "フォーマット",
+      "position": 1,
+      "section_id": "dl-2kcf0r"
+    }
+  ]
+}
