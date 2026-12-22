@@ -48,10 +48,16 @@ session_common_dir="$(common_dir "$session_dir")" || exit 0
 workspace_dir="$(git -C "$session_dir" rev-parse --show-toplevel 2>/dev/null)" || exit 0
 
 # The same check as tools/ensure-bootstrap.sh.
-[ ! -f "$workspace_dir/.dart_tool/package_config.json" ] || exit 0
+missing=()
+[ -f "$workspace_dir/.dart_tool/package_config.json" ] || missing+=(".dart_tool/package_config.json")
+if [ -f "$workspace_dir/tools/layer_lint/pubspec.yaml" ] &&
+  [ ! -f "$workspace_dir/tools/layer_lint/.dart_tool/package_config.json" ]; then
+  missing+=("tools/layer_lint/.dart_tool/package_config.json")
+fi
+[ "${#missing[@]}" -gt 0 ] || exit 0
 
 cat <<EOF
-This workspace has not been bootstrapped yet (no .dart_tool/package_config.json): $workspace_dir
+This workspace has not been bootstrapped yet (missing: ${missing[*]}): $workspace_dir
 Until it is, Dart may resolve packages from a parent directory, so raw dart commands can pass against the wrong sources.
 The mise tasks that analyze, format, generate or test (\`mise run analyze\`, \`mise run test\`, \`mise run check\`, ...) run \`mise run bootstrap\` in this workspace first.
 Bootstrap runs the scripts of the checked-out branch. Before you run it or those tasks, tell the user, and on a pull request under review follow the review steps first.
