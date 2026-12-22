@@ -117,10 +117,12 @@ CI を無視してマージする必要はありません。
 特定の値だけを除外するときは、値の指紋（fingerprint）を `.betterleaksignore` に 1 行ずつ書きます。
 `#` で始まる行はコメントになります。
 指紋は値だけから決まるので、rebase したり、同じ値を別の行やファイルに書いたりしても効きます。
-指紋は次のコマンドで出力します。
+指紋は、元の PR のブランチで次のコマンドを実行し、除外する検出の `match.fingerprint` から写します。
+どの検出かは、`location.path` と `location.start_line` で見分けます。
+検出される範囲は引用符やユーザー名を含むことがあり、値を手で切り出して指紋を作ると一致しない場合があります。
 
 ```bash
-printf '%s' 'dummy-api-key-for-tests' | mise exec -- betterleaks fingerprint
+mise exec -- betterleaks git --revision=origin/main..HEAD --include=merges --redact --no-banner -o -
 ```
 
 ファイルやディレクトリごと除外するときは、`.betterleaks.toml` の `prefilter` に書きます。
