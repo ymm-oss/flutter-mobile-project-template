@@ -37,6 +37,7 @@ check-pr と merge-queue は、最初に [wc-changes.yml] で変更したファ�
 | `spell`           | check-code-spell                      |
 | `ai_skills`       | check-ai-skills                       |
 | `vulnerabilities` | check-vulnerabilities                 |
+| `doc_tools`       | test-doc-tools                        |
 
 各フィルタの対象のファイルは [wc-changes.yml] を参照してください。ジョブの結果に関わるファイルは、そのジョブのフィルタに含めてください。含めないと、そのファイルだけを変えた PR ではジョブがスキップされ、検査されないまま通ります。
 
