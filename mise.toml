@@ -5,7 +5,7 @@ min_version = "2026.11.12"
 
 [tools]
 bun = "1.4.4"
-flutter = "3.47.9"
+flutter = "3.50.4"
 dprint = "0.49.1"
 jq = "1.8.2"
 zizmor = "1.32.0"

@@ -69,22 +69,22 @@ url = "https://github.com/dprint/dprint/releases/download/0.49.1/dprint-x86_64-a
 url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/238584510"
 
 [[tools.flutter]]
-version = "3.47.9"
+version = "3.50.4"
 backend = "http:flutter"
-specifiers = ["3.47.9"]
+specifiers = ["3.50.4"]
 unsupported_platforms = ["linux-arm64"]
 
 [tools.flutter."platforms.linux-x64"]
-checksum = "sha256:25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a"
-url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.9-stable.tar.xz"
+checksum = "sha256:42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468"
+url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.4-stable.tar.xz"
 
 [tools.flutter."platforms.macos-arm64"]
-checksum = "sha256:6545b85938745dc5070e9faf2adf70233c1811009d87fe6d27bfcda5a04b7698"
-url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.47.9-stable.zip"
+checksum = "sha256:1a2b7f8d79929ac65234d9e779f88be6f7ef94b1244abd694637c371ed72f8ed"
+url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.4-stable.zip"
 
 [tools.flutter."platforms.macos-x64"]
-checksum = "sha256:0dc38b4038a0b002a6258696a5b327a58473c175c9e334b9f329ef7d79a4fdcd"
-url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_3.47.9-stable.zip"
+checksum = "sha256:e8bda45ddb055a6358e5d466f98390a713e52de3703980fd248e9660be03a539"
+url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_3.50.4-stable.zip"
 
 [[tools.gitleaks]]
 version = "8.30.1"
