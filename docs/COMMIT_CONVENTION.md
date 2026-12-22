@@ -86,7 +86,7 @@ fix(api): ユーザー情報取得APIのエラーハンドリングを修正
 | `dart format`  | `*.dart`（自動生成ファイルを除く） | `dart format` |
 | `dprint check` | [`dprint.jsonc`] の対象            | `dprint fmt`  |
 | `cspell lint`  | [`cspell.jsonc`] の対象            | -             |
-| `gitleaks git` | すべてのファイル                   | -             |
+| `betterleaks`  | すべてのファイル                   | -             |
 
 部分的にステージしたファイル（`git add -p` など）は、ステージした内容ではなく作業ツリーの内容を検査します。
 
@@ -94,18 +94,18 @@ fix(api): ユーザー情報取得APIのエラーハンドリングを修正
 ただし、コミットメッセージの検査も飛ばされます。
 ファイルの検査の違反は CI で検出されますが、コミットメッセージは CI では検査しません。
 
-CI の `gitleaks git` は、`.gitleaks.toml` と `.gitleaksignore` を PR の base のコミットから読みます。
+CI の `betterleaks` は、`.betterleaks.toml` と `.betterleaksignore` を PR の base のコミットから読みます。
 マージキューでは、直前のエントリのマージ結果（キューの先頭のエントリでは `main` の先端）から読みます。
 PR で足したり変えたりした設定と除外は、マージされるまで CI では使われません。
-`.gitattributes` と行コメントの `gitleaks:allow` は使いません。
-`.gitleaks.toml` の `[extend] path` で別のファイルを読むと、CI の検査は失敗します。
+`.gitattributes` と行コメントの `betterleaks:allow`、`gitleaks:allow` は使いません。
+`.betterleaks.toml` の `[extend] path` で別のファイルを読むと、CI の検査は失敗します。
 
-コミットの前に実行する `gitleaks git --staged` は、作業ツリーの `.gitleaks.toml`、`.gitleaksignore`、`gitleaks:allow` を使います。
+コミットの前に実行する `betterleaks` は、作業ツリーの `.betterleaks.toml`、`.betterleaksignore`、`betterleaks:allow`、`gitleaks:allow` を使います。
 そのため、PR で足した除外は手元では効いても CI では効きません。
 
 ### 秘密情報ではない値が検出されたとき
 
-CI の `gitleaks git` が秘密情報ではない値（テスト用のダミーの値など）を検出したら、次の順で除外します。
+CI の `betterleaks` が秘密情報ではない値（テスト用のダミーの値など）を検出したら、次の順で除外します。
 CI を無視してマージする必要はありません。
 
 1. 除外だけを足す PR を別に作り、マージします。
@@ -114,24 +114,27 @@ CI を無視してマージする必要はありません。
    CI を再実行するだけでは、除外は反映されません。
    CI が設定を読む base のコミットは、PR を最後に更新したときのものに決まるためです。
 
-除外は `.gitleaks.toml` の allowlist に書きます。
-`[extend] useDefault = true` は必ず書いてください。
-書かないと gitleaks の既定のルールが使われなくなり、ほかの秘密情報も検出されなくなります。
+特定の値だけを除外するときは、値の指紋（fingerprint）を `.betterleaksignore` に 1 行ずつ書きます。
+`#` で始まる行はコメントになります。
+指紋は値だけから決まるので、rebase したり、同じ値を別の行やファイルに書いたりしても効きます。
+指紋は次のコマンドで出力します。
 
-```toml
-[extend]
-useDefault = true
-
-[allowlist]
-# ファイルやディレクトリごと除外する
-paths = ['''^test/fixtures/''']
-# 特定の値だけを除外する
-regexes = ['''^dummy-api-key-for-tests$''']
+```bash
+printf '%s' 'dummy-api-key-for-tests' | mise exec -- betterleaks fingerprint
 ```
 
-`.gitleaksignore` に検出結果の指紋（fingerprint）を書く方法は使いません。
-指紋には検出したコミットの SHA が入るので、元の PR を rebase すると効かなくなります。
-SHA を除いた指紋は行番号に結び付くので、同じ値が別の行に出ると検出されます。
+ファイルやディレクトリごと除外するときは、`.betterleaks.toml` の `prefilter` に書きます。
+`[extend] useDefault = true` は必ず書いてください。
+書かないと betterleaks の既定のルールが使われなくなり、ほかの秘密情報も検出されなくなります。
+
+```toml
+prefilter = '''
+matchesAny(attributes["path"], [`^test/fixtures/`])
+'''
+
+[extend]
+useDefault = true
+```
 
 <!-- Links -->
 
