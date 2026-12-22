@@ -18,7 +18,7 @@ runs:
     # PR と merge queue のキャッシュはほかの実行から読めないため、既定ブランチでだけ保存する
     # schedule は既定ブランチでしか動かないため、ref を比べない
     - name: Setup flutter
-      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
       with:
         install_args: "flutter"
         cache_save: ${{ inputs.save-cache == 'true' && (github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch) }}
@@ -52,6 +52,21 @@ runs:
           dart run melos bootstrap --enforce-lockfile
         else
           dart run melos bootstrap
+        fi
+      shell: bash
+      env:
+        ENFORCE_LOCKFILE: ${{ inputs.enforce-lockfile }}
+
+    - name: Get layer_lint dependencies
+      run: |
+        if [ ! -f tools/layer_lint/pubspec.yaml ]; then
+          exit 0
+        fi
+        cd tools/layer_lint
+        if [[ "$ENFORCE_LOCKFILE" == "true" ]]; then
+          dart pub get --enforce-lockfile
+        else
+          dart pub get
         fi
       shell: bash
       env:

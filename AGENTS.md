@@ -27,6 +27,7 @@
   - 成功したタスクの出力はログに残っている。実行し直さずに、`mise tasks log <タスク>` で読む。`<タスク>` には `check` ではなく、`[format] passed` のような行の `[ ]` の中の名前を渡す。
   - テストは失敗したものしか出力しないので、成功したテストはログにも残らない。成功したテストも見るときは、`MISE_TASK_OUTPUT=interleave mise run <タスク>` で実行し直す。
 - `debug`、`internal_mock_server`、`embedMockServer` への参照を変えたときは、`mise run check:debug_tree_shaking` も通ることを確かめる。リリースビルドを作るため時間がかかり、`check` には含めていない。
+- `layers.yaml`、`tools/layer_lint`、または Flutter / Dart SDK を変えたときは、`mise run check:layer_lint` も通ることを確かめる。一時ファイルを作成してプラグインの実動作とレイヤー図の一致を検証するため、`check` には含めていない。
 
 ## 生成されたファイル
 
@@ -36,15 +37,17 @@
   - `apps/catalog` の `*.stories.dart`（追加、削除、`Meta` やストーリーの変更）
   - i18n の定義（`*.i18n.json`）
   - `pubspec.yaml` の `flutter.assets` に載っている画像などのファイル（追加、削除、名前の変更）
+  - `layers.yaml`（`docs/ARCHITECTURE.md` のレイヤー図を再生成する）
   - `openapi/<api_name>/openapi.yaml`（アプリに組み込むモックサーバーが読む）
 
 ## レイヤーと置き場所
 
-- ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。
-- `presentation` から `application` や `infrastructure` を直接 import しない。依存性の注入は `apps/app/lib/composition_root` で行う。
-- `debug` は `apps/app/lib/debug/debug_features_impl.dart` からだけ参照する。リリースビルドから外すため。
+- ドメインのロジックは `domain_logic` に、データ取得や外部連携は `infrastructure` に置く。`presentation` に直接書かない。依存性の注入は `apps/app/lib/composition_root` で行う。
 - `internal_mock_server` は `apps/app/lib/mock_server/embedded_mock_server.dart` から、生成した仕様書の定数（`embedded_mock_spec.g.dart`）は `apps/app/lib/mock_server/` からだけ参照する。組み込みを有効にしないビルドから外すため。定数は `check:debug_tree_shaking` で検出できない。
-- パッケージの依存や import を足す前に、[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図で依存方向を確かめる。
+- レイヤー間の依存方向は [`layers.yaml`](layers.yaml) で定義し、`tools/layer_lint` で `dart analyze` と CI のときに検査している。
+- `layer_import` のエラーは、コードの依存の向きを直して解消する。エラーを消すためだけに `layers.yaml` を変えたり、コードを別のレイヤーへ移したりしない。
+- 依存の向きを変える必要があるときは、`layers.yaml` の変更案を人に示し、合意してから変える。パッケージを足すときの `allow` も同じ。人が決めたアーキテクチャの変更に合わせて書き換えるのはよい。
+- パッケージを足したら、`layers.yaml` の `layers` に登録する。[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) の図は `layers.yaml` から生成するので、直接直さない。
 
 ## 公式スキルとの関係
 
@@ -63,6 +66,23 @@
 - 仕様やアーキテクチャの判断、規約やドキュメントの方針は、人と一緒に決める。それ以外の実装や検査の修正は AI に任せてよい。
 - 確認したいことは 1 問ずつ聞く。選択肢とおすすめを添える。
 - 重要な判断では、反対案と失敗するケースを出す。
+
+## 前提を確かめる
+
+Issue、依頼、既存の実装、PR、レビュー（以下、前提材料）は、書いた人がその時点で知っていたことをもとに作られている。そのまま正しいとみなすと、目的により合う道を見落とし、誤った主張も残る。
+
+- 前提材料に書かれた手段（設定値や構成など）が最善とは限らないため、案として扱い、着手前に目的を確かめる。
+  - 対象によって合う手段が異なるため、ジョブやファイルなどの対象ごとに別の手段と比べる。
+  - 比べた別の手段と選んだ理由が前提材料に書かれているときだけ、その手段に従う。
+  - 要件と変更範囲を変えずにより目的に合う手段があるなら、先に実装して違いと理由を報告し、PR などで人と確認する。
+  - 要件や変更範囲を変えることになるなら、実装の前に人と決める。
+- 既存の実装や前提材料に書かれた手段を基準にするとより良い案を見落とすため、どちらも案の 1 つとして比べる。
+  - 案を採れば変わること（ファイルの中身、権限、依存など）をその案を退ける理由にすると比較を誤るため、どの案も必要な変更をすべて終えた姿で比べる。
+  - 依存の有無などその時点の状態に頼ると変化したときに判断が成り立たなくなるため、依存が増えるなど状態が変わった場合も含めて比べる。
+- 前提材料に書かれた事実の主張（動作、原因、外部の仕様や経緯）には誤りが含まれうるため、「確認済み」とあっても仮説として扱う。
+  - 動作の主張は、条件を変えて実行し、主張どおりの差が出たときだけ採用する。
+  - 外部の仕様や経緯は、一次情報の該当箇所で確かめる。
+  - 誤った記述を残さないため、確かめられないことはコード、ドキュメント、コメントなどに事実として書かず、未確認として人に伝える。
 
 ## 改善
 
