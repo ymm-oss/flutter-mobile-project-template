@@ -34,4 +34,4 @@ mise exec python -- python .doc-link/scripts/resolve_doc_structure.py --project-
 
 `category=rules` / `category=specs` は、`dir-of`、`decide-feature`、`find-in`、`feature-of`、`match-path`、および `files` の `doc_type` 指定で `--category` に対応する。これらの操作では省略時は `specs`。`files category=all` は `--type all` にする。
 
-JSON の結果から、解決したパスや種別を返す。`search-dirs` は `dirs` と `exclude` を両方示す。`dir-of` が返すパスは宣言された作成先であり、実在を保証しない。`decision: ask` や候補が複数ある場合は候補を示し、推測で選ばない。設定が無い場合や `status: error` の場合は理由を伝え、既定のパスで補わない。
+JSON の結果から、解決したパスや種別を返す。`search-dirs` は `dirs` と `exclude` を両方示す。`dir-of` が返すパスは宣言された作成先であり、実在を保証しない。`decision: ask` や候補が複数ある場合は候補を示し、推測で選ばない。設定が無い場合は `doc-make-structure` を案内して止まる。`status: error` の理由を伝え、設定や既定のパスを勝手に補わない。
