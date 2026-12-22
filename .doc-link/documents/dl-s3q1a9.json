@@ -1,12 +1,18 @@
 {
   "doc_link_id": "dl-s3q1a9",
-  "indexed_hash": "dd04dd07b206afea9a146f0c1985051d668257c3975fce03eb110fa1e1a3849b",
+  "indexed_hash": "ef5f3f5ba301393f9fc7a7bd353336bd693f3756c3b2768fd9119b9adcba01b7",
   "last_check": {
     "result": "success"
   },
   "path": "docs/DOC_TOOLS.md",
   "references": [],
   "sections": [
+    {
+      "content_hash": "0a057f57ec578741d5303674bc203ff0bc39d16d81624b83df45619b6a698c90",
+      "heading": "更新と検証",
+      "position": 7,
+      "section_id": "dl-136prb"
+    },
     {
       "content_hash": "0d33d5360e4aec81417c43ce1116a978ca668d54841c733aba42774210c0a23c",
       "heading": "文書を識別・参照するスキル",
@@ -18,12 +24,6 @@
       "heading": "セットアップ",
       "position": 6,
       "section_id": "dl-ghcfsd"
-    },
-    {
-      "content_hash": "4e7d674e2e056c386e8e67ea8db88619d0135e9c3ae41607795e82e7592a61c3",
-      "heading": "文書の配置・識別・変更検出",
-      "position": 0,
-      "section_id": "dl-vhnhqe"
     },
     {
       "content_hash": "5e2d2fbf6e342a3591a9fa980b9faa3992c0baf9b8a146464d490637a891e7b9",
@@ -44,16 +44,16 @@
       "section_id": "dl-a803hd"
     },
     {
-      "content_hash": "ac4b4ffc41a0002f30bbff6e6c9128fc920d0249265b0b3d83fa8c192bbde768",
-      "heading": "更新と検証",
-      "position": 7,
-      "section_id": "dl-136prb"
-    },
-    {
       "content_hash": "b27a16814453f0e6f2d4c85ac77417186e033e24e6958864645060b76b417700",
       "heading": "できること",
       "position": 1,
       "section_id": "dl-p73070"
+    },
+    {
+      "content_hash": "de32ef1b7035cdb46ba49c8c2bb353dd53bd459af65eb0b9e3156a4bd4d9140f",
+      "heading": "文書の配置・識別・変更検出",
+      "position": 0,
+      "section_id": "dl-vhnhqe"
     }
   ]
 }
