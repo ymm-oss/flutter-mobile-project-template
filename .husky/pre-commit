@@ -22,7 +22,12 @@ if ! printf '%s\n' "$staged_files" | mise exec -- bun --bun run cspell lint --no
   result=1
 fi
 
-if ! mise exec -- gitleaks git --staged --no-banner --redact --verbose; then
+# betterleaks は設定と除外のファイルを自動では読まない
+set --
+[ ! -f .betterleaks.toml ] || set -- "$@" --config .betterleaks.toml
+[ ! -f .betterleaksignore ] || set -- "$@" --ignore-file .betterleaksignore
+if ! git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+  mise exec -- betterleaks stdin --git-diff --no-banner --redact "$@"; then
   echo "秘密情報が含まれています。コミットから取り除いてください。" >&2
   result=1
 fi
