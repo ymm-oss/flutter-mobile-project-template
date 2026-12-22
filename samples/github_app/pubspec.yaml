@@ -19,6 +19,7 @@ dependencies:
   internal_design_ui:
     path: ../../packages/design_ui
   json_annotation: ^4.12.0
+  material_ui: ^1.13.0
   riverpod_annotation: ^4.0.7
   utils_pagination:
     path: ../../packages/utils/pagination

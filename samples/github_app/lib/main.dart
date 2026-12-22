@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:github_app/ui/pages/github_repository_list_page.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(
