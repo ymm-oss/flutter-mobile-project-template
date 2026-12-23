@@ -59,7 +59,7 @@ PR で検査したあとに `main` が進むと、検査する範囲と、設定
 
 ### diff-gen の対象
 
-check-pr の diff-gen は、slang の生成を既定ブランチとの差分があるパッケージだけに絞ります（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージで slang を生成します（`melos run gen`）。build_runner は、どちらも `build_runner build --workspace` で全パッケージを 1 回で生成します。
+check-pr の diff-gen は、slang の生成を既定ブランチとの差分があるパッケージだけに絞ります（`melos run gen:diff:default`）。merge queue の diff-gen は、全パッケージで slang を生成します（`melos run gen`）。build_runner は、どちらも `build_runner build --workspace` で全パッケージを 1 回で生成し、`layers.yaml` からのレイヤー図生成もどちらも実行します。
 
 melos の `diff` フィルタは、ファイルが変わったパッケージだけを選びます。たとえば、ルートの `pubspec.lock` だけが変わる slang の更新では、どのパッケージも選ばれず、古い生成コードのまま check-pr を通ります。merge queue で全パッケージを生成して、こうした漏れを止めます。
 
@@ -67,10 +67,10 @@ melos の `diff` フィルタは、ファイルが変わったパッケージだ
 
 [Setup Application Runtime] は、すべてのジョブで `melos bootstrap` を実行します。bootstrap の post フックは使っていないため、増える時間はわずかです。時間のかかる処理を post フックに足さないでください。
 
-`analysis_options.yaml` の `include:` は bootstrap では更新しません。diff-gen が bootstrap の後に `melos run update:yumemi_lints` を実行し、差分が出たら失敗します。`update:yumemi_lints` は次の `analysis_options.yaml` を更新します。
+`analysis_options.yaml` の `include:` は bootstrap では更新しません。diff-gen が bootstrap の後に `melos run update:yumemi_lints` と `(cd tools/layer_lint && dart run yumemi_lints update)` を実行し、差分が出たら失敗します。次の `analysis_options.yaml` を更新します。
 
 - ルート: 自分の `analysis_options.yaml` を持たないパッケージは、この設定を使います。`include:` はルートの `pubspec.yaml` の `melos.command.bootstrap.environment` から決まります。
-- yumemi_lints を `pubspec.yaml` の依存に直接書いたパッケージ（今は `samples/webview`）: `include:` はそのパッケージの `pubspec.yaml` の `environment` から決まります。
+- yumemi_lints を `pubspec.yaml` の依存に直接書いたパッケージ（今は `samples/webview` とワークスペース外の `tools/layer_lint`）: `include:` はそのパッケージの `pubspec.yaml` の `environment` から決まります。
 
 パッケージに自分の `analysis_options.yaml` を作るときは、そのパッケージの `pubspec.yaml` の `dev_dependencies` に yumemi_lints を書いてください。書かないと、そのパッケージの `include:` は検査されません。
 
@@ -116,11 +116,11 @@ check-pr と merge-queue のジョブは、PR のコードを実行します。�
 - PR のコードを実行するジョブに、シークレットや書き込みの権限（`permissions` の `write`）を渡す
 - self-hosted runner で実行する。PR のコードがランナーに残したものが、同じランナーで動くあとのジョブに影響する
 
-check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込みません。また、mise が `mise.toml` を読まないとき（`.miserc.toml` の `ignored_config_paths` など）と、`mise.toml` 以外の mise の設定ファイルを読むときは失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
+check-vulnerabilities は、PR の `mise.toml` の `[env]` を後続のステップに持ち込みません。また、ルートの `mise.toml` と、あれば `openapi/mise.toml` を mise が読まないとき（`.miserc.toml` の `ignored_config_paths` など）と、この 2 つの `mise.toml` 以外の mise の設定ファイルを読むときは失敗します。2 つの `mise.toml` に同じツールがあるときも、ルートのバージョンを調べられないため失敗します。ただし、上のとおり PR の `mise.toml` はコードを実行できるので、検査を壊すつもりの PR までは防げません。レビューでは、`mise.toml` の `[env]`、`[hooks]`、`[tool_alias]`、`[settings]` の変更や、実行ファイルの追加を、コードの変更として確かめてください。
 
 ### mise audit が調べられないツール
 
-check-vulnerabilities は、`mise.toml` のツールの脆弱性を `mise audit` で調べます。`mise audit` が調べられないツール（`unchecked`）があれば失敗します。ただし、ベースブランチでも調べられないツール（今は flutter）は除きます。backend を変えるだけで検査から外せないようにするためです。
+check-vulnerabilities は、ルートの `mise.toml` と、あれば `openapi/mise.toml` のツールの脆弱性を `mise audit` で調べます。`mise audit` が調べられないツール（`unchecked`）があれば失敗します。ただし、ベースブランチでも調べられないツール（今は flutter と java）は除きます。backend を変えるだけで検査から外せないようにするためです。
 
 `mise audit --help` によると、`mise audit` が調べられるのは次のツールです。
 
