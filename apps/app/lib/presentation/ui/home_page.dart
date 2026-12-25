@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:internal_design_theme/theme_extensions.dart';
 import 'package:internal_design_ui/i18n.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomePage extends ConsumerWidget {
   const new({

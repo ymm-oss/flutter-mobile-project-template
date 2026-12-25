@@ -1,7 +1,5 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../test_app.dart';
 
@@ -24,12 +22,10 @@ void main() {
             onPressed: () {
               final first = DateTime(2025);
               final last = first.add(const Duration(days: 6));
-              unawaited(
-                showDatePicker(
-                  context: context,
-                  firstDate: first,
-                  lastDate: last,
-                ),
+              showDatePicker(
+                context: context,
+                firstDate: first,
+                lastDate: last,
               );
             },
             child: const Text('Show DatePicker'),

@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:github_app/domain/models/github_repository.dart';
 import 'package:github_app/ui/pages/github_repository_detail_page.dart';
@@ -8,6 +5,7 @@ import 'package:github_app/ui/providers/github_repository_list_notifier.dart';
 import 'package:github_app/ui/providers/scroll_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:internal_design_ui/components/list_tiles/text_list_tile.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:utils_pagination/ui.dart';
 
 typedef GitHubRepositoryPagingView =
@@ -55,21 +53,19 @@ class GitHubRepositoryListPage extends HookConsumerWidget {
           );
         },
       ),
-      onError: (e) => unawaited(
-        showDialog<void>(
-          context: context,
-          builder: (_) {
-            return AlertDialog(
-              title: Text(e.message),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Close'),
-                ),
-              ],
-            );
-          },
-        ),
+      onError: (e) => showDialog<void>(
+        context: context,
+        builder: (_) {
+          return AlertDialog(
+            title: Text(e.message),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

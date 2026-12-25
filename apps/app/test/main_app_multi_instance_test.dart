@@ -1,7 +1,6 @@
 // アプリごとのルートの ProviderScope を Row の中に置くため、lint からはルートに見えない
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
-import 'package:flutter/material.dart';
 import 'package:flutter_app/composition_root/data_sources/shared_preference_data_source.dart';
 import 'package:flutter_app/composition_root/repositories/operational_settings_repository.dart';
 import 'package:flutter_app/debug/debug_features_impl.dart';
@@ -15,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:internal_design_ui/i18n.dart';
 import 'package:internal_domain_logic/operational_settings/operational_settings_repository.dart';
 import 'package:internal_domain_model/operational_settings/operational_settings.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // multi_device_preview のように、1 つのプロセスで MainApp を同時に複数動かしても
