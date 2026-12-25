@@ -3,6 +3,6 @@
 name: launcher_icons
 publish_to: none
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 dependencies:
   flutter_launcher_icons: 0.14.4

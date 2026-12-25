@@ -450,4 +450,4 @@ packages:
     source: hosted
     version: "4.5.1"
 sdks:
-  dart: ">=3.13.0 <4.0.0"
+  dart: ">=3.14.0 <4.0.0"
