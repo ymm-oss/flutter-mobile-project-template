@@ -1,6 +1,6 @@
 # AI スキルの配置
 
-Cursor、GitHub Copilot、Claude Code で共有するスキルの実体は `.agents/skills/` の一箇所に置く。ここが共有スキルの単一の実体である。ホームディレクトリの個人設定ではなく、リポジトリにコミットし、clone したメンバーが同じスキルを使えるようにする。
+Cursor、GitHub Copilot、Claude Code で共有するスキルは `.agents/skills/` の一箇所に置く。ここが共有スキルの置き場である。ホームディレクトリの個人設定ではなく、リポジトリで管理し、clone したメンバーが同じスキルを使えるようにする。自前のスキルは `.agents/skills/` に実体を置いてコミットする。公式の Dart / Flutter スキルは `mise.toml` の `[skills]` で版を固定し、`mise bs` が各自の環境の `.agents/skills/` に symlink を作る。
 
 このドキュメントは、配置とツールごとの読み取り方、公式の Dart / Flutter スキルの取り込み方を決める。
 
@@ -24,10 +24,12 @@ Cursor は互換のため `.claude/skills/` も探索する。`.agents/skills/` 
 ## ディレクトリ
 
 ```text
-.agents/skills/<name>/SKILL.md    # 実体。編集はここだけ
-.agents/skills/dart-*/            # 公式の Dart スキル。skills パッケージが管理する
-.agents/skills/flutter-*/         # 公式の Flutter スキル。skills パッケージが管理する
-.config/dart_skills/              # 公式スキルの設定ファイル。skills パッケージが管理する
+.agents/skills/<name>/SKILL.md    # 自前のスキルの実体。編集はここだけ
+.agents/skills/dart-*             # 公式の Dart スキル。mise が作る symlink。コミットしない
+.agents/skills/flutter-*          # 公式の Flutter スキル。mise が作る symlink。コミットしない
+.agents/skills/.mise-skills.json  # mise が作った symlink の記録。コミットしない
+mise.toml                         # 公式スキルの宣言（[skills]）
+mise.lock                         # 公式スキルのコミット SHA とチェックサム
 .claude/skills                    # ../.agents/skills への symlink
 .cursor/rules/*.mdc               # Cursor 固有の手順
 AGENTS.md                         # すべてのツールが常に読む規約
@@ -54,7 +56,7 @@ AGENTS.md                         # すべてのツールが常に読む規約
 
 ## スキルの追加と削除
 
-`.agents/skills/<name>/SKILL.md` を追加または削除してコミットする。`.claude/skills` は symlink なので、ほかに作業はいらない。
+このリポジトリのスキルは、`.agents/skills/<name>/SKILL.md` を追加または削除してコミットする。`.claude/skills` は symlink なので、ほかに作業はいらない。
 
 `.claude/skills` の symlink が壊れたときは、リポジトリのルートで次を実行する。
 
@@ -64,61 +66,60 @@ scripts/sync-ai-skills.sh
 
 スクリプトは `.claude/skills` を `../.agents/skills` への symlink に戻す。`.claude/skills` が実ディレクトリになっている場合は、スクリプトが作ったコピーと空のディレクトリだけを置き換え、それ以外は削除せずにエラーで止まる。
 
-確認だけ行う場合は `scripts/sync-ai-skills.sh --check` を使う。不一致があると終了コード 1 で終わり、ファイルは変更しない。CI は同じコマンドで、symlink と `SKILL.md` の `name` / `description` を検査する。
+確認だけ行う場合は `scripts/sync-ai-skills.sh --check` を使う。不一致があると終了コード 1 で終わり、ファイルは変更しない。CI は同じコマンドで、`.claude/skills` の symlink と、このリポジトリのスキルの `SKILL.md` の `name` / `description` を検査する。
 
-公式の Dart / Flutter スキルを加えるときも、symlink の作業はいらない。`skills-lock.json` は使わない。導入したスキルは `.config/dart_skills/` の設定ファイルに記録される。
+公式の Dart / Flutter スキルを加えるときは、下の「公式の Dart / Flutter スキル」の手順に従う。`.claude/skills` の作業はいらない。
 
 ## 公式の Dart / Flutter スキル
 
-Dart と Flutter の公式スキルは、依存パッケージに同梱されていないため、`.agents/skills/` に取り込んでコミットする。clone したメンバーは、追加の作業なしで同じスキルを使える。
+Dart と Flutter の公式スキルは、依存パッケージに同梱されていないため、`mise.toml` の `[skills]` にスキルごとに宣言する。取り込み元のコミット SHA と blake3 チェックサムは `mise.lock` に記録する。`mise bs` が `mise install --locked` と `mise skills sync --prune` を実行し、`.agents/skills/` に symlink を作る。スキル本体は `~/.local/share/mise/skills/` に置かれ、リポジトリには含めない。
 
-| 取り込み元                                 | 取り込むスキル | 理由                                                                     |
-| ------------------------------------------ | -------------- | ------------------------------------------------------------------------ |
-| <https://github.com/dart-lang/skills>      | すべて         | Dart スキルの正本                                                        |
-| <https://github.com/flutter/agent-plugins> | `flutter-*`    | 同じリポジトリの `dart-*` は Dart 側の写しで、修正が遅れることがあるため |
+| 取り込み元                                 | 取り込むスキル              | 理由                                                                     |
+| ------------------------------------------ | --------------------------- | ------------------------------------------------------------------------ |
+| <https://github.com/dart-lang/skills>      | `dart-*`（宣言したもの）    | Dart スキルの正本                                                        |
+| <https://github.com/flutter/agent-plugins> | `flutter-*`（宣言したもの） | 同じリポジトリの `dart-*` は Dart 側の写しで、修正が遅れることがあるため |
 
-取り込みと更新には、Dart SDK から実行できる [skills] パッケージを使う。`--agent generic` を指定すると `.agents/skills/` に配置される。実行のたびに同じ版が動くよう、`skills@1.0.4` のように版を固定して実行する。ツールの版を上げるときは、スキルの更新とは別のプルリクエストにする。
+`path` には `skills/*` のようなワイルドカードを使わず、スキルごとに `[skills.<name>]` を書く。上流に追加されたスキルが、確認なしに取り込まれるのを防ぐためである。`ref` は `main` にし、取り込むコミットは `mise.lock` で固定する。
 
-[skills] パッケージは `package:unified_analytics` で利用状況を送る。送信するかは Dart / Flutter 共通のテレメトリー設定に従い、`dart --disable-analytics` で止められる。
+`[skills]` は mise の実験的な機能のため、`mise.toml` で `experimental = true` にしている。`min_version` は、`mise.lock` にスキルを記録でき、`mise skills sync` がある版に合わせている。
 
-### 設定ファイル
+### mise.toml と mise.lock
 
-`.config/dart_skills/skills_config.json` は、どの取り込み元からどのスキルを入れ、どれを外したかの記録である。外したスキルは `"isInstalled": false` として残る。このファイルがないと、次に `dart run skills@1.0.4 get` したとき、外したスキルが未導入として再び候補に出る。そのため `.config/dart_skills/` もコミットし、gitignore しない。
+`mise.toml` と `mise.lock` は一緒にコミットする。`.agents/skills/` の公式スキルの symlink と `.mise-skills.json` はコミットしない。`git worktree` では mise が `.git/info/exclude` を更新しないため、`.gitignore` でも除外している。
 
-設定ファイルとスキル本体は手で編集しない。`contentHash` と内容がずれると、そのスキルは手元の編集として扱われ、更新を検出できなくなる。
+公式スキル本体は手で編集しない。本体は他の作業ツリーとも共有される。
 
 ### 更新
 
-リポジトリのルートで次を実行し、更新を確認する。このコマンドはファイルを変更しない。
+リポジトリのルートで次を実行し、更新を確認する。このコマンドはファイルを変更しない。`mise outdated` でも確認できる。
 
 ```shell
-dart run skills@1.0.4 get --agent generic
+mise skills upgrade --dry-run
 ```
 
-出力には取り込み元ごとに次の状態が表示される。
-
-| 状態                 | 意味                                                               |
-| -------------------- | ------------------------------------------------------------------ |
-| `Update available`   | 取り込んだスキルに上流の更新がある                                 |
-| `New`                | 上流に新しいスキルが追加された。まだ取り込むか決めていない         |
-| `Skipped previously` | 設定ファイルで外したスキル。`--skill` で指定しない限り再び入らない |
-| `Local edits`        | 取り込んだスキルが手元で編集されている                             |
-
-取り込むスキルを `--skill` で指定して更新する。
+更新するときは次を実行する。`mise.lock` が更新される。続けて `mise bs`（または `mise skills sync --prune`）で symlink を張り直す。
 
 ```shell
-dart run skills@1.0.4 get --agent generic --skill <name> --skill <name>
+mise skills upgrade
+mise bs
 ```
 
-- `--all` は使わない。外したスキルや、`flutter/agent-plugins` の `dart-*` まで取り込まれる。
-- `--skill` で指定しなかった `New` のスキルは、外したスキルとして設定ファイルに記録される。取り込むかを決めてから実行する。
-- 依存パッケージが同梱するスキル（`package:melos` など）も候補に表示される。公式の Dart / Flutter スキル以外は、取り込む理由ができるまで入れない。
+個別に更新するときは `mise skills upgrade <name>` を使う。
 
-更新したら、`.agents/skills/` と `.config/dart_skills/` の差分をまとめてプルリクエストにする。
+- `mise upgrade` をツール名なしで実行すると、公式スキルも更新される。ツールを更新するときはツール名を指定し、スキルの更新とは別のプルリクエストにする。
+- プルリクエストの差分は `mise.lock` の `commit` と `checksum` だけになる。レビューでは、取り込み元リポジトリの `https://github.com/<owner>/<repo>/compare/<旧 SHA>...<新 SHA>` を開き、公式スキルの本文を読む。公式スキルはエージェントが従う指示そのものである。
+- 上流に追加されたスキルは `mise skills upgrade` に出ない。取り込み元リポジトリの `skills/` を見て、取り込むか判断する。
 
-- プルリクエストの本文に、取り込み元ごとのコミット SHA を書く。設定ファイルには SHA を残す欄がないため、どの時点の上流を取り込んだかがリポジトリに残らない。SHA は `git ls-remote <取り込み元の URL> HEAD` で確認できる。
-- レビューでは、公式スキルの本文の差分も読む。公式スキルはエージェントが従う指示そのものである。`contentHash` は変更を検出するためのハッシュで、改ざんは防げない。
-- 公式スキルには `.gitattributes` で `linguist-generated` を付けない。付けるとプルリクエストの差分が折りたたまれ、レビューで読まれなくなる。
+### スキルの追加
+
+`mise.toml` に `[skills.<name>]` を書き、`mise lock` で `mise.lock` に記録してから `mise bs` を実行する。`mise bs` は `--locked` で取得するため、`mise.lock` にないスキルは取り込めない。`mise.toml` と `mise.lock` の差分をプルリクエストにする。
+
+```toml
+[skills.dart-add-unit-test]
+source = "github:dart-lang/skills"
+path = "skills/dart-add-unit-test"
+ref = "main"
+```
 
 ### 外した公式スキル
 
@@ -131,12 +132,7 @@ dart run skills@1.0.4 get --agent generic --skill <name> --skill <name>
 | `flutter-setup-localization`                | 多言語対応には slang を使う                                  |
 | `flutter-apply-architecture-best-practices` | レイヤー構成が [アーキテクチャ] のパッケージ構成と一致しない |
 
-取り込み済みのスキルを外すときは、`remove` で消したあと、残すスキルを 1 つ指定して `get` する。指定しなかったスキルが外したスキルとして設定ファイルに記録され、`Skipped previously` になる。
-
-```shell
-dart run skills@1.0.4 remove --agent generic --git <取り込み元の URL> --skill <外すスキル>
-dart run skills@1.0.4 get --agent generic --git <取り込み元の URL> --skill <残すスキル>
-```
+外したスキルは `mise.toml` に書かない。取り込み済みのスキルを外すときは、`mise.toml` から `[skills.<name>]` を消し、`mise lock` と `mise bs` を実行する。`--prune` により symlink も消える。
 
 残した公式スキルとこのリポジトリの決まりが異なる場合は、[AGENTS.md] と [アーキテクチャ] を優先する。
 
@@ -162,17 +158,17 @@ dart run skills@1.0.4 get --agent generic --git <取り込み元の URL> --skill
 
 公式スキルは上流の書式のまま取り込む。そのため、次の検査からは公式スキルを外す。
 
-- `scripts/sync-ai-skills.sh --check` の `description` の書式。対象は設定ファイルに導入済みとして記録されたスキルで、`name` とディレクトリ名の一致は検査する
-- dprint（`.agents/skills/dart-*/`、`.agents/skills/flutter-*/`、`.config/dart_skills/`）
-- cspell（`.agents/skills/dart-*/`、`.agents/skills/flutter-*/`）
+- `scripts/sync-ai-skills.sh --check` の `name` / `description` の検査。対象は `.mise-skills.json` に記録された symlink
+- dprint（`.agents/skills/dart-*`、`.agents/skills/flutter-*`、`.agents/skills/.mise-skills.json`）
+- cspell（`.agents/skills/dart-*/**`、`.agents/skills/flutter-*/**`）
 
-代わりに、`scripts/sync-ai-skills.sh --check` は公式スキルの内容から `contentHash` を計算し、設定ファイルの値と照合する。手で編集した公式スキルや、設定ファイルにあってディレクトリが無いスキルはエラーになる。設定ファイルを読むために jq を使う。jq は `mise.toml` で管理している。
+内容の一致は、mise が取得時に `mise.lock` のチェックサムで照合する。`scripts/sync-ai-skills.sh --check` は `.mise-skills.json` との一致を検査し、リンク切れ、未記録の symlink、`dart-*` / `flutter-*` の実ディレクトリ、Git に登録された symlink をエラーにする。`.mise-skills.json` の読み込みに `jq` を使う。
 
 Dart の例のファイルは、ドットで始まるディレクトリにあるため `dart analyze` の対象にならない。
 
 ## Windows
 
-Git は `core.symlinks=false` のとき、symlink をリンクではなく、リンク先のパスが書かれた通常ファイルとして checkout する。Windows ではこの設定が既定になることがあり、そのファイルのままだと Claude Code は `.claude/skills` を読めない。Cursor と Copilot は `.agents/skills/` を直接読むため、この影響を受けない。
+Git は `core.symlinks=false` のとき、symlink をリンクではなく、リンク先のパスが書かれた通常ファイルとして checkout する。Windows ではこの設定が既定になることがあり、そのファイルのままだと Claude Code は `.claude/skills` を読めない。Cursor と Copilot は `.agents/skills/` を直接読むため、この影響を受けない。公式スキルは、Windows では `mise skills sync` がディレクトリジャンクションで配置する。
 
 symlink を使う場合は、次を満たしてから clone する。
 
@@ -194,7 +190,6 @@ symlink を作成できない環境では、同じスクリプトが `.claude/sk
 
 <!-- Links -->
 
-[skills]: https://pub.dev/packages/skills
 [AGENTS.md]: ../AGENTS.md
 [アーキテクチャ]: ARCHITECTURE.md
 [MCP Server の設定]: SETUP_MCP_SERVER.md#dart-and-flutter-mcp-server

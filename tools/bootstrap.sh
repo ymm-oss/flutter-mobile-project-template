@@ -53,6 +53,16 @@ if type mise >/dev/null 2>&1; then
   else
     print_result $? "mise install --locked"
   fi
+
+  echo ""
+  print_step "mise skills"
+  # mise fetches the skills in [skills], and checks them against mise.lock, only when no tool is named.
+  # That also installs the tools of the global config, which mise.lock does not lock, so lock only the project's.
+  if MISE_LOCKED_SCOPES=project mise install --locked && mise skills sync --prune; then
+    print_result 0 "mise skills"
+  else
+    print_result $? "mise skills"
+  fi
 else
   echo -e "${YELLOW}[!] mise install --locked: Skip because it could not be found.${NC}"
   echo -e "${YELLOW}[!] See https://mise.jdx.dev/getting-started.html for installation.${NC}"

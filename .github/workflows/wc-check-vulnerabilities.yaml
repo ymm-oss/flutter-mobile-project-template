@@ -41,7 +41,7 @@ jobs:
         with:
           # mise audit の JSON の形（ツールを書いた設定ファイルを表す source を含む）と標準エラーの出し方に頼るため、確かめたバージョンに固定する。
           # Dependabot では上がらない。上げるときは issue-vulnerabilities.yaml もそろえ、mise.toml の min_version 以上にする。
-          version: "2026.12.3"
+          version: "2026.12.9"
           install_args: "osv-scanner"
           # PR の mise.toml の [env]（_.path を含む）を、後続のステップに持ち込まない。
           # 持ち込むと、PR が置いた jq などのプログラムで検査の結果を書き換えられる。

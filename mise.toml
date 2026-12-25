@@ -1,7 +1,7 @@
-# mise release that added `mise audit`, which CI runs. It is also newer than 2026.11.3, the first release
-# with the summary output style and the task.logs setting, which the tasks below rely on.
-# It also enforces mise.lock checksums for every backend.
-min_version = "2026.11.12"
+# mise release pinned by CI. It is newer than 2026.12.3 (which added [skills] in mise.lock v6 and
+# `mise skills sync`), 2026.11.12 (which added `mise audit` and enforces mise.lock checksums for every
+# backend), and 2026.11.3 (which added the summary output style and task.logs).
+min_version = "2026.12.9"
 
 [tools]
 bun = "1.4.4"
@@ -15,11 +15,119 @@ osv-scanner = "2.7.1"
 gitleaks = "8.30.1"
 
 [settings]
+# [skills] below is experimental.
+experimental = true
 # Platforms recorded in mise.lock: CI runners, Linux arm64, and Apple Silicon / Intel Macs.
 lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64"]
 # Keep the output of each task's last run, to read with `mise tasks log <task>`.
 # Only output that mise reads leaves a log: summary, which AI agents use, does, and interleave output sent straight to the terminal does not.
 task.logs = true
+
+# Official Dart / Flutter AI skills. Avoid wildcard paths (`skills/*`) so new upstream skills are not pulled in unintentionally.
+[skills.dart-add-unit-test]
+source = "github:dart-lang/skills"
+path = "skills/dart-add-unit-test"
+ref = "main"
+
+[skills.dart-build-cli-app]
+source = "github:dart-lang/skills"
+path = "skills/dart-build-cli-app"
+ref = "main"
+
+[skills.dart-collect-coverage]
+source = "github:dart-lang/skills"
+path = "skills/dart-collect-coverage"
+ref = "main"
+
+[skills.dart-fix-runtime-errors]
+source = "github:dart-lang/skills"
+path = "skills/dart-fix-runtime-errors"
+ref = "main"
+
+[skills.dart-generate-test-mocks]
+source = "github:dart-lang/skills"
+path = "skills/dart-generate-test-mocks"
+ref = "main"
+
+[skills.dart-migrate-to-checks-package]
+source = "github:dart-lang/skills"
+path = "skills/dart-migrate-to-checks-package"
+ref = "main"
+
+[skills.dart-resolve-package-conflicts]
+source = "github:dart-lang/skills"
+path = "skills/dart-resolve-package-conflicts"
+ref = "main"
+
+[skills.dart-run-static-analysis]
+source = "github:dart-lang/skills"
+path = "skills/dart-run-static-analysis"
+ref = "main"
+
+[skills.dart-setup-ffi-assets]
+source = "github:dart-lang/skills"
+path = "skills/dart-setup-ffi-assets"
+ref = "main"
+
+[skills.dart-use-doc-examples]
+source = "github:dart-lang/skills"
+path = "skills/dart-use-doc-examples"
+ref = "main"
+
+[skills.dart-use-ffigen]
+source = "github:dart-lang/skills"
+path = "skills/dart-use-ffigen"
+ref = "main"
+
+[skills.dart-use-path-package]
+source = "github:dart-lang/skills"
+path = "skills/dart-use-path-package"
+ref = "main"
+
+[skills.dart-use-pattern-matching]
+source = "github:dart-lang/skills"
+path = "skills/dart-use-pattern-matching"
+ref = "main"
+
+[skills.dart-use-primary-constructors]
+source = "github:dart-lang/skills"
+path = "skills/dart-use-primary-constructors"
+ref = "main"
+
+[skills.dart-write-documentation]
+source = "github:dart-lang/skills"
+path = "skills/dart-write-documentation"
+ref = "main"
+
+[skills.flutter-add-integration-test]
+source = "github:flutter/agent-plugins"
+path = "skills/flutter-add-integration-test"
+ref = "main"
+
+[skills.flutter-add-widget-preview]
+source = "github:flutter/agent-plugins"
+path = "skills/flutter-add-widget-preview"
+ref = "main"
+
+[skills.flutter-add-widget-test]
+source = "github:flutter/agent-plugins"
+path = "skills/flutter-add-widget-test"
+ref = "main"
+
+[skills.flutter-build-responsive-layout]
+source = "github:flutter/agent-plugins"
+path = "skills/flutter-build-responsive-layout"
+ref = "main"
+
+[skills.flutter-fix-layout-issues]
+source = "github:flutter/agent-plugins"
+path = "skills/flutter-fix-layout-issues"
+ref = "main"
+
+[skills.flutter-setup-declarative-routing]
+source = "github:flutter/agent-plugins"
+path = "skills/flutter-setup-declarative-routing"
+ref = "main"
 
 [tasks.bootstrap]
 description = "Initialize the workspace."

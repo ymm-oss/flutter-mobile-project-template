@@ -22,7 +22,7 @@
     "*.*.dart",
     // ラベル定義（カラーコードで警告が出るため）
     ".github/labels.yml",
-    // dart run skills@ が管理する公式スキル
+    // mise skills sync が .agents/skills/ に symlink する公式スキル
     ".agents/skills/dart-*/**",
     ".agents/skills/flutter-*/**",
     // OpenAPI Generator が生成する API クライアント

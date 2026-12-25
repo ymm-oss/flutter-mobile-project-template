@@ -6,6 +6,9 @@
 # Cursor と GitHub Copilot は .agents/skills/ を直接読むため、
 # それらの配置先には symlink を作らない。
 #
+# 公式の Dart / Flutter スキル（dart-*, flutter-*）は mise.toml の [skills] で管理し、
+# mise skills sync が .agents/skills/ に symlink を作る。このスクリプトは中身を検査しない。
+#
 # Usage:
 #   scripts/sync-ai-skills.sh           # .claude/skills を復元する
 #   scripts/sync-ai-skills.sh --check   # 不一致なら終了コード 1（変更しない）
@@ -41,9 +44,8 @@ claude_link="$root_dir/.claude/skills"
 claude_path=".claude/skills"
 expected_target="../.agents/skills"
 copy_marker=".ai-skills-copy"
-skills_config="$root_dir/.config/dart_skills/skills_config.json"
-# skills パッケージで導入した公式スキルの「名前<TAB>contentHash」の一覧。load_official_skills で読む。
-official_skills=""
+# mise skills sync が .agents/skills/ に作った symlink の記録。公式スキルはここに載る。
+mise_links="$agents_dir/.mise-skills.json"
 link_mode="${AI_SKILLS_LINK_MODE:-auto}"
 failed=0
 
@@ -128,51 +130,15 @@ is_skill_name() {
   esac
 }
 
-load_official_skills() {
-  if [[ ! -f "$skills_config" ]]; then
-    return 0
-  fi
-  if ! command -v jq >/dev/null 2>&1; then
-    fail "jq がありません。mise install で入れてください。"
-    return 0
-  fi
-  # 外したスキル（isInstalled: false）は公式スキルとして扱わない。
-  if ! official_skills="$(jq -r '
-    .installations[][].skills[]
-    | select(.isInstalled != false)
-    | [.name, .contentHash] | @tsv
-  ' "$skills_config")"; then
-    fail "$skills_config を読めません。"
-    official_skills=""
-  fi
-}
-
-official_skill_hash() {
-  printf '%s\n' "$official_skills" | awk -F '\t' -v name="$1" '$1 == name { print $2; found = 1; exit } END { exit !found }'
-}
-
-md5_hex() {
-  if command -v md5sum >/dev/null 2>&1; then
-    md5sum | cut -c 1-32
-  else
-    md5 -q
-  fi
-}
-
-# skills パッケージの contentHash と同じ値を計算する。
-# 各ファイルの「相対パス + 内容」の MD5 を XOR で合わせ、base64 にする。
-skill_content_hash() {
-  local dir="$1"
-  local file rel hex hi=0 lo=0
-  while IFS= read -r -d '' file; do
-    rel="${file#"$dir"/}"
-    hex="$({ printf '%s' "$rel"; cat "$file"; } | md5_hex)"
-    hi=$((hi ^ 16#${hex:0:16}))
-    lo=$((lo ^ 16#${hex:16:16}))
-  done < <(find "$dir" -type f -print0)
-  # 16 進の 32 文字を 16 バイトに戻してから base64 にする。
-  # shellcheck disable=SC2059
-  printf "$(printf '%016x%016x' "$hi" "$lo" | sed 's/../\\x&/g')" | base64
+# .agents/skills/<name> が、mise skills sync の作った symlink かどうかを返す。
+# 記録（.mise-skills.json）にある名前とリンク先が、実際の symlink と一致するときだけ真にする。
+is_mise_link() {
+  local name="$1"
+  local dir="$agents_dir/$name"
+  local target
+  [[ -L "$dir" && -f "$mise_links" ]] || return 1
+  target="$(readlink "$dir")"
+  jq -e --arg name "$name" --arg target "$target" '.links[$name] == $target' "$mise_links" >/dev/null 2>&1
 }
 
 list_names() {
@@ -194,13 +160,26 @@ list_names() {
 validate_skill() {
   local name="$1"
   local dir="$agents_dir/$name"
-  local skill_file value chars expected
+  local skill_file value chars
 
+  # dart-* と flutter-* は公式スキルの名前で、mise.toml の [skills] で管理する。
+  case "$name" in
+    dart-* | flutter-*)
+      if [[ ! -L "$dir" && -d "$dir" ]]; then
+        fail "$dir は実ディレクトリです。dart-* と flutter-* は公式スキルの名前で、mise.toml の [skills] で管理します。自前のスキルは別の名前にしてください。"
+        return 0
+      fi
+      ;;
+  esac
   if ! is_skill_name "$name"; then
     fail "$dir のディレクトリ名は小文字・数字・ハイフンだけにしてください。"
     return 0
   fi
-  if [[ -L "$dir" || ! -d "$dir" ]]; then
+  if [[ -L "$dir" ]]; then
+    fail "$dir は mise skills sync が作った symlink ではありません。公式スキルは mise.toml の [skills] に書き、mise run bootstrap で取り込んでください。自前のスキルは実ディレクトリにしてください。"
+    return 0
+  fi
+  if [[ ! -d "$dir" ]]; then
     fail "$dir は実ディレクトリである必要があります。"
     return 0
   fi
@@ -214,14 +193,7 @@ validate_skill() {
   if [[ "$value" != "$name" ]]; then
     fail "$skill_file の name はディレクトリ名 $name と一致させてください。"
   fi
-  # skills パッケージで導入した公式スキルは上流の書式のまま取り込むため、
-  # description の書き方は検査しない。代わりに、手で編集されていないことを確かめる。
-  if expected="$(official_skill_hash "$name")"; then
-    if [[ "$(skill_content_hash "$dir")" != "$expected" ]]; then
-      fail "$dir が skills パッケージで取り込んだ内容と一致しません。公式スキルは手で編集せず、dart run skills@1.0.4 get で更新してください。"
-    fi
-    return 0
-  fi
+  # 公式スキルは mise skills sync の symlink で、ここには来ない（上流の書式のまま使うため、検査しない）。
   value="$(frontmatter_value "$skill_file" description)" || value=""
   if [[ -z "$value" ]]; then
     fail "$skill_file の description を 1 行で書いてください。"
@@ -240,15 +212,19 @@ validate_agents_skills() {
     fail "$agents_dir がありません。"
     return 0
   fi
-  load_official_skills
-  while IFS=$'\t' read -r name _; do
-    [[ -n "$name" ]] || continue
-    if [[ ! -d "$agents_dir/$name" ]]; then
-      fail "$skills_config にある $name が $agents_dir にありません。"
-    fi
-  done <<<"$official_skills"
+  if [[ -f "$mise_links" ]] && ! command -v jq >/dev/null 2>&1; then
+    fail "jq がありません。mise install で入れてください。"
+    return 0
+  fi
   while IFS= read -r name; do
     [[ -n "$name" ]] || continue
+    if is_mise_link "$name"; then
+      # 公式スキルは mise skills sync の symlink。リンク先が消えていたら取り込み直す。
+      if [[ ! -d "$agents_dir/$name" ]]; then
+        fail "$agents_dir/$name はリンク切れです。mise run bootstrap を実行してください。"
+      fi
+      continue
+    fi
     validate_skill "$name"
   done < <(list_names "$agents_dir")
 }
@@ -294,6 +270,19 @@ check_git_link() {
   if [[ "$recorded" != "$expected_target" ]]; then
     fail "$claude_path の Git 上のリンク先は $expected_target である必要があります (現在: $recorded)。"
   fi
+}
+
+# 公式スキルの symlink は各自の環境に作るもので、コミットしない。
+check_agents_git_symlinks() {
+  local linked path
+  if ! linked="$(git -C "$root_dir" ls-files -s -- .agents/skills | awk '$1 == "120000" { print $4 }')"; then
+    fail "Git の作業ツリーで実行してください。"
+    return 0
+  fi
+  while IFS= read -r path; do
+    [[ -n "$path" ]] || continue
+    fail "$path が symlink として Git に登録されています。公式スキルの symlink はコミットせず、git rm --cached で外してください。"
+  done <<<"$linked"
 }
 
 remove_claude_link() {
@@ -356,6 +345,7 @@ if [[ "$mode" == "check" ]]; then
   fi
   check_worktree_link
   check_git_link
+  check_agents_git_symlinks
   if [[ "$failed" -ne 0 ]]; then
     exit 1
   fi
