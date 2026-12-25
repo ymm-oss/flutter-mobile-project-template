@@ -1,0 +1,8 @@
+# 翻訳ファイルの "password": "パスワード" のような画面の文言を、パスワードとして検出しない。
+filter = '''
+finding["rule_id"] == "generic-password"
+&& matchesAny(attributes["path"], [`\.i18n\.json$`, `/gen/i18n/strings[^/]*\.g\.dart$`])
+'''
+
+[extend]
+useDefault = true

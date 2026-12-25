@@ -3,3 +3,4 @@ commitlint
 commitlintrc
 remerge
 worktree
+textconv

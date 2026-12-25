@@ -55,7 +55,7 @@ merge queue は、最新の `main` に PR をマージした状態で検査し�
 
 check-secrets は、check-pr と merge queue の両方で実行します。check-pr では PR の base から先端まで（`pull_request.base.sha..pull_request.head.sha`）、merge queue ではマージグループの base から先端まで（`merge_group.base_sha..merge_group.head_sha`）のコミットを検査します。マージグループの base は、キューの先頭のエントリでは `main` の先端、2 番目以降では直前のエントリのマージ結果です。
 
-PR で検査したあとに `main` が進むと、検査する範囲と、設定と除外を読む base が変わります。そのため、merge queue でも検査し直します。どちらも、PR が足した `.gitleaks.toml` と `.gitleaksignore` は使いません（[コミットメッセージ規約の自動検証](./COMMIT_CONVENTION.md#自動検証)）。
+PR で検査したあとに `main` が進むと、検査する範囲と、設定と除外を読む base が変わります。そのため、merge queue でも検査し直します。どちらも、PR が足した `.betterleaks.toml` と `.betterleaksignore` は使いません（[コミットメッセージ規約の自動検証](./COMMIT_CONVENTION.md#自動検証)）。
 
 ### diff-gen の対象
 
