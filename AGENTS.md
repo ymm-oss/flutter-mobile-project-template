@@ -55,6 +55,11 @@
 - 公式スキルは原則として書き換えない。
 - 公式スキル（`.agents/skills/` の `dart-*`、`flutter-*`）は `mise.toml` の `[skills]` で管理し、`mise bs` が symlink を作る。リンク先は直接編集せず、コミットもしない。追加と更新の手順は [docs/AI_SKILLS.md](docs/AI_SKILLS.md) を見る。
 
+## セキュリティ
+
+- 他人の PR のコードを手元で実行する（依存の取得、スクリプト、テスト、ビルド）と、悪意のある処理までそのまま動いてしまうので、どんな場合でも、実行する前に [docs/SECURITY_CHECKS.md の手順](docs/SECURITY_CHECKS.md#他人の-pr-を手元で実行する前の手順)に従う。
+- 実行するのは、ユーザーから依頼されたときだけにする。`pr-review` スキルでレビューを頼まれたときも、実行の依頼とみなす。
+
 ## コミットとブランチ
 
 - コミットメッセージは Conventional Commits に従う（`<type>(<scope>): <description>`）。
