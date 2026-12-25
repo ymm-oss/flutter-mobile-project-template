@@ -1,5 +1,4 @@
-import 'package:catalog/use_case/material_components/selection/slider.dart';
-import 'package:flutter/material.dart';
+import 'package:catalog/use_case/material_components/selection/slider.stories.dart';
 
 import '../test_app.dart';
 
@@ -8,7 +7,7 @@ void main() {
     componentName: 'Slider',
     testScenarios: [
       const TestScenario(
-        child: Builder(builder: slider),
+        child: SliderPreview(),
       ),
     ],
   );
