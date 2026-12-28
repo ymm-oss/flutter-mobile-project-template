@@ -1,5 +1,5 @@
 ---
-name: issue-implementation-plan
+name: repo-issue-implementation-plan
 description: Issue の完了条件と類似実装を確認し、アーキテクチャに沿った実装計画を作る。「この Issue の実装計画を立てて」と依頼されたときに使う。計画の確認が終わるまでコードは変更せず、実装やチケットへの記録はしない。
 ---
 
@@ -26,7 +26,7 @@ gh issue view <番号> --json title,body,comments,state,blockedBy,closedByPullRe
 - 前提となる別 Issue（`blockedBy` と、本文やコメントに書かれたもの）がある場合は、その状態も確認する。
 - この Issue を close する PR がある場合は、`gh pr view <URL> --json state,isDraft` で状態を確認し、対応中なら計画を書く前に伝える。
 - 現状のコードや設定と照らし、クローズ済み、すでに解消済み、または方向性を大きく左右する未決事項・前提の食い違いがある場合は、計画の形式を使わず事実と確認したいことだけを返して止まる。手順 2 以降の調査で判明した場合も同様に止まる。
-- 不具合の Issue で、このスキルの調査範囲では原因を裏づけられない場合も、計画の形式を使わずに止まる。分かっていることと未確認の点を返し、先に `bug-investigation` で原因を調べるよう伝える。
+- 不具合の Issue で、このスキルの調査範囲では原因を裏づけられない場合も、計画の形式を使わずに止まる。分かっていることと未確認の点を返し、先に `repo-bug-investigation` で原因を調べるよう伝える。
 
 ## 2. 類似実装と変更対象を調べる
 
