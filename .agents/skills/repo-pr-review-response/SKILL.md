@@ -1,5 +1,5 @@
 ---
-name: pr-review-response
+name: repo-pr-review-response
 description: PR に付いたレビューコメントを取得し、修正と返信の対応一覧を作る。「レビュー対応して」と依頼されたときに使う。対応一覧をユーザーが確認するまで修正しない。push と返信の投稿は、指示されるまでしない。
 ---
 
@@ -17,7 +17,7 @@ PR に付いたレビューコメントを取得し、コメントごとの修�
 ## 1. コメントを取得する
 
 ```shell
-.agents/skills/pr-review-response/scripts/fetch-threads.sh [番号]
+.agents/skills/repo-pr-review-response/scripts/fetch-threads.sh [番号]
 ```
 
 番号を省くと、現在のブランチの PR を使う。次を JSON で返す。

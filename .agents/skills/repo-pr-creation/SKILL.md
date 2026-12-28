@@ -1,5 +1,5 @@
 ---
-name: pr-creation
+name: repo-pr-creation
 description: プルリクエストの作成を依頼されたときに、差分からタイトルと本文を作り、確認後に作成する。
 ---
 

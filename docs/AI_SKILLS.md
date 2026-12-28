@@ -24,7 +24,7 @@ Cursor は互換のため `.claude/skills/` も探索する。`.agents/skills/` 
 ## ディレクトリ
 
 ```text
-.agents/skills/<name>/SKILL.md    # 自前のスキルの実体。編集はここだけ
+.agents/skills/repo-*/SKILL.md    # このリポジトリで書くスキルの実体。編集はここだけ
 .agents/skills/dart-*             # 公式の Dart スキル。mise が作る symlink。コミットしない
 .agents/skills/flutter-*          # 公式の Flutter スキル。mise が作る symlink。コミットしない
 .agents/skills/.mise-skills.json  # mise が作った symlink の記録。コミットしない
@@ -35,7 +35,17 @@ mise.lock                         # 公式スキルのコミット SHA とチェ
 AGENTS.md                         # すべてのツールが常に読む規約
 ```
 
-`dart-` と `flutter-` で始まる名前は公式スキル用に空けておく。このリポジトリ固有のスキルには使わない。
+このリポジトリで書くスキルには、共通のプレフィックス `repo-` を付ける（例: `repo-pr-creation`、`repo-pr-review`）。取り込み元や個人の環境（`~/.claude/skills/` など）にあるスキルと名前がぶつかるのを防ぎ、このリポジトリ向けの手順であることを一覧で見分けられるようにするためである。プロジェクト固有の名前にせず `repo-` を使うことで、このテンプレートから作成したプロジェクトでも、プレフィックスを付け替えずにそのまま使える。
+
+次のプレフィックスは外から取り込むスキル用に空けておき、このリポジトリで書くスキルには使わない。
+
+| プレフィックス | 用途                                        |
+| -------------- | ------------------------------------------- |
+| `dart-`        | 公式の Dart スキル                          |
+| `flutter-`     | 公式の Flutter スキル                       |
+| `fsl` / `fsl-` | 仕様の形式化ツール（`ymm-oss/fsl`）のスキル |
+
+このリポジトリで書くスキルがこれらのプレフィックスを使う場合や、`repo-` で始まらない場合は、`scripts/sync-ai-skills.sh --check` でエラーになる。`mise skills sync` が作った symlink は、この検査の対象にしない。
 
 `SKILL.md` の先頭には `name` と `description` を書く。`name` はディレクトリ名と一致させ、小文字・数字・ハイフンだけを使う。`description` は、どの依頼でそのスキルを使うかを 1 行で書く。`>` や `|` を使った複数行の書き方はしない。
 
@@ -43,20 +53,20 @@ AGENTS.md                         # すべてのツールが常に読む規約
 
 スキルは、依頼されたときに読む作業手順である。アーキテクチャや命名のように、スキルが選ばれなくても守る規約は、すべてのツールが常に読む `AGENTS.md` に書く。`AGENTS.md` には、AI がコードから分からず、間違えやすいことだけを書き、短く保つ。
 
-| ファイル                | 扱い                                   | 理由                                               |
-| ----------------------- | -------------------------------------- | -------------------------------------------------- |
-| `architecture-rule.mdc` | `AGENTS.md` へ移した                   | レイヤー責務は、スキルの選択に依存させない制約     |
-| `branch-rule.mdc`       | `AGENTS.md` へ移した                   | ブランチの命名は、作業のたびに参照する規約         |
-| `memory.mdc`            | `.cursor/rules/` に残す                | `.cursor/memories/` への保存は Cursor 固有の操作   |
-| `pr-creation-rule.mdc`  | `.agents/skills/pr-creation/` へ移した | プルリクエスト作成は、依頼されたときに実行する手順 |
+| ファイル                | 扱い                                        | 理由                                               |
+| ----------------------- | ------------------------------------------- | -------------------------------------------------- |
+| `architecture-rule.mdc` | `AGENTS.md` へ移した                        | レイヤー責務は、スキルの選択に依存させない制約     |
+| `branch-rule.mdc`       | `AGENTS.md` へ移した                        | ブランチの命名は、作業のたびに参照する規約         |
+| `memory.mdc`            | `.cursor/rules/` に残す                     | `.cursor/memories/` への保存は Cursor 固有の操作   |
+| `pr-creation-rule.mdc`  | `.agents/skills/repo-pr-creation/` へ移した | プルリクエスト作成は、依頼されたときに実行する手順 |
 
 `CLAUDE.md` は置かない。Claude Code は v2.1.277 以降、`CLAUDE.md` がなければ `AGENTS.md` を読む。
 
-`pr-creation` は現在のリポジトリに対してプルリクエストを作る。以前のルールにあった `owner: yumemi-inc` の固定は、テンプレートから作成したリポジトリでは成り立たないため、スキルには引き継がない。
+`repo-pr-creation` は現在のリポジトリに対してプルリクエストを作る。以前のルールにあった `owner: yumemi-inc` の固定は、テンプレートから作成したリポジトリでは成り立たないため、スキルには引き継がない。
 
 ## スキルの追加と削除
 
-このリポジトリのスキルは、`.agents/skills/<name>/SKILL.md` を追加または削除してコミットする。`.claude/skills` は symlink なので、ほかに作業はいらない。
+このリポジトリのスキルは、`.agents/skills/repo-<name>/SKILL.md` を追加または削除してコミットする。`.claude/skills` は symlink なので、ほかに作業はいらない。
 
 `.claude/skills` の symlink が壊れたときは、リポジトリのルートで次を実行する。
 
@@ -66,7 +76,7 @@ scripts/sync-ai-skills.sh
 
 スクリプトは `.claude/skills` を `../.agents/skills` への symlink に戻す。`.claude/skills` が実ディレクトリになっている場合は、スクリプトが作ったコピーと空のディレクトリだけを置き換え、それ以外は削除せずにエラーで止まる。
 
-確認だけ行う場合は `scripts/sync-ai-skills.sh --check` を使う。不一致があると終了コード 1 で終わり、ファイルは変更しない。CI は同じコマンドで、`.claude/skills` の symlink と、このリポジトリのスキルの `SKILL.md` の `name` / `description` を検査する。
+確認だけ行う場合は `scripts/sync-ai-skills.sh --check` を使う。不一致があると終了コード 1 で終わり、ファイルは変更しない。CI は同じコマンドで、`.claude/skills` の symlink と、このリポジトリのスキルの名前のプレフィックス、`SKILL.md` の `name` / `description` を検査する。
 
 公式の Dart / Flutter スキルを加えるときは、下の「公式の Dart / Flutter スキル」の手順に従う。`.claude/skills` の作業はいらない。
 
@@ -158,7 +168,7 @@ ref = "main"
 
 公式スキルは上流の書式のまま取り込む。そのため、次の検査からは公式スキルを外す。
 
-- `scripts/sync-ai-skills.sh --check` の `name` / `description` の検査。対象は `.mise-skills.json` に記録された symlink
+- `scripts/sync-ai-skills.sh --check` の `repo-` プレフィックスと `name` / `description` の検査。対象は `.mise-skills.json` に記録された symlink
 - dprint（`.agents/skills/dart-*`、`.agents/skills/flutter-*`、`.agents/skills/.mise-skills.json`）
 - cspell（`.agents/skills/dart-*/**`、`.agents/skills/flutter-*/**`）
 

@@ -44,6 +44,7 @@ claude_link="$root_dir/.claude/skills"
 claude_path=".claude/skills"
 expected_target="../.agents/skills"
 copy_marker=".ai-skills-copy"
+repo_skill_prefix="repo-"
 # mise skills sync が .agents/skills/ に作った symlink の記録。公式スキルはここに載る。
 mise_links="$agents_dir/.mise-skills.json"
 link_mode="${AI_SKILLS_LINK_MODE:-auto}"
@@ -166,7 +167,7 @@ validate_skill() {
   case "$name" in
     dart-* | flutter-*)
       if [[ ! -L "$dir" && -d "$dir" ]]; then
-        fail "$dir は実ディレクトリです。dart-* と flutter-* は公式スキルの名前で、mise.toml の [skills] で管理します。自前のスキルは別の名前にしてください。"
+        fail "$dir は実ディレクトリです。dart-* と flutter-* は公式スキルの名前で、mise.toml の [skills] で管理します。このリポジトリで書くスキルには $repo_skill_prefix を付けてください。"
         return 0
       fi
       ;;
@@ -193,7 +194,16 @@ validate_skill() {
   if [[ "$value" != "$name" ]]; then
     fail "$skill_file の name はディレクトリ名 $name と一致させてください。"
   fi
-  # 公式スキルは mise skills sync の symlink で、ここには来ない（上流の書式のまま使うため、検査しない）。
+  # mise skills sync の symlink は、ここには来ない（上流の名前・書式のまま使うため、検査しない）。
+  case "$name" in
+    fsl | fsl-*)
+      fail "$dir の名前は ymm-oss/fsl のスキル用に予約したプレフィックス（fsl）です。このリポジトリで書くスキルには $repo_skill_prefix を付けてください。"
+      return 0
+      ;;
+  esac
+  if [[ "$name" != "$repo_skill_prefix"* ]]; then
+    fail "$dir の名前は $repo_skill_prefix で始めてください。"
+  fi
   value="$(frontmatter_value "$skill_file" description)" || value=""
   if [[ -z "$value" ]]; then
     fail "$skill_file の description を 1 行で書いてください。"

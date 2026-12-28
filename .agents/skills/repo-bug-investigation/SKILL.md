@@ -1,5 +1,5 @@
 ---
-name: bug-investigation
+name: repo-bug-investigation
 description: 不具合の原因と影響範囲を調べ、結果を Issue にコメントする。「この不具合の原因を調べて」「影響範囲を出して」と依頼されたとき、修正に着手する前に使う。修正はしない。調査用の変更はコミットしない。
 ---
 
