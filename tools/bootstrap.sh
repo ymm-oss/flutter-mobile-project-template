@@ -53,6 +53,16 @@ if type mise >/dev/null 2>&1; then
   else
     print_result $? "mise install --locked"
   fi
+
+  echo ""
+  print_step "mise skills"
+  # mise fetches the skills in [skills], and checks them against mise.lock, only when no tool is named.
+  # That also installs the tools of the global config, which mise.lock does not lock, so lock only the project's.
+  if MISE_LOCKED_SCOPES=project mise install --locked && mise skills sync --prune; then
+    print_result 0 "mise skills"
+  else
+    print_result $? "mise skills"
+  fi
 else
   echo -e "${YELLOW}[!] mise install --locked: Skip because it could not be found.${NC}"
   echo -e "${YELLOW}[!] See https://mise.jdx.dev/getting-started.html for installation.${NC}"
@@ -115,6 +125,27 @@ if type flutter >/dev/null 2>&1; then
 else
   echo -e "${YELLOW}[!] dart run melos bootstrap: Skip because flutter could not be found.${NC}"
   echo -e "${YELLOW}[!] This may be due to mise installation not completed.${NC}"
+fi
+
+##############################################################################
+##
+##  tools/layer_lint (standalone package outside pub workspace)
+##
+##############################################################################
+# A project may remove tools/layer_lint, so skip this step without a warning then.
+if [ -f tools/layer_lint/pubspec.yaml ]; then
+  echo ""
+  print_step "dart pub get (tools/layer_lint)"
+  if type dart >/dev/null 2>&1; then
+    if (cd tools/layer_lint && dart pub get); then
+      print_result 0 "dart pub get (tools/layer_lint)"
+    else
+      print_result $? "dart pub get (tools/layer_lint)"
+    fi
+  else
+    echo -e "${YELLOW}[!] dart pub get (tools/layer_lint): Skip because dart could not be found.${NC}"
+    echo -e "${YELLOW}[!] This may be due to mise installation not completed.${NC}"
+  fi
 fi
 
 ##############################################################################

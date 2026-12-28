@@ -18,7 +18,7 @@ labels: initialization
 - **mise (Tool Version Manager)**:
   - 確認: `mise --version`
   - インストール: 各開発者の環境にインストールします（例: Homebrew, 公式インストーラー経由）。
-  - 管理: `mise.toml` の `min_version` で、このプロジェクトに必要な `mise` の下限を宣言します。これより古い `mise` では、更新を促すエラーで止まります。`mise.lock` のチェックサムをすべての backend で強制し、CI で使う `mise audit` があるバージョン以上にしてください。
+  - 管理: `mise.toml` の `min_version` で、このプロジェクトに必要な `mise` の下限を宣言します。これより古い `mise` では、更新を促すエラーで止まります。`mise.lock` のチェックサムをすべての backend で強制し、CI で使う `mise audit` があるバージョン以上にしてください。また、公式の AI スキルを `mise.toml` の `[skills]` で管理するため、`mise.lock` にスキルを記録でき、`mise skills sync` があるバージョン以上にしてください。
 
 ### ツールバージョン管理の方針
 
@@ -31,7 +31,7 @@ labels: initialization
 ## `mise` で管理するツール
 
 以下のツールは `mise.toml` ファイルでバージョンが指定されます。
-取得物の URL とチェックサムは `mise.lock` に記録され、CI はこのファイルと一致するものだけをインストールします。
+ツールの取得物の URL とチェックサム、公式の AI スキルのコミット SHA とチェックサムは `mise.lock` に記録されます。ツールは CI でも、公式の AI スキルは `mise bs` で、このファイルと一致するものだけをインストールします。
 `mise install` コマンドを実行することで、これらのツールが自動的に適切なバージョンでインストールされます。(一部抜粋)
 
 - **Flutter SDK** (Dart SDK を含む):
@@ -44,6 +44,11 @@ labels: initialization
   - 確認: `dprint --version`
   - 管理: `dprint = "x.y.z"` を記述
   - 設定: `dprint.jsonc`
+- **公式の Dart / Flutter AI スキル**:
+  - 確認: `mise skills ls`
+  - 管理: `[skills.<name>]` を記述（`[tools]` とは別の表）
+  - 更新: `mise skills upgrade`
+  - 詳細: [`docs/AI_SKILLS.md`](../blob/main/docs/AI_SKILLS.md)
 
 ## `package.json` で管理する Node.js パッケージ
 
@@ -88,6 +93,7 @@ labels: initialization
   - [ ] `mise` 自体のバージョン確認・推奨
     - [ ] `mise.toml` の `min_version` の確認・更新
     - [ ] `mise.toml` の `[tools]` の確認・更新と、`mise.lock` の更新
+    - [ ] `mise.toml` の `[skills]`（公式の AI スキル）の確認・更新と、`mise.lock` の更新
     - [ ] OpenAPI を使う場合は、`openapi/mise.toml` の `[tools]` の確認・更新と、`openapi/mise.lock` の更新
   - [ ] `package.json` の `devDependencies` 確認・更新:
   - [ ] Xcode バージョンの指定:

@@ -9,10 +9,10 @@
   "excludes": [
     "**/ios/Runner/",
     "**/macos/Runner/",
-    // dart run skills@ が管理する公式スキルと設定ファイル
-    ".agents/skills/dart-*/",
-    ".agents/skills/flutter-*/",
-    ".config/dart_skills/",
+    // mise skills sync が .agents/skills/ に作る公式スキルの symlink と、その記録
+    ".agents/skills/dart-*",
+    ".agents/skills/flutter-*",
+    ".agents/skills/.mise-skills.json",
     // OpenAPI Generator が生成する API クライアント
     "packages/api/",
     // Claude Code が作る git worktree（ほかのブランチのチェックアウト）
